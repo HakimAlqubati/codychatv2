@@ -1,0 +1,12 @@
+{
+	"name": "Notepad",
+	"author": "8lackMask",
+	"background_header": "#17140d",
+	"text_header": "#fff",
+	"background_chat": "transparent",
+	"background_image": "css/themes/Notepad/images/decoration.png",
+	"background_log": "rgba(166, 131, 57, 0.23)",
+	"text_color": "#332f24",
+	"theme_color": "#ae9459",
+	"default_color": "#423821"
+}
