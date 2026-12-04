@@ -1,0 +1,13 @@
+{
+  "name": "Starlight",
+  "author": "Arcade",
+  "background_header": "#0c0c14",
+  "text_header": "#e0e0ff",
+  "background_chat": "#0c0c14",
+  "background_image": "https://www.transparenttextures.com/patterns/stardust.png",
+  "background_log": "rgba(26, 26, 38, 0.75)",
+  "text_color": "#e0e0ff",
+  "theme_color": "#e0e0ff",
+  "default_color": "#a0a0c0",
+  "duotone": "rgba(224, 224, 255, 0.1)"
+}
