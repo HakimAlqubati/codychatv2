@@ -1,0 +1,12 @@
+{
+  "name": "Final Fantasy",
+  "author": "Diamond Secrets",
+  "background_header": "#2E5C8A",
+  "text_header": "#fff",
+  "background_chat": "#0A1628",
+  "background_image": "css/themes/FinalFantasy/images/main.webp",
+  "background_log": "rgba(255,255,255,0.05)",
+  "text_color": "#fff",
+  "theme_color": "#00D4FF",
+  "default_color": "#4A8FBF"
+}
