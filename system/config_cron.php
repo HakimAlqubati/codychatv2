@@ -5,7 +5,7 @@ require('function.php');
 require('function_all.php');
 require('function_bus.php');
 require('function_sranking.php');
-require('settings.php');
+require('load_settings.php');
 require('function_redis.php');
 
 mysqli_report(MYSQLI_REPORT_OFF);

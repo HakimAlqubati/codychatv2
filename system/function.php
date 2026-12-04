@@ -1634,21 +1634,23 @@ function checkFlood(){
 function boomSaveSettings(){
 	global $mysqli;
 	$mysqli->query("UPDATE boom_setting SET curset = curset + 1 WHERE id = 1");
-	if(is_writable(BOOM_PATH . '/system/settings.php')){
+	$settingsPath = BOOM_PATH . '/system/settings.php';
+	$canWrite = is_file($settingsPath) ? is_writable($settingsPath) : is_writable(dirname($settingsPath));
+	if($canWrite){
 		$q = $mysqli->query("SELECT * FROM boom_setting WHERE id = 1");
 		$f = '';
 		while($d = $q->fetch_assoc()){
 			foreach($d as $key => $value){
-				$f .= '$setting[\'' . $key . '\'] = \'' . addslashes($value) . '\';' . "\n";
+				$f .= '$setting[' . var_export((string) $key, true) . '] = ' . var_export((string) $value, true) . ";\n";
 			}
 		}
 		$g = "<?php\n$f?>";
-		$f = fopen(BOOM_PATH . '/system/settings.php', "w+") or die();
-		fwrite($f,$g);
-		fclose($f);
+		$fh = fopen($settingsPath, "w+") or die();
+		fwrite($fh, $g);
+		fclose($fh);
 		
 		if(function_exists('opcache_invalidate')){
-			opcache_invalidate(BOOM_PATH . '/system/settings.php', true);
+			opcache_invalidate($settingsPath, true);
 		}
 	}
 }

@@ -5502,6 +5502,19 @@ function callData($type){
 }
 function writeDomain($domain){
 	global $setting;
+	$domain = rtrim(trim((string) $domain), '/') . '/';
+	$env_path = BOOM_PATH . '/.env';
+	if(is_file($env_path) && is_writable($env_path)){
+		$env_content = file_get_contents($env_path);
+		if(preg_match('/^BOOM_DOMAIN=.*$/m', $env_content)){
+			$updated_env = preg_replace('/^BOOM_DOMAIN=.*$/m', 'BOOM_DOMAIN=' . $domain, $env_content, 1);
+		}
+		else {
+			$updated_env = rtrim($env_content, "\r\n") . "\nBOOM_DOMAIN=" . $domain . "\n";
+		}
+		file_put_contents($env_path, $updated_env);
+		return;
+	}
 	$file_path = BOOM_PATH . '/system/database.php';
 	$file_content = file_get_contents($file_path);
 	$updated_content = preg_replace(

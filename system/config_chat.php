@@ -5,7 +5,7 @@ require('controller.php');
 require('function.php');
 require('function_bus.php');
 require('function_sranking.php');
-require('settings.php');
+require('load_settings.php');
 require('function_redis.php');
 
 if(checkRateLimit()){
