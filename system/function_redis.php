@@ -1,21 +1,27 @@
 <?php
-if(isset($setting['redis_status']) && $setting['redis_status']){
+if(isset($setting['redis_status']) && $setting['redis_status'] && class_exists('Redis')){
 	try{
-		$redis = new Redis(); 
-		$redis->connect(REDIS_IP, REDIS_PORT, REDIS_TIMEOUT);
-		if(!empty(REDIS_PASS)){
-			$redis->auth(REDIS_PASS);
+		$redis = new Redis();
+		$connected = @$redis->connect(REDIS_IP, REDIS_PORT, REDIS_TIMEOUT);
+		if($connected){
+			if(!empty(REDIS_PASS)){
+				$redis->auth(REDIS_PASS);
+			}
+			$use_redis = 1;
 		}
-		$use_redis = 1;
+		else {
+			$redis = '';
+			$use_redis = 0;
+		}
 	}
-	catch(\RedisException $e){
+	catch(\Throwable $e){
 		$redis = '';
 		$use_redis = 0;
 	}
 	define('BOOM_REDIS', $use_redis);
 }
 else {
-	$redis;
+	$redis = '';
 	define('BOOM_REDIS', 0);
 }
 
