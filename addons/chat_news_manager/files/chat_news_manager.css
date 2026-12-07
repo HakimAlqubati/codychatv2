@@ -1,0 +1,32 @@
+/* Local styling only: no global chat controls or existing reaction icons are overridden. */
+.post_content .post_image,
+.post_content .post_video { border-radius: 4px !important; overflow: hidden; }
+.post_content .post_image img,
+.post_content .post_video video { border-radius: 4px !important; }
+.cnm-news-expand { display:block; margin:5px auto 0; width:28px; height:24px; line-height:22px; border:0; border-radius:12px; background:rgba(105,74,153,.12); color:inherit; cursor:pointer; }
+.cnm-news-collapsible.cnm-collapsed { display:none; }
+.cnm-news-pin-mark { display:inline-block; margin-inline-start:7px; color:#b88724; font-size:11px; }
+.cnm-news-edited { display:inline-block; margin-inline-start:6px; font-size:10px; opacity:.7; }
+.cnm-comment-tools { display:flex; align-items:center; gap:8px; margin-top:7px; }
+.cnm-comment-tools button,.cnm-comment-heart { border:0; cursor:pointer; background:transparent; color:inherit; padding:3px 7px; }
+.cnm-comment-heart { color:#8c8799; }
+.cnm-reaction-palette { display:flex; align-items:center; gap:5px; margin-top:5px; }
+.cnm-reaction-option { display:inline-flex; align-items:center; gap:3px; border:0; border-radius:12px; padding:3px 6px; background:rgba(120,95,160,.09); color:inherit; cursor:pointer; }
+.cnm-reaction-option img { width:16px; height:16px; }
+.cnm-reaction-option span { font-size:11px; }
+.cnm-reaction-active { outline:1px solid #8055bf; }
+.cnm-inline-reply { margin:7px 0 4px 28px; }
+.cnm-inline-reply-form { display:flex; gap:6px; align-items:center; }
+.cnm-inline-reply-form input[type=text] { min-width:0; flex:1; }
+.cnm-inline-reply-form button { height:32px; padding:0 11px; }
+.cnm-nested-replies { margin:7px 8px 5px 26px; padding-inline-start:10px; border-inline-start:2px solid rgba(128,85,191,.17); }
+.cnm-nested-replies .reply_item { margin-top:6px; }
+.cnm-edit-owner { display:flex; align-items:center; gap:7px; margin-bottom:10px; }
+.cnm-edit-owner img { width:28px; height:28px; border-radius:50%; object-fit:cover; }
+.cnm-remove-media { display:block; margin-top:8px; font-size:12px; }
+.cnm-remove-media input { vertical-align:middle; }
+
+.cnm-reply-target { display:inline-block; margin:2px 0 4px; padding:3px 9px; border-radius:12px; background:rgba(128,85,191,.10); color:#5c3aa5; font-size:11px; }
+.cnm-comment-tools button { min-width:25px; }
+
+.cnm-replying-to { display:inline-block; margin:0 0 5px; padding:3px 9px; border-radius:12px; background:rgba(128,85,191,.10); color:#5c3aa5; font-size:11px; }

@@ -1,0 +1,155 @@
+/* Private Status 4.1 — styles are scoped to CodyChat private messaging. */
+#private_name .ps-presence-line {
+    display:block; width:100%; margin-top:1px; font-size:11px; line-height:14px;
+    font-weight:500; text-align:right; direction:rtl; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; opacity:.94;
+}
+#private_name .ps-presence-line.ps-online { color:#26c987; }
+#private_name .ps-presence-line.ps-online:before {
+    content:""; display:inline-block; width:6px; height:6px; margin-inline-end:5px;
+    vertical-align:middle; border-radius:50%; background:currentColor; box-shadow:0 0 0 2px rgba(38,201,135,.13);
+}
+#private_name .ps-presence-line.ps-last-seen { color:var(--sub-color,#9a9a9a); }
+#private_name .ps-presence-line.ps-last-seen:before { content:"◷"; margin-inline-end:4px; font-size:12px; vertical-align:middle; }
+#private_top.ps-has-presence { height:auto !important; min-height:44px; }
+#private_top.ps-has-presence #private_name { height:auto; min-height:36px; overflow:visible; white-space:normal; }
+#private_top.ps-has-presence #private_name > p { margin-bottom:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#private_name .ps-presence-line { max-width:100%; }
+
+/* The old floating typing panel is replaced by an in-flow list item below the last message. */
+#ptyping { display:none !important; }
+#show_private #ps-typing-item { display:block; width:100%; margin:5px 0 8px; padding:0 10px; box-sizing:border-box; }
+#ps-typing-item .ps-typing-pill {
+    display:inline-flex; align-items:center; gap:8px; min-height:26px; box-sizing:border-box;
+    max-width:100%; padding:5px 12px; border-radius:18px; border:1px solid rgba(155,121,208,.25);
+    background:rgba(105,74,153,.16); color:#a983e6; font-size:12px; font-weight:600;
+    direction:rtl; box-shadow:0 2px 8px rgba(0,0,0,.07); overflow:hidden;
+}
+#ps-typing-item .ps-typing-dots { display:inline-flex; align-items:center; gap:3px; flex:none; }
+#ps-typing-item .ps-typing-dots i {
+    display:block; width:4px; height:4px; border-radius:50%; background:currentColor;
+    opacity:.45; animation:psTypingDot 1.15s infinite ease-in-out;
+}
+#ps-typing-item .ps-typing-dots i:nth-child(2) { animation-delay:.16s; }
+#ps-typing-item .ps-typing-dots i:nth-child(3) { animation-delay:.32s; }
+@keyframes psTypingDot {
+    0%,60%,100% { transform:translateY(0); opacity:.38; }
+    30% { transform:translateY(-4px); opacity:1; }
+}
+
+/* Delivery and read receipts: RTL keeps the check marks on the right of the label. */
+#show_private .outpriv .prdate { display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px; direction:rtl; }
+.ps-private-timestamp { display:inline-block; }
+.ps-private-receipt {
+    display:inline-flex; align-items:center; gap:4px; direction:rtl; white-space:nowrap;
+    vertical-align:middle; line-height:1; font-size:10px; color:#a0a0aa;
+}
+.ps-private-receipt .ps-tick { font-size:11px; letter-spacing:-3px; }
+.ps-private-receipt.ps-delivered { color:#a0a0aa; }
+.ps-private-receipt.ps-read { color:#2799ec; }
+.ps-private-receipt .ps-read-label { font-size:10px; letter-spacing:0; margin-inline-start:2px; }
+.ps-edited-label { display:inline-block; font-size:9px; opacity:.65; }
+
+/* Every private message has the three controls shown in the supplied reference: reply, reaction, more. */
+#show_private .privcont { align-items:flex-start; }
+#show_private .privopt { display:none !important; }
+#show_private .ps-meta-row {
+    display:flex; align-items:center; justify-content:space-between; gap:5px;
+    width:100%; min-width:0; margin-top:2px; direction:ltr; flex-wrap:nowrap;
+}
+#show_private .ps-meta-row .prdate { padding:3px 5px; min-width:0; font-size:10px; line-height:1.2; }
+#show_private .outpriv .ps-meta-row .prdate { order:1; flex:0 1 auto; text-align:left; }
+#show_private .outpriv .ps-meta-row .ps-actions-wrap { order:2; }
+#show_private .inpriv .ps-meta-row .ps-actions-wrap { order:1; }
+#show_private .inpriv .ps-meta-row .prdate { order:2; flex:0 1 auto; text-align:right; }
+#show_private .ps-actions-wrap {
+    position:relative; display:inline-flex; align-items:center; justify-content:flex-end;
+    flex:0 0 auto; gap:4px; min-height:24px; max-width:100%; margin:0 3px;
+    direction:rtl; z-index:12;
+}
+.ps-reply-trigger, .ps-reaction-trigger, .ps-actions-trigger {
+    display:inline-flex; align-items:center; justify-content:center; border:0;
+    border-radius:14px; padding:3px 8px; min-width:30px; min-height:25px;
+    background:rgba(120,120,130,.10); color:var(--sub-color,#888); cursor:pointer;
+    font-size:13px; line-height:1; transition:background .15s ease, transform .15s ease;
+}
+.ps-reply-trigger:active, .ps-reaction-trigger:active, .ps-actions-trigger:active { transform:scale(.95); }
+.ps-reply-trigger:disabled, .ps-reaction-trigger:disabled { opacity:.35; cursor:not-allowed; }
+.ps-message-menu, .ps-reaction-picker {
+    position:absolute; bottom:calc(100% + 6px); right:0; z-index:80;
+    border:1px solid rgba(128,128,128,.22); border-radius:12px;
+    background:var(--main-bg,#fff); color:var(--font-color,#333);
+    box-shadow:0 7px 24px rgba(0,0,0,.18); max-width:min(92vw,300px);
+}
+.ps-message-menu {
+    display:flex; align-items:stretch; flex-direction:column; gap:3px; padding:5px; min-width:130px;
+}
+.ps-message-menu[hidden], .ps-reaction-picker[hidden] { display:none !important; }
+.ps-message-action {
+    display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:34px;
+    padding:7px 10px; border:0; border-radius:8px; background:transparent;
+    color:inherit; font-size:12px; cursor:pointer; white-space:nowrap; text-align:right;
+}
+.ps-message-action:hover, .ps-message-action:focus { background:rgba(128,128,128,.13); }
+.ps-message-action i { opacity:.8; width:16px; text-align:center; }
+.ps-message-empty, .ps-reaction-empty { display:block; padding:9px 12px; font-size:11px; opacity:.65; white-space:nowrap; }
+.ps-reaction-picker {
+    display:grid; grid-template-columns:repeat(6,minmax(30px,1fr)); gap:4px;
+    padding:7px; min-width:210px;
+}
+.ps-reaction-choice {
+    display:flex; align-items:center; justify-content:center; width:32px; height:34px;
+    border:0; border-radius:8px; padding:2px; background:transparent; cursor:pointer;
+}
+.ps-reaction-choice:hover, .ps-reaction-choice:focus { background:rgba(128,128,128,.14); }
+.ps-reaction-choice img { width:25px; height:25px; object-fit:contain; }
+.ps-reaction-choice span { font-size:22px; line-height:1; }
+#show_private .ps-reaction-summary {
+    display:flex; align-items:center; gap:4px; flex-wrap:wrap; width:max-content;
+    max-width:min(100%,260px); margin:3px 4px 0; direction:ltr;
+}
+#show_private .ps-reaction-summary[hidden] { display:none !important; }
+.ps-reaction-pill {
+    display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:30px;
+    min-height:24px; padding:2px 7px; border:1px solid rgba(128,128,128,.18);
+    border-radius:14px; background:var(--main-bg,#fff); color:var(--font-color,inherit);
+    box-shadow:0 1px 3px rgba(0,0,0,.06); cursor:pointer; font-size:11px;
+}
+.ps-reaction-pill.is-mine { border-color:var(--theme-color,#8a63c7); background:rgba(138,99,199,.11); }
+.ps-reaction-pill img { width:18px; height:18px; object-fit:contain; }
+.ps-reaction-pill .ps-reaction-emoji { font-size:16px; line-height:1; }
+.ps-reaction-pill b { font-weight:600; font-size:10px; }
+.ps-swipe-highlight .private_logs { filter:brightness(1.05); }
+
+/* Editing and privacy/report dialogs. */
+#ps-editing-banner {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:6px 10px; margin:0 0 6px; border-inline-start:3px solid var(--theme-color,#8a63c7);
+    background:rgba(138,99,199,.10); border-radius:7px; color:var(--font-color,inherit); font-size:12px;
+}
+#ps-editing-banner[hidden] { display:none; }
+#ps-editing-banner button { border:0; background:transparent; color:inherit; padding:3px 6px; cursor:pointer; }
+.ps-dialog { padding:12px; color:var(--font-color,inherit); }
+.ps-dialog h3 { margin:0 0 8px; font-size:16px; }
+.ps-dialog p { margin:0 0 12px; line-height:1.6; font-size:12px; opacity:.8; }
+.ps-dialog select { width:100%; min-height:38px; padding:6px 9px; border-radius:7px; }
+.ps-dialog-buttons { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+.ps-privacy-row { display:flex; align-items:center; gap:9px; min-height:42px; padding:7px 3px; border-bottom:1px solid rgba(128,128,128,.14); font-size:13px; }
+.ps-privacy-row input { width:17px; height:17px; flex:none; accent-color:var(--theme-color,#8a63c7); }
+#ps-open-privacy { display:flex; align-items:center; gap:8px; cursor:pointer; }
+#ps-open-privacy i { width:18px; text-align:center; }
+
+@media (hover:hover) {
+    #show_private .ps-actions-wrap button { opacity:.78; }
+    #show_private .privlog:hover .ps-actions-wrap button,
+    #show_private .ps-actions-wrap button:focus { opacity:1; }
+}
+@media (max-width:600px) {
+    #show_private .ps-actions-wrap { min-height:28px; gap:3px; }
+    .ps-reply-trigger, .ps-reaction-trigger, .ps-actions-trigger { min-width:30px; min-height:28px; padding:3px 7px; }
+    .ps-message-menu, .ps-reaction-picker { max-width:calc(100vw - 70px); }
+    .ps-reaction-picker { min-width:196px; grid-template-columns:repeat(6,28px); }
+}
+@media (prefers-reduced-motion:reduce) {
+    #ps-typing-item .ps-typing-dots i { animation:none; opacity:.8; }
+}

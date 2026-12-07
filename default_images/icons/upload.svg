@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Layer_1" x="0px" y="0px" viewBox="0 0 508 508" style="enable-background:new 0 0 508 508;" xml:space="preserve">
+<defs><linearGradient id="metal_3a052ca1" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#8896A2"/><stop offset="0.12" stop-color="#657786"/><stop offset="0.36" stop-color="#42586B"/><stop offset="0.49" stop-color="#5F7281"/><stop offset="0.6" stop-color="#324A5E"/><stop offset="0.82" stop-color="#2E4356"/><stop offset="1" stop-color="#283A49"/></linearGradient><linearGradient id="metal_ae742332" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#B8EAFF"/><stop offset="0.12" stop-color="#A3E4FF"/><stop offset="0.36" stop-color="#8EDEFF"/><stop offset="0.49" stop-color="#9FE3FF"/><stop offset="0.6" stop-color="#84DBFF"/><stop offset="0.82" stop-color="#76C3E3"/><stop offset="1" stop-color="#619FBA"/></linearGradient><linearGradient id="metal_54922f2e" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.22" stop-color="#FFFEFC"/><stop offset="0.5" stop-color="#F4F0E8"/><stop offset="0.68" stop-color="#FFFFFF"/><stop offset="0.88" stop-color="#D8D4CC"/><stop offset="1" stop-color="#B7B2A9"/></linearGradient><linearGradient id="metalInsetBase" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#8EE3FB"/><stop offset="0.2" stop-color="#75DDFB"/><stop offset="0.52" stop-color="#62D8FA"/><stop offset="0.78" stop-color="#58C0DF"/><stop offset="1" stop-color="#4EA7C2"/></linearGradient><filter id="metalDepth" x="-15%" y="-15%" width="130%" height="135%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.048" result="softAlpha"/><feOffset in="softAlpha" dx="1.016" dy="4.064" result="offsetAlpha"/><feFlood flood-color="#10151B" flood-opacity="0.32" result="shadowColor"/><feComposite in_="shadowColor" in2="offsetAlpha" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle style="fill:url(#metal_ae742332)" cx="254" cy="254" r="254" filter="url(#metalDepth)"/>
+<circle cx="254.0" cy="254.0" r="246.38" fill="none" stroke="#4A9DB6" stroke-width="9.144" opacity="0.78"/><circle cx="254.0" cy="254.0" r="237.236" fill="none" stroke="#D3F4FE" stroke-width="3.048" opacity="0.60"/><circle cx="254.0" cy="254.0" r="185.42" fill="url(#metalInsetBase)" stroke="#4695AD" stroke-width="7.112" filter="url(#metalDepth)"/><circle cx="254.0" cy="254.0" r="178.308" fill="none" stroke="#C8F1FD" stroke-width="2.032" opacity="0.35"/><path d="M 95.250,174.625 A 177.800,177.800 0 0 1 174.625,95.250" fill="none" stroke="#FFFFFF" stroke-width="6.096" stroke-linecap="round" opacity="0.52"/><path style="fill:url(#metal_54922f2e)" d="M372,190c0-1.2,0.4-2.8,0.4-4.4c0-29.6-24-53.6-53.6-53.6c-12.8,0-24.4,4.4-33.6,12  c-13.6-26-40.8-44-72-44c-44.8,0-80.8,36-80.8,80.8c0,3.2,0,6,0.4,9.2c-33.2,3.2-59.2,31.2-59.2,65.2c0,36,29.2,65.6,65.6,65.6  h229.6c36,0,65.6-29.2,65.6-65.6C434.4,220,406.8,191.6,372,190z" filter="url(#metalDepth)"/>
+<g filter="url(#metalDepth)">
+	<polygon style="fill:url(#metal_3a052ca1)" points="324,294 281.2,294 281.2,364.8 219.2,364.8 219.2,294 176.4,294 250.4,210.4  "/>
+	<rect x="219.2" y="376.4" style="fill:url(#metal_3a052ca1)" width="62" height="9.2"/>
+	<rect x="219.2" y="398.8" style="fill:url(#metal_3a052ca1)" width="62" height="9.2"/>
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+<g filter="url(#metalDepth)">
+</g>
+</svg>

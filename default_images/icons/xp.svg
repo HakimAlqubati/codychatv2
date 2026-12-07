@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="outer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9eb9e8"/>
+      <stop offset="0.48" stop-color="#244b86"/>
+      <stop offset="1" stop-color="#102b55"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#527bb8"/>
+      <stop offset="0.52" stop-color="#1b3d70"/>
+      <stop offset="1" stop-color="#102b55"/>
+    </linearGradient>
+    <linearGradient id="whiteMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.28" stop-color="#f7f9fc"/>
+      <stop offset="0.52" stop-color="#d9dfe8"/>
+      <stop offset="0.72" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e5eaf1"/>
+    </linearGradient>
+    <linearGradient id="edgeMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#aeb8c7"/>
+    </linearGradient>
+  </defs>
+  <!-- Same 64x64 glossy medallion dimensions as the like and gift icons -->
+  <circle cx="32" cy="32" r="30" fill="url(#outer)" stroke="#0b2348" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="22.5" fill="url(#inner)"/>
+  <path d="M9.5 32a22.5 22.5 0 0 1 45 0 22.5 21 0 0 0-45 0z" fill="#081d3d" fill-opacity=".28"/>
+  <path d="M12 22A22 22 0 0 1 22 12" stroke="#fff" stroke-opacity=".58" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <circle cx="32" cy="32" r="22.5" fill="none" stroke="#0b2348" stroke-opacity=".38" stroke-width="1"/>
+
+  <!-- Raised metallic symbol: three ascending bars and a rising arrow -->
+  <g>
+    <path d="M16.5 44.5H47" stroke="#081d3d" stroke-width="4.8" stroke-linecap="round" opacity=".62" transform="translate(0 1.2)"/>
+    <path d="M16.5 43.5H47" stroke="url(#edgeMetal)" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M16.5 43.5H47" stroke="url(#whiteMetal)" stroke-width="2.8" stroke-linecap="round"/>
+
+    <g fill="#081d3d" opacity=".62" transform="translate(0 1.2)">
+      <rect x="19" y="34" width="5.5" height="8.5" rx="1.7"/>
+      <rect x="27.5" y="28.5" width="5.5" height="14" rx="1.7"/>
+      <rect x="36" y="23" width="5.5" height="19.5" rx="1.7"/>
+    </g>
+    <g fill="url(#whiteMetal)" stroke="url(#edgeMetal)" stroke-width=".8">
+      <rect x="19" y="33" width="5.5" height="8.5" rx="1.7"/>
+      <rect x="27.5" y="27.5" width="5.5" height="14" rx="1.7"/>
+      <rect x="36" y="22" width="5.5" height="19.5" rx="1.7"/>
+    </g>
+    <g fill="none" stroke="#081d3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" opacity=".62" transform="translate(0 1.2)">
+      <path d="M18 28.5L26.5 23.5L33 25L44.5 14.5"/>
+      <path d="M36.5 14.5H44.5V22.5"/>
+    </g>
+    <g fill="none" stroke="url(#edgeMetal)" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 27.5L26.5 22.5L33 24L44.5 13.5"/>
+      <path d="M36.5 13.5H44.5V21.5"/>
+    </g>
+    <g fill="none" stroke="url(#whiteMetal)" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 27.5L26.5 22.5L33 24L44.5 13.5"/>
+      <path d="M36.5 13.5H44.5V21.5"/>
+    </g>
+    <path d="M20.5 34.5V39M29 29V39M37.5 23.5V39" stroke="#fff" stroke-opacity=".85" stroke-width="1" stroke-linecap="round"/>
+  </g>
+</svg>

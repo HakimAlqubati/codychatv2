@@ -1,0 +1,231 @@
+/* custom font */
+@font-face{font-family:'Roboto Mono';src:url('font/RobotoMono-Regular.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
+
+/* general colors */
+a {color:#e19d00;}
+body {background:#d9d5c2; color:#332f24; font-family: 'Roboto Mono', sans-serif !important;}
+button { background:transparent; color:#fff; }
+input, textarea, .post_input_container { background:#eae7d3; border:1px solid #d2c9b2 !important; font-family: 'Roboto Mono', sans-serif !important; }
+.setdef { color:#332f24; }
+
+/* item with background no effect */
+.bback { background:rgba(64, 43, 0, 0.05); }
+
+/* item with background no effect with border */
+.bbackb { background:rgba(64, 43, 0, 0.05); border:1px solid rgba(64, 43, 0, 0.08); }
+
+/* item with no background and hover effect */
+.bhover:hover, .bhoverr:hover { background:rgba(64, 43, 0, 0.05); }
+
+/* item with background and hover effect */
+.bbackhover { background:rgba(64, 43, 0, 0.05); } 
+.bbackhover:hover { background:rgba(64, 43, 0, 0.025); }
+
+/* item width background and hover effect with a border */
+.bbackhoverb { background:rgba(64, 43, 0, 0.05); }
+.bbackhoverb:hover { background:rgba(64, 43, 0, 0.025); border:1px solid rgba(64, 43, 0, 0.08); }
+
+/* item with no background with line separator and hover effect */
+.blisting { border-bottom: 1px solid rgba(64, 43, 0, 0.08); }
+.blisting:hover { background: rgba(64, 43, 0, 0.05); }
+
+/* item with no background with line separator */
+.blist { border-bottom: 1px solid rgba(64, 43, 0, 0.08); }
+
+/* private panel top */
+.back_ptop { background:#312b20; color:#fff; }
+
+/* page menu & page sub menu */
+.bpmenu:hover { background: rgba(255, 251, 225, 0.1); }
+.bsub { background:rgb(0,0,0,0.1); }
+.bsub:hover { background:rgba(64, 43, 0, 0.08); }
+
+/* sub menus for card, logs, wall, news */
+.bmenu, .submenu { border-bottom:1px solid rgba(64, 43, 0, 0.05); }
+.bmenu:hover, .submenu:hover { background:rgba(64, 43, 0, 0.05); }
+
+/* box shadow */
+.bshadow, .page_element, .float_menu, .btnshadow, .pboxed { box-shadow:0 1px 3px rgba(64, 43, 0, 0.08); }
+
+/* main item selected for panel and box */
+.bselected { background:rgba(19, 13, 1, 0.22); }
+
+/* reg menu selected item */
+.rselected { background:rgba(64, 43, 0, 0.08); }
+
+/* page selected */
+.pselected { color:#ae9459; }
+
+/* current item selected */
+.cselected, .liked { background:rgba(64, 43, 0, 0.05); }
+
+/* paginate item selected */
+.pag_btn { background:rgba(64, 43, 0, 0.05); color:#6a614a; }
+.pagselected, .pag_btn:hover { background:rgba(64, 43, 0, 0.10); }
+
+/* count and gold tag */
+.gtag { background: #f2efdd; border:1px solid rgba(64, 43, 0, 0.08); }
+
+/* border color for separator and items border */
+.bborder { border-bottom:1px solid rgba(64, 43, 0, 0.08); }
+.tborder { border-top:1px solid rgba(64, 43, 0, 0.08); }
+.lborder, .ppanel { border-left:1px solid rgba(64, 43, 0, 0.08); }
+.rborder { border-right:1px solid rgba(64, 43, 0, 0.08); }
+.fborder { border:1px solid rgba(64, 43, 0, 0.08); }
+
+/* float top color */
+.float_top { border-bottom:1px solid rgba(64, 43, 0, 0.08); }
+.float_ctop { border-bottom:1px solid rgba(64, 43, 0, 0.08); }
+
+/* headers colors and top box colors */
+.bhead { background:#17140d; color:#fff; }
+.bsidebar{background: #bda779; color:#fff}
+.modal_top { background:#17140d; color:#fff; }
+.pro_top { background:#17140d; color:#fff; }
+.bfoot { background:#17140d; color:#fff; }
+.foot { background:#17140d; color:#fff; }
+
+/* background major element panel, page menu, float menu, modal, chat boxes */
+.backglob { background: #f2efdd; }
+.back_chat { background: #f2efdd; box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.14); }
+.back_priv { background: #f2efdd; }
+.back_panel { background: #f9f6e4; }
+.back_menu { background: #f2efdd; }
+.back_pmenu { background:#3e3728; color:#fff; }
+.back_box { background: #f2efdd; }
+.back_input { background: #f9f6e4; border-top:1px solid rgba(64, 43, 0, 0.08); }
+.back_modal { background: #f2efdd; }
+.page_element { background: #f2efdd; }
+
+/* main theme color */
+.theme_color { color:#ae9459; }
+.default_color { color:#423821; }
+.error  { color:red; }
+.success { color:#74b20e; }
+.warn { color:orange; }
+
+/* button colors */
+.theme_btn, .back_theme { background:#ae9459; color:#fff; }
+.default_btn, .back_default { background:#423821; color:#fff; }
+.defaultd_btn { background:#332f24; color:#fff; }
+.ok_btn { background:#74b20e; color:#fff; }
+.warn_btn { background:orange; color:#fff; }
+.delete_btn { background:#cc0000; color:#fff; }
+.send_btn { color:#423821; }
+
+/* default username color */
+.user { color:#332f24; }
+
+/* chat system messsage text color */
+.chat_system { color:#938666; }
+
+/* opacity for offline users in list */
+.offline { opacity:0.5; }
+
+/* menu icon */
+.menui { color:#ae9459; }
+.subi { color:#ae9459; }
+
+/* wall reply background */
+.reply_item { background:#fff3ae; }
+
+/* main post item option wall and news */
+.main_post_item { color:rgba(64, 43, 0, 0.5); }
+
+/* input option background colors */
+.input_item { color:#938666; }
+
+/* private log bubble colors */
+.target_private, .hunt_quote {color:#fff; background:#332f24;}
+.hunter_private, .targ_quote {color:#6a614a; background:#e1dcc2;}
+
+/* quote in chat background */
+.cquote {  background:rgba(64, 43, 0, 0.05) !important; }
+.cqname { color:#000; }
+.cqmess { color:#6a614a; }
+
+/* tab menu */
+.tab_menu { background: #f2efdd; box-shadow:0 1px 3px rgba(64, 43, 0, 0.2); }
+.tab_menu_item { }
+.tab_selected { background:rgba(64, 43, 0, 0.08); }
+
+/* modal menu */
+.modal_mback { background:rgb(0,0,0,0.04); }
+.modal_mborder { border-bottom: 1px solid rgba(64, 43, 0, 0.08); }
+.modal_selected { background:rgba(64, 43, 0, 0.08); }
+
+/* back transparency background for modal box */
+.modal_back { background-color:rgba(0,0,0,0.4); }
+
+/* chat logs */
+.mbubble { background: rgba(166, 131, 57, 0.23); }
+.topic_log { background: rgba(247, 177, 31, 0.431); color: #5e4b22;}
+.sys_log { }
+
+/* upload progress */
+.bprogress { background:#74b20e; color:#fff; }
+
+/* notification colors */
+.bnotify { background:red; color:#fff; }
+.foot_notify, .head_notify { border:1px solid #fff; }
+
+/* date colors */
+.sub_date { color:#867a5d; }
+.sub_chat, .sub_priv { color:#bdb091; }
+
+/* secondary text color */
+.sub_text, .list_mood { color:#867a5d; }
+
+/* profile likes */
+.plikes { background-color:rgba(100,100,100,0.3); color:#fff; }
+
+/* spinner color */
+.bspin { color:rgb(0,0,0,0.3); }
+
+/* special chat item */
+.my_notice { color:#fff; background:#ae9459; }
+.system_text { background:#e1dcc2; color:#6a614a; }
+
+/* outside pages background */
+.back_page { background:#423821; color:#fff; }
+
+/* video background color */
+.post_video { background:rgb(0,0,0,1); }
+
+/* slider */
+.boom_slider .ui-widget-content { background: #e1dcc2; }
+.boom_slider .ui-state-default { background: #938666 !important; }
+.boom_slider .ui-state-active { background: #938666 !important; }
+.boom_slider .ui-slider-range { background:#bdb091; }
+
+/* select input color */
+.selectboxit-list, .selectboxit-btn { background-color: #dddac2; color:#6a614a;  border:1px solid #d2c9b2 !important; }
+.selectboxit-list .selectboxit-focus .selectboxit-option-anchor { background-color: #dddac2; color:#6a614a; }
+.selectboxit-default-arrow { border-top: 4px solid #6a614a; }
+.selectboxit-btn.selectboxit-enabled:hover, .selectboxit-btn.selectboxit-enabled:focus, .selectboxit-btn.selectboxit-enabled:active { background:#dddac2; color:#6a614a; }
+.selectboxit-options { background: #f2efdd; border:1px solid #bdb091; }
+.selectboxit-list .selectboxit-option-anchor { color:#6a614a; }
+
+/* Custom */
+.emo_head, .panel_bar, .float_top, .float_ctop, .back_quote{ background: #3e3728; color: #fff; }
+button,input,textarea,select,.user_item_avatar .acav,.avavatar,.cavatar,.float_menu,.roomcv img,.room_cicon,.room_ctag,.modal_in,#av_menu,.cover_item_wrap,.plevel_item,.plike_item,.avatar_control,.avatar_profile,.avatar_spin,.modal_menu ul li,.selectboxit-container .selectboxit,.gcard,.gcard_price,.pagarrow,.paglist,.pagload,.clevel_item,.modal_user_avatar img,.progress_box,#log_menu,.qwraper,.qavatar,.cquote,.cookie_wrap,.avatar_menu,.avmmenu img,.list_status,.top_status,.stat_icon,.fmenu_icon img,.room_icon,.room_tag,.reg_menu ul li,.tpicon,.ucount,.user_square_elem,.vfavatar,.selectboxit-container .selectboxit-options,.ulist_item,.ricon_current,.ricon_control,.fmenu_item,.pm_notify,.fnotify,.fmenu_img img,.fmenu_simg img,.fmenu,.post_avatar img,.reply_item,.reply_avatar img,.sub_list_avatar img,.room_listing,.savatar,#private_av,.avatar_private,.hunter_private,.target_private,.target_private,.hunt_quote,.hunt_quote,.targ_quote,.tab_menu ul li,.head_notify,.cqav img,.notify_avatar img,.action_item,.switch_item,.page_element,.sp_box,.my_notice,.small_avatar,.med_avatar,.large_avatar,.state_profile,.post_input_container,.user_item,#main_input_extra,.chat_image,.puser_avatar img{border-radius:0!important}
+.list_status{bottom:0}
+.head_notify{width:8px;height:8px;border:none;box-shadow:0 0 10px #fff}
+.selectboxit-list > .selectboxit-disabled > .selectboxit-option-anchor{ color: #938666; }
+.tpicon { content: url('images/topic.png'); }
+.back_chat::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:#f2efdd url('./images/decoration.png');background-repeat:no-repeat;background-position:bottom 30px right 120px;background-size:400px;opacity:.2}
+.selectboxit-container *{ font-family: 'Roboto Mono', sans-serif !important; }
+
+/* login page */
+#intro_top{background:#312b20 url('images/background_login.jpg');background-repeat:no-repeat;background-size:cover;background-position:center center;background-attachment:fixed}
+
+/* responsive */
+@media screen and (max-width: 992px){
+    .back_chat::before{background-position:bottom 30px right 120px;background-size:300px}
+}
+@media screen and (max-width: 960px){
+    #intro_top{background-position:left -200px center}
+}
+@media screen and (max-width: 768px){
+    .back_chat::before{background-position:top 20px right 20px; background-size:200px}
+}

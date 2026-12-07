@@ -1,0 +1,28 @@
+<?php
+require(__DIR__ . '/../../config_session.php');
+require(__DIR__ . '/../../function_leaderboard.php');
+
+if(!useGift()){ 
+	die();
+}
+start();
+?>
+<div class="pad15">
+	<div id="xp_leader_menu" class="bpad10">
+		<div class="reg_menu">
+			<ul>
+				<li class="reg_menu_item rselected" data="gift_lead" data-z="gifttotal"><?php echo $lang['total']; ?></li>
+				<li class="reg_menu_item" data="gift_lead" data-z="giftgold"><?php echo $lang['gold']; ?></li>
+				<li class="reg_menu_item" data="gift_lead" data-z="giftruby"><?php echo $lang['ruby']; ?></li>
+			</ul>
+		</div>
+	</div>
+	<div id="gift_lead" class="vpad15">
+		<div class="reg_zone" id="gifttotal"><?php echo getGiftLeader('count'); ?></div>
+		<div class="reg_zone hide_zone" id="giftgold"><?php echo getGiftLeader('gold'); ?></div>
+		<div class="reg_zone hide_zone" id="giftruby"><?php echo getGiftLeader('ruby'); ?></div>
+	</div>
+</div>
+<?php
+echo boomLeftPanel(clean(), $lang['gift_leaderboard']);
+?>
