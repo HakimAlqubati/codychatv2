@@ -30,3 +30,4 @@ upload/wall/*
 !upload/wall/index.php
 
 *.log
+.env
