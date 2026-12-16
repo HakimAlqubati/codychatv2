@@ -15,6 +15,8 @@
     var editingId = 0;
     var originalPlaceholder = '';
     var swipeStart = null;
+    var pendingJump = null;
+    var historyHookInstalled = false;
     var typingItem = null;
     var observer = null;
     var psLang = cfg.language === 'en';
@@ -83,7 +85,19 @@
         });
         $('.ps-private-receipt.ps-delivered').css('color', validColor(style.receipt_delivered_color, '#A0A0AA'));
         $('.ps-private-receipt.ps-read').css('color', validColor(style.receipt_read_color, '#2799EC'));
+        var outColor=validColor(style.bubble_out_color,'#E7DDF5'), inColor=validColor(style.bubble_in_color,'#F0F1F4');
+        $('#show_private').toggleClass('ps-bubble-colors-on',Number(style.bubble_colors_enabled)===1)
+            .toggleClass('ps-quote-bubble-on',Number(style.bubble_colors_enabled)===1 && Number(style.quote_bubble_enabled)===1);
+        var $list=$('#show_private');
+        if($list.length){
+            $list[0].style.setProperty('--ps-edited-label-color',validColor(style.edited_text_color,'#A0A0AA'));
+            $list[0].style.setProperty('--ps-out-bubble-color',outColor);
+            $list[0].style.setProperty('--ps-in-bubble-color',inColor);
+            $list[0].style.setProperty('--ps-out-quote-color',hexRgba(outColor,.24));
+            $list[0].style.setProperty('--ps-in-quote-color',hexRgba(inColor,.32));
+        }
     }
+    function hexRgba(hex,alpha){ var n=parseInt(String(hex).slice(1),16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+alpha+')'; }
 
     function ensurePresenceSlot() {
         var $name = $('#private_name');
@@ -181,16 +195,16 @@
             var $row = $(this), id = String($row.attr('data-id') || ''), $date = $row.find('.prdate').first();
             if (!id || !$date.length) return;
             var base = $date.attr('data-ps-date');
-            if (typeof base === 'undefined') {
-                base = $date.text().trim();
-                $date.attr('data-ps-date', base);
-            }
-            var state = states[id] || {status: 0, view: 0};
-            var receipt = '';
-            if (Number(cfg.receipts)) receipt = statusMarkup(state);
-            $date.empty().append('<span class="ps-private-timestamp">' + safeText(base) + '</span>');
-            if (edited[id]) $date.append('<span class="ps-edited-label">' + t('تم التعديل', 'Edited') + '</span>');
-            if (receipt) $date.append(receipt);
+            if (typeof base === 'undefined') { base = $date.text().trim(); $date.attr('data-ps-date', base); }
+            var $oldReceipt = $date.find('.ps-private-receipt').first();
+            var oldRead = $oldReceipt.hasClass('ps-read');
+            var oldDelivered = $oldReceipt.hasClass('ps-delivered') || oldRead;
+            var state = Object.prototype.hasOwnProperty.call(states,id) ? states[id] : {status:oldDelivered?1:0,view:oldRead?1:0};
+            var wasEdited = !!edited[id] || $date.find('.ps-edited-label').length>0;
+            $date.empty();
+            if (Number(cfg.receipts)) $date.append(statusMarkup(state));
+            if (wasEdited) $date.append('<span class="ps-edited-label">' + t('تم التعديل', 'Edited') + '</span>');
+            $date.append('<span class="ps-private-timestamp">' + safeText(base) + '</span>');
         });
         applyUiStyle();
     }
@@ -198,64 +212,54 @@
     function reactionPickerMarkup(id) {
         var opts = Array.isArray(cfg.reactionOptions) ? cfg.reactionOptions : [];
         var items = opts.map(function (option) {
-            var visual = option.src ? '<img src="' + safeText(option.src) + '" alt="' + safeText(option.label) + '" loading="lazy">' : '<span>' + safeText(option.emoji || '') + '</span>';
+            var visual = option.src ? '<img src="' + safeText(option.src) + '" alt="' + safeText(option.label) + '" loading="lazy">' : '';
             return '<button type="button" class="ps-reaction-choice" data-id="' + id + '" data-key="' + safeText(option.key) + '" title="' + safeText(option.label) + '">' + visual + '</button>';
         }).join('');
         return '<div class="ps-reaction-picker" hidden>' + (items || '<span class="ps-reaction-empty">' + t('لا توجد تفاعلات متاحة', 'No reactions available') + '</span>') + '</div>';
     }
     function actionMarkup(id, outgoing) {
-        var actions = [];
-        if (Number(cfg.canCopy)) actions.push(['copy', 'fa-copy', t('نسخ', 'Copy')]);
-        if (outgoing && Number(cfg.canEdit)) actions.push(['edit', 'fa-pen', t('تعديل', 'Edit')]);
-        if (!outgoing && Number(cfg.canReport)) actions.push(['report', 'fa-flag', t('إبلاغ', 'Report')]);
-        var menu = actions.map(function (a) {
-            return '<button type="button" class="ps-message-action" data-action="' + a[0] + '" data-id="' + id + '"><i class="fa ' + a[1] + '"></i><span>' + a[2] + '</span></button>';
+        var actions=[];
+        if(Number(cfg.canCopy)) actions.push(['copy','fa-copy',t('نسخ','Copy')]);
+        if(outgoing && Number(cfg.canEdit)) actions.push(['edit','fa-pen',t('تعديل','Edit')]);
+        if(outgoing && Number(cfg.canDelete)) {
+            actions.push(['delete','fa-trash',t('حذف','Delete')]);
+        }
+        if(!outgoing && Number(cfg.canReport)) actions.push(['report','fa-flag',t('إبلاغ','Report')]);
+        if(!outgoing && Number(cfg.canReply)) actions.push(['reply','fa-reply',t('رد','Reply')]);
+        var menu=actions.map(function(a){
+            if(a[0]==='delete') return '<div role="button" tabindex="0" class="ps-native-delete boom_request" data-boom="action/action_chat" name="acu_del_plog" data-id="'+id+'" data-target="'+currentTarget()+'"><i class="fa '+a[1]+'"></i><span>'+a[2]+'</span></div>';
+            return '<button type="button" class="ps-message-action" data-action="'+a[0]+'" data-id="'+id+'"><i class="fa '+a[1]+'"></i><span>'+a[2]+'</span></button>';
         }).join('');
-        if (!menu) menu = '<span class="ps-message-empty">' + t('لا توجد خيارات متاحة', 'No options available') + '</span>';
-        var replyDisabled = Number(cfg.canReply) ? '' : ' disabled aria-disabled="true"';
-        var reactDisabled = (Number(cfg.canReact) && Array.isArray(cfg.reactionOptions) && cfg.reactionOptions.length) ? '' : ' disabled aria-disabled="true"';
-        return '<div class="ps-actions-wrap ' + (outgoing ? 'ps-outgoing' : 'ps-incoming') + '">' +
-            '<button type="button" class="ps-reply-trigger" data-id="' + id + '" aria-label="' + t('رد على الرسالة', 'Reply to message') + '" title="' + t('رد', 'Reply') + '"' + replyDisabled + '><i class="fa fa-reply" aria-hidden="true"></i></button>' +
-            '<button type="button" class="ps-reaction-trigger" data-id="' + id + '" aria-label="' + t('التفاعل مع الرسالة', 'React to message') + '" title="' + t('تفاعل', 'React') + '"' + reactDisabled + '><i class="fa fa-smile-o" aria-hidden="true"></i></button>' +
-            '<button type="button" class="ps-actions-trigger" aria-label="' + t('خيارات الرسالة', 'Message options') + '" aria-expanded="false" title="' + t('المزيد', 'More') + '"><i class="fa fa-ellipsis-h" aria-hidden="true"></i></button>' +
-            '<div class="ps-message-menu" hidden>' + menu + '</div>' + '<div class="ps-reaction-picker" hidden></div>' + '</div>';
+        if(!menu) menu='<span class="ps-message-empty">'+t('لا توجد خيارات متاحة','No options available')+'</span>';
+        var replyDisabled=Number(cfg.canReply)?'':' disabled aria-disabled="true"';
+        var reactDisabled=(Number(cfg.canReact)&&Array.isArray(cfg.reactionOptions)&&cfg.reactionOptions.length)?'':' disabled aria-disabled="true"';
+        var replySvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h10a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        var reactionSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 14c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2M9 9.5h.1m5.8 0h.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+        var moreSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>';
+        return '<div class="ps-actions-wrap '+(outgoing?'ps-outgoing':'ps-incoming')+'" data-message-id="'+id+'">'+
+            '<button type="button" class="ps-reply-trigger" data-id="'+id+'" aria-label="'+t('رد على الرسالة','Reply to message')+'" title="'+t('رد','Reply')+'"'+replyDisabled+'>'+replySvg+'</button>'+
+            '<button type="button" class="ps-reaction-trigger" data-id="'+id+'" aria-label="'+t('التفاعل مع الرسالة','React to message')+'" title="'+t('تفاعل','React')+'"'+reactDisabled+'>'+reactionSvg+'</button>'+
+            '<button type="button" class="ps-actions-trigger" data-id="'+id+'" aria-label="'+t('خيارات الرسالة','Message options')+'" aria-expanded="false" title="'+t('المزيد','More')+'">'+moreSvg+'</button>'+
+            '<div id="ps-menu-'+id+'" class="ps-message-menu" data-owner="'+id+'" hidden>'+menu+'</div>'+
+            '<div id="ps-picker-'+id+'" class="ps-reaction-picker" data-owner="'+id+'" hidden></div></div>';
     }
-    function decorateMessages(editedIds) {
-        var edited = {};
-        (editedIds || []).forEach(function (id) { edited[String(id)] = true; });
-        $('#show_private .privlog').each(function () {
-            var $row = $(this), id = Number($row.attr('data-id')) || 0;
-            if (!id) return;
-            var outgoing = $row.hasClass('outpriv');
-            var $priwrap = $row.find('.priwrap').first();
-            if (!$row.find('.ps-actions-wrap').length) {
-                var markup = actionMarkup(id, outgoing);
-                if (markup) $priwrap.append(markup);
+    function decorateMessages() {
+        $('#show_private .privlog').each(function(){
+            var $row=$(this),id=Number($row.attr('data-id'))||0;
+            if(!id) return;
+            var outgoing=$row.hasClass('outpriv');
+            var $bubble=$row.find('.prbox').first();
+            if(!$bubble.length) return;
+            if(!$bubble.find('.ps-actions-wrap').length){
+                // The original .privopt flex spacer and .privcont alignment are untouched.
+                $bubble.append(actionMarkup(id,outgoing));
             }
-            // The timestamp and three permanent message controls share one compact meta row.
-            var $tools = $row.find('.ps-actions-wrap').first();
-            var $date = $priwrap.children('.prdate').first();
-            if ($tools.length && $date.length && !$priwrap.children('.ps-meta-row').length) {
-                var $meta = $('<div class="ps-meta-row"></div>');
-                $meta.append($date);
-                $meta.append($tools);
-                $priwrap.append($meta);
-            }
-            if (!$row.find('.ps-reaction-summary').length) {
-                var $bubble = $row.find('.prbox').first();
-                if ($bubble.length) $bubble.append('<div class="ps-reaction-summary" aria-live="polite" hidden></div>');
-            }
-            if (outgoing && edited[String(id)]) {
-                var $stamp = $row.find('.prdate').first();
-                if ($stamp.length && !$stamp.find('.ps-edited-label').length) {
-                    if (typeof $stamp.attr('data-ps-date') === 'undefined') $stamp.attr('data-ps-date', $stamp.text().trim());
-                    var base = $stamp.attr('data-ps-date');
-                    $stamp.empty().append('<span class="ps-private-timestamp">' + safeText(base) + '</span>')
-                        .append('<span class="ps-edited-label">' + t('تم التعديل', 'Edited') + '</span>');
-                }
+            if(!$bubble.find('.ps-reaction-summary').length){
+                $bubble.append('<div class="ps-reaction-summary" aria-live="polite" hidden></div>');
             }
         });
     }
+
     function updateReactionSummary($row, reactions) {
         var $summary = $row.find('.ps-reaction-summary').first();
         if (!$summary.length) {
@@ -266,7 +270,7 @@
         var list = Array.isArray(reactions) ? reactions : [];
         if (!list.length) { $summary.empty().prop('hidden', true); return; }
         var html = list.map(function (reaction) {
-            var visual = reaction.src ? '<img src="' + safeText(reaction.src) + '" alt="' + safeText(reaction.label) + '" loading="lazy">' : '<span class="ps-reaction-emoji">' + safeText(reaction.emoji || '') + '</span>';
+            var visual = reaction.src ? '<img src="' + safeText(reaction.src) + '" alt="' + safeText(reaction.label) + '" loading="lazy">' : '';
             return '<button type="button" class="ps-reaction-pill ' + (Number(reaction.mine) ? 'is-mine' : '') + '" data-id="' + Number($row.attr('data-id')) + '" data-key="' + safeText(reaction.key) + '" aria-pressed="' + (Number(reaction.mine) ? 'true' : 'false') + '" title="' + safeText(reaction.label) + '">' + visual + '<b>' + Number(reaction.count || 0) + '</b></button>';
         }).join('');
         $summary.html(html).prop('hidden', false);
@@ -354,9 +358,7 @@
     }
     function replyTo(id) {
         if (!Number(cfg.canReply) || typeof initPrivateQuote !== 'function') return;
-        initPrivateQuote(id);
-        $('#show_private .ps-message-menu, #show_private .ps-reaction-picker').prop('hidden', true);
-        $('#show_private .ps-actions-trigger').attr('aria-expanded', 'false');
+        ensureQuotePlacement(); closeAllPopups(); initPrivateQuote(id); ensureQuotePlacement();
     }
     function beginEdit(id) {
         if (!Number(cfg.canEdit) || !id || !$('li#priv' + id).hasClass('outpriv')) return;
@@ -369,6 +371,7 @@
         var $input = $('#message_content');
         originalPlaceholder = $input.attr('placeholder') || '';
         $input.val(current).attr('placeholder', t('تعديل الرسالة…', 'Edit message…')).focus();
+        autoGrowPrivateInput($input.get(0));
         if (!$('#ps-editing-banner').length) {
             $('#message_form').prepend('<div id="ps-editing-banner"><span>' + t('تعديل الرسالة', 'Edit message') + '</span><button type="button" id="ps-cancel-edit"><i class="fa fa-times"></i></button></div>');
         }
@@ -379,7 +382,18 @@
     function cancelEdit() {
         editingId = 0;
         $('#message_content').val('').attr('placeholder', originalPlaceholder);
+        autoGrowPrivateInput(document.getElementById('message_content'));
         $('#ps-editing-banner').hide();
+    }
+    function markMessageEdited(id){
+        var $date=$('#priv'+id+' .prdate').first(); if(!$date.length) return;
+        var $receipt=$date.find('.ps-private-receipt').first().detach();
+        var $stamp=$date.find('.ps-private-timestamp').first().detach();
+        var base=$date.attr('data-ps-date');
+        if(typeof base==='undefined'){ base=$date.text().trim(); $date.attr('data-ps-date',base); }
+        if(!$stamp.length) $stamp=$('<span class="ps-private-timestamp"></span>').text(base);
+        $date.empty(); if($receipt.length) $date.append($receipt);
+        $date.append('<span class="ps-edited-label">'+t('تم التعديل','Edited')+'</span>').append($stamp);
     }
     function saveEdit() {
         var id = editingId, content = String($('#message_content').val() || '').trim();
@@ -395,12 +409,7 @@
                 return;
             }
             $('#priv' + id + ' .hunter_private').html(response.html || safeText(content));
-            var $date = $('#priv' + id + ' .prdate').first();
-            if ($date.length) {
-                if (typeof $date.attr('data-ps-date') === 'undefined') $date.attr('data-ps-date', $date.text().trim());
-                $date.empty().append('<span class="ps-private-timestamp">' + safeText($date.attr('data-ps-date')) + '</span>')
-                    .append('<span class="ps-edited-label">' + t('تم التعديل', 'Edited') + '</span>');
-            }
+            markMessageEdited(id);
             cancelEdit();
             if (typeof callSuccess === 'function') callSuccess(t('تم تعديل الرسالة', 'Message edited'));
         });
@@ -469,47 +478,134 @@
         });
     }
 
+    function closePopup($popup){
+        if(!$popup || !$popup.length) return;
+        var owner=Number($popup.attr('data-owner'))||0;
+        if($popup.hasClass('ps-floating-popup')){
+            var $home=$('#priv'+owner+' .ps-actions-wrap').first();
+            if($home.length) $popup.appendTo($home);
+            $popup.removeClass('ps-floating-popup').css({position:'',left:'',top:'',right:'',bottom:'',maxHeight:''});
+        }
+        $popup.prop('hidden',true);
+    }
+    function closeAllPopups(){
+        $('.ps-message-menu,.ps-reaction-picker').each(function(){closePopup($(this));});
+        $('.ps-actions-trigger').attr('aria-expanded','false');
+    }
+    function openFloatingPopup($popup,button){
+        if(!$popup || !$popup.length || !button) return;
+        closeAllPopups(); $popup.appendTo(document.body).addClass('ps-floating-popup').prop('hidden',false);
+        var rect=button.getBoundingClientRect(),node=$popup[0];
+        var width=Math.min(node.offsetWidth||220,window.innerWidth-16),height=node.offsetHeight||110;
+        var left=Math.max(8,Math.min(window.innerWidth-width-8,rect.left+(rect.width-width)/2));
+        var top=rect.top-height-7; if(top<8) top=rect.bottom+7; if(top+height>window.innerHeight-8) top=Math.max(8,window.innerHeight-height-8);
+        var quote=document.getElementById('pquote_controller');
+        if(quote && window.getComputedStyle(quote).display!=='none'){
+            var qr=quote.getBoundingClientRect();
+            if(top<qr.bottom && top+height>qr.top && left<qr.right && left+width>qr.left){ var above=qr.top-height-7; top=above>=8?above:8; }
+        }
+        $popup.css({position:'fixed',left:left+'px',top:top+'px',right:'auto',bottom:'auto',maxHeight:(window.innerHeight-16)+'px'});
+    }
+    function pulseOriginal(id){
+        var row=document.getElementById('priv'+id); if(!row) return false;
+        row.scrollIntoView({block:'center',behavior:'smooth'});
+        row.classList.remove('ps-pulse-twice'); void row.offsetWidth; row.classList.add('ps-pulse-twice');
+        window.setTimeout(function(){row.classList.remove('ps-pulse-twice');},1600); return true;
+    }
+    function insertContextLogs(logs){
+        var $list=$('#show_private'),added=false;
+        (logs||[]).forEach(function(log){
+            if(!log || !log.log_id || document.getElementById('priv'+log.log_id)) return;
+            var html=(typeof createPrivateLog==='function')?createPrivateLog(log):'';
+            if(html){$list.append(html);added=true;}
+        });
+        if(added){
+            var $logs=$list.children('.privlog').detach().sort(function(a,b){return (Number($(a).attr('data-id'))||0)-(Number($(b).attr('data-id'))||0);});
+            $list.prepend($logs); decorateMessages(); pulse();
+        }
+    }
+    function jumpToMessage(id,fromNotification){
+        if(!id || !currentTarget() || (!fromNotification && !Number(cfg.canJumpQuote))) return;
+        if(pulseOriginal(id)) return;
+        post({ps_action:'message_context',target:currentTarget(),message_id:id,from_notification:fromNotification?1:0},function(response){
+            if(!response || Number(response.ok)!==1) return;
+            insertContextLogs(response.messages||[]);
+            window.setTimeout(function(){pulseOriginal(id);},100);
+        });
+    }
+    function quoteIdFromElement(element){
+        var classes=String(element.className||''); var match=classes.match(/(?:^|\s)pquote(\d+)(?:\s|$)/);
+        return match?Number(match[1]):0;
+    }
+    function openPrivateNotification(item){
+        var parts=String($(item).attr('data')||'').split(':'),peer=Number(parts[0])||0,messageId=Number(parts[1])||0;
+        if(!peer || !messageId || typeof window.openPrivate!=='function') return;
+        if(currentTarget()===peer && privateOpen()){jumpToMessage(messageId,true);return;}
+        var $item=$(item),name=$item.find('.hnotify').first().text().trim(),avatar=$item.find('.notify_avatar img').first().attr('src')||'';
+        pendingJump={peer:peer,messageId:messageId}; window.openPrivate(peer,name,avatar);
+    }
+    function installPrivateHistoryHook(){
+        if(historyHookInstalled || typeof window.loadPrivateHistory!=='function') return;
+        var nativeLoader=window.loadPrivateHistory;
+        var wrapped=function(data){
+            var result=nativeLoader.apply(this,arguments),jump=pendingJump;
+            if(jump && currentTarget()===jump.peer){
+                pendingJump=null;
+                window.setTimeout(function(){
+                    post({ps_action:'message_context',target:jump.peer,message_id:jump.messageId,from_notification:1},function(response){
+                        if(!response || Number(response.ok)!==1) return;
+                        insertContextLogs(response.messages||[]); window.setTimeout(function(){pulseOriginal(jump.messageId);},100);
+                    });
+                },80);
+            }
+            return result;
+        };
+        wrapped.__psPrivateStatusHook=true; window.loadPrivateHistory=wrapped; historyHookInstalled=true;
+    }
+    function ensureQuotePlacement(){
+        var $quote=$('#pquote_controller'),$box=$('#private_input'),$form=$('#message_form');
+        if($quote.length && $box.length && $form.length && !$quote.parent().is($box)) $quote.insertBefore($form);
+    }
+
     function onActionClick(e) {
         e.preventDefault(); e.stopPropagation();
-        var $button = $(this), $wrap = $button.closest('.ps-actions-wrap'), $menu = $wrap.find('.ps-message-menu');
-        $('.ps-message-menu').not($menu).prop('hidden', true);
-        $('.ps-reaction-picker').prop('hidden', true);
-        $('.ps-actions-trigger').not($button).attr('aria-expanded', 'false');
-        var open = $menu.prop('hidden');
-        $menu.prop('hidden', !open);
-        $button.attr('aria-expanded', open ? 'true' : 'false');
+        var $button=$(this),id=Number($button.attr('data-id'))||0,$menu=$('#ps-menu-'+id);
+        var opened=$menu.length && !$menu.prop('hidden') && $menu.hasClass('ps-floating-popup');
+        closeAllPopups();
+        if(!opened){openFloatingPopup($menu,this);$button.attr('aria-expanded','true');}
     }
     function onMessageAction(e) {
         e.preventDefault(); e.stopPropagation();
-        var action = $(this).attr('data-action'), id = Number($(this).attr('data-id')) || 0;
-        if (action === 'reply') replyTo(id);
-        else if (action === 'copy') {
-            var text = $('#priv' + id).find('.hunter_private, .target_private').first().text().trim();
-            if (text) clipboardCopy(text);
-        } else if (action === 'edit') beginEdit(id);
-        else if (action === 'report') openReport(id);
-        $('.ps-message-menu').prop('hidden', true);
-        $('.ps-actions-trigger').attr('aria-expanded', 'false');
+        var action=$(this).attr('data-action'),id=Number($(this).attr('data-id'))||0;
+        if(action==='copy'){
+            var text=$('#priv'+id).find('.hunter_private,.target_private').first().text().trim(); if(text) clipboardCopy(text);
+        } else if(action==='edit') beginEdit(id);
+        else if(action==='report') openReport(id);
+        else if(action==='reply') replyTo(id);
+        closeAllPopups();
     }
 
     function installSwipe() {
-        $('#show_private').on('touchstart.psStatus', '.privlog', function (e) {
-            var touch = e.originalEvent.touches && e.originalEvent.touches[0];
-            if (!touch) return;
-            swipeStart = {id: Number($(this).attr('data-id')) || 0, x: touch.clientX, y: touch.clientY, time: Date.now()};
+        $('#show_private').on('touchstart.psStatus','.privlog',function(e){
+            var touch=e.originalEvent.touches&&e.originalEvent.touches[0];
+            if(!touch || !Number(cfg.canReply) || $(e.target).closest('button,a,input,.ps-actions-wrap,.ps-floating-popup').length) return;
+            swipeStart={id:Number($(this).attr('data-id'))||0,x:touch.clientX,y:touch.clientY,time:Date.now(),row:this,cancelled:false};
         });
-        $('#show_private').on('touchend.psStatus', '.privlog', function (e) {
-            if (!swipeStart || !Number(cfg.canReply)) { swipeStart = null; return; }
-            var touch = e.originalEvent.changedTouches && e.originalEvent.changedTouches[0];
-            if (!touch) { swipeStart = null; return; }
-            var dx = touch.clientX - swipeStart.x, dy = touch.clientY - swipeStart.y;
-            var id = Number($(this).attr('data-id')) || 0;
-            if (id === swipeStart.id && Math.abs(dx) >= 62 && Math.abs(dx) > Math.abs(dy) * 1.25 && Math.abs(dy) < 65 && Date.now() - swipeStart.time < 900) {
-                $(this).addClass('ps-swipe-highlight');
-                window.setTimeout(function () { $('#priv' + id).removeClass('ps-swipe-highlight'); }, 550);
-                replyTo(id);
-            }
-            swipeStart = null;
+        $('#show_private').on('touchmove.psStatus','.privlog',function(e){
+            if(!swipeStart || swipeStart.row!==this || swipeStart.cancelled) return;
+            var touch=e.originalEvent.touches&&e.originalEvent.touches[0]; if(!touch) return;
+            var dx=touch.clientX-swipeStart.x,dy=touch.clientY-swipeStart.y;
+            if(Math.abs(dy)>Math.abs(dx)*1.15 && Math.abs(dy)>10){swipeStart.cancelled=true;return;}
+            if(dx>8 && dx>Math.abs(dy)*1.1) $(this).addClass('ps-swiping').find('.private_logs').css('transform','translateX('+Math.min(66,dx)+'px)');
+        });
+        $('#show_private').on('touchend.psStatus touchcancel.psStatus','.privlog',function(e){
+            if(!swipeStart || swipeStart.row!==this){swipeStart=null;return;}
+            var start=swipeStart,touch=e.originalEvent.changedTouches&&e.originalEvent.changedTouches[0];
+            var dx=touch?touch.clientX-start.x:0,dy=touch?touch.clientY-start.y:0,id=Number($(this).attr('data-id'))||0,row=this;
+            $(row).removeClass('ps-swiping').addClass('ps-swipe-reset').find('.private_logs').css('transform','');
+            window.setTimeout(function(){$(row).removeClass('ps-swipe-reset');},230);
+            if(!start.cancelled && id===start.id && dx>62 && dx>Math.abs(dy)*1.2 && Math.abs(dy)<65 && Date.now()-start.time<900) replyTo(id);
+            swipeStart=null;
         });
     }
 
@@ -519,7 +615,8 @@
             var headObserver = new MutationObserver(function () {
                 ensurePresenceSlot();
                 if (currentTarget() !== lastTarget) {
-                    lastTarget = currentTarget(); presenceText = ''; showPresence({visible: 0});
+                    autoGrowPrivateInput(document.getElementById('message_content'));
+        lastTarget = currentTarget(); presenceText = ''; showPresence({visible: 0});
                 }
             });
             headObserver.observe(header, {childList: true, subtree: true, characterData: true});
@@ -528,7 +625,8 @@
         if (list && window.MutationObserver) {
             observer = new MutationObserver(function () {
                 ensureTypingItem();
-                decorateMessages([]);
+                decorateMessages();
+                installPrivateHistoryHook();
                 if ($('#ps-typing-item').is(':visible') && $('#ps-typing-item').index() !== $('#show_private').children().length - 1) {
                     $('#ps-typing-item').appendTo('#show_private');
                 }
@@ -542,7 +640,38 @@
         }
     }
 
+    function autoGrowPrivateInput(input){
+        if(!input || input.tagName!=='TEXTAREA') return;
+        input.style.height='auto'; input.style.height=Math.min(150,Math.max(42,input.scrollHeight))+'px';
+    }
+    function insertTextAtCursor(input,text){
+        var start=input.selectionStart||0,end=input.selectionEnd||0,value=input.value;
+        if(typeof input.setRangeText==='function') input.setRangeText(text,start,end,'end');
+        else {input.value=value.slice(0,start)+text+value.slice(end);var pos=start+text.length;input.setSelectionRange(pos,pos);}
+        autoGrowPrivateInput(input); $(input).trigger('input');
+    }
+    document.addEventListener('keydown',function(event){
+        var input=event.target;
+        if(!input || input.id!=='message_content' || (event.key!=='Enter' && event.keyCode!==13) || event.isComposing || event.keyCode===229) return;
+        var consume=function(){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();};
+        if(event.ctrlKey || event.metaKey){
+            consume(); $('#private_send').trigger('click'); return;
+        }
+        var multiline=Number(cfg.multilineEnabled)===1;
+        if(multiline){
+            consume();
+            var count=event.shiftKey?1:Math.max(1,Math.min(5,Number(cfg.multilineNewlines)||2));
+            insertTextAtCursor(input,'\n'.repeat(count));
+        } else if(event.shiftKey){
+            consume(); insertTextAtCursor(input,'\n');
+        } else {
+            // Enter is routed through CodyChat's native send button; it does not create a second sender.
+            consume(); $('#private_send').trigger('click');
+        }
+    },true);
+
     $(document).on('input.psStatus', '#message_content', function () {
+        autoGrowPrivateInput(this);
         if (editingId) return;
         if (!String($(this).val() || '').trim()) { sendTyping(true); return; }
         lastTypingInput = Date.now(); sendTyping(false);
@@ -551,23 +680,23 @@
     $(document).on('click.psStatus', '.ps-actions-trigger', onActionClick);
     $(document).on('click.psStatus', '.ps-reply-trigger', function(e){ e.preventDefault(); e.stopPropagation(); replyTo(Number($(this).attr('data-id')) || 0); });
     $(document).on('click.psStatus', '.ps-reaction-trigger', function(e){
-        e.preventDefault(); e.stopPropagation();
-        if(this.disabled || !Number(cfg.canReact)) return;
-        var $wrap=$(this).closest('.ps-actions-wrap'), $picker=$wrap.find('.ps-reaction-picker');
-        if(!$picker.children().length){ var generated=$(reactionPickerMarkup(Number($(this).attr('data-id'))||0)); $picker.replaceWith(generated); $picker=generated; }
-        $('.ps-reaction-picker').not($picker).prop('hidden',true);
-        $('.ps-message-menu').prop('hidden',true);
-        $picker.prop('hidden',!$picker.prop('hidden'));
+        e.preventDefault(); e.stopPropagation(); if(this.disabled || !Number(cfg.canReact)) return;
+        var id=Number($(this).attr('data-id'))||0,$picker=$('#ps-picker-'+id);
+        if(!$picker.children().length) $picker.html($(reactionPickerMarkup(id)).html());
+        var opened=$picker.length && !$picker.prop('hidden') && $picker.hasClass('ps-floating-popup');
+        closeAllPopups(); if(!opened) openFloatingPopup($picker,this);
     });
-    $(document).on('click.psStatus', '.ps-reaction-choice', function(e){ e.preventDefault(); e.stopPropagation(); var id=Number($(this).attr('data-id'))||0, key=String($(this).attr('data-key')||''); $(this).closest('.ps-reaction-picker').prop('hidden',true); submitReaction(id,key); });
+    $(document).on('click.psStatus', '.ps-reaction-choice', function(e){ e.preventDefault(); e.stopPropagation(); var id=Number($(this).attr('data-id'))||0, key=String($(this).attr('data-key')||''); closeAllPopups(); submitReaction(id,key); });
     $(document).on('click.psStatus', '.ps-reaction-pill', function(e){ e.preventDefault(); e.stopPropagation(); submitReaction(Number($(this).attr('data-id'))||0,String($(this).attr('data-key')||'')); });
     $(document).on('click.psStatus', '.ps-message-action', onMessageAction);
-    $(document).on('click.psStatus', function (e) {
-        if (!$(e.target).closest('.ps-actions-wrap').length) {
-            $('.ps-message-menu, .ps-reaction-picker').prop('hidden', true);
-            $('.ps-actions-trigger').attr('aria-expanded', 'false');
-        }
+    $(document).on('click.psStatus','.pquote',function(e){
+        if(!Number(cfg.canJumpQuote)) return;
+        var id=quoteIdFromElement(this); if(!id) return; e.preventDefault(); e.stopPropagation(); jumpToMessage(id,false);
     });
+    $(document).on('click.psStatus','.ps-open-private-message',function(e){ e.preventDefault(); e.stopPropagation(); openPrivateNotification(this); });
+    $(document).on('click.psStatus','.ps-native-delete',function(){closeAllPopups();});
+    $(document).on('click.psStatus',function(e){ if(!$(e.target).closest('.ps-actions-wrap,.ps-floating-popup').length) closeAllPopups(); });
+    $('#show_private').on('scroll.psStatus',closeAllPopups); $(window).on('resize.psStatus',closeAllPopups);
     $(document).on('click.psStatus', '#ps-cancel-edit', cancelEdit);
     $(document).on('click.psStatus', '#ps-report-submit', function () { submitReport(Number($(this).attr('data-id')) || 0); });
     $(document).on('click.psStatus', '#ps-open-privacy', openPrivacy);
@@ -582,6 +711,7 @@
             saveEdit();
         } else {
             sendTyping(true);
+            window.setTimeout(function(){autoGrowPrivateInput(document.getElementById('message_content'));},0);
         }
     }, true);
 
@@ -589,17 +719,18 @@
     $(document).on('visibilitychange.psStatus', function () { if (!pageVisible()) sendTyping(true); });
 
     $(function () {
-        ensurePresenceSlot(); ensureTypingItem(); ensurePrivacyMenu(); installSwipe(); installObservers();
+        ensurePresenceSlot(); ensureTypingItem(); ensurePrivacyMenu(); ensureQuotePlacement(); installSwipe(); installObservers(); installPrivateHistoryHook();
+        autoGrowPrivateInput(document.getElementById('message_content'));
         lastTarget = currentTarget();
         window.setInterval(function () {
             var now = Date.now(), target = currentTarget();
             if (target !== lastTarget) {
                 sendTyping(true); lastTarget = target; presenceText = '';
-                showPresence({visible: 0}); showTyping(false); cancelEdit();
+                showPresence({visible: 0}); showTyping(false); cancelEdit(); closeAllPopups();
             }
             if (typingActive && now - lastTypingInput > 4500) sendTyping(true);
             if (now - lastPulse >= 5000) { lastPulse = now; pulse(); }
-            ensurePresenceSlot(); ensureTypingItem(); ensurePrivacyMenu();
+            ensurePresenceSlot(); ensureTypingItem(); ensurePrivacyMenu(); ensureQuotePlacement(); installPrivateHistoryHook();
         }, 500);
     });
 })(jQuery, window, document);

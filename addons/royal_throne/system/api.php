@@ -19,16 +19,21 @@ if ($action === 'data') {
     if (!rt_can_view_page($currentId, isset($data['user_rank']) ? (int)$data['user_rank'] : null)) {
         rt_json_out(array('ok' => false, 'message' => 'رتبتك لا تملك صلاحية مشاهدة صفحة العرش.'));
     }
+    rt_maintenance_tick();
     rt_json_out(array('ok' => true, 'data' => rt_public_payload()));
 }
 
 if ($action === 'events') {
-    if (!rt_can_view_page($currentId, isset($data['user_rank']) ? (int)$data['user_rank'] : null)) {
-        rt_json_out(array('ok' => false, 'message' => 'غير مسموح بمشاهدة أحداث العرش.'));
+    $canView = rt_can_view_page($currentId, isset($data['user_rank']) ? (int)$data['user_rank'] : null);
+    $events = array();
+    if ($canView) {
+        rt_maintenance_tick();
+        $activeRoyalRole = rt_role_for_user($currentId);
+        if (in_array($activeRoyalRole, array('king', 'minister', 'prince'), true)) rt_check_king_entry();
+        $events = rt_events_for_room((int)$data['user_roomid']);
     }
-    rt_cron_tick();
-    rt_check_king_entry();
-    rt_json_out(array('ok' => true, 'events' => rt_events_for_room((int)$data['user_roomid'])));
+    // The small public role map keeps crown names/icons current in chat, profiles and online lists.
+    rt_json_out(array('ok' => true, 'events' => $events, 'roles' => rt_frontend_role_state()));
 }
 
 if ($action === 'logs') {
@@ -43,6 +48,7 @@ if ($action === 'clear_logs') {
 }
 
 if ($action === 'manual_assign') {
+    rt_maintenance_tick();
     if (!rt_can_assign_roles($currentId)) {
         rt_json_out(array('ok' => false, 'message' => 'تعيين الرتب الملكية يقتصر على رتبة الشات 100 وإدارة الإضافات.'));
     }
@@ -67,9 +73,16 @@ if ($action === 'award') {
 }
 
 if ($action === 'start') {
+    rt_maintenance_tick();
     if (!rt_is_admin()) rt_json_out(array('ok' => false, 'message' => 'هذه العملية مخصصة لإدارة الإضافات.'));
     $days = isset($_POST['days']) ? (int)$_POST['days'] : (int)rt_settings()['contest_days'];
     rt_json_out(rt_start_competition($days));
+}
+
+if ($action === 'save_section') {
+    if (!rt_is_admin()) rt_json_out(array('ok' => false, 'message' => 'غير مصرح لك بتعديل إعدادات العرش.'));
+    $section = isset($_POST['section']) ? (string)$_POST['section'] : '';
+    rt_json_out(rt_save_admin_section($_POST, $section));
 }
 
 if ($action === 'save') {

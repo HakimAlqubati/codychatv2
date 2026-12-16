@@ -100,7 +100,7 @@ bubbleLogTemplate = (t) => {
 			</div>
 			<div class="my_text">
 				<div class="btable">
-					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}${t.verified_badge || ''}<span class="username ${t.user_color}">${t.user_name}</span></div>
+					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}<span class="username ${t.user_color}">${t.user_name}</span></div>
 					<div class="cdate sub_chat">${chatLogDate(t)}</div>
 					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
 				</div>
@@ -123,7 +123,7 @@ textLogTemplate = (t) => {
 			</div>
 			<div class="my_text">
 				<div class="btable">
-					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}${t.verified_badge || ''}<span class="username ${t.user_color}">${t.user_name}</span></div>
+					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}<span class="username ${t.user_color}">${t.user_name}</span></div>
 					<div class="cdate sub_chat">${chatLogDate(t)}</div>
 					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
 				</div>
@@ -146,7 +146,7 @@ duoLogTemplate = (t) => {
 			</div>
 			<div class="my_text">
 				<div class="btable">
-					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}${t.verified_badge || ''}<span class="username ${t.user_color}">${t.user_name}</span></div>
+					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}<span class="username ${t.user_color}">${t.user_name}</span></div>
 					<div class="cdate sub_chat">${chatLogDate(t)}</div>
 					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
 				</div>

@@ -1,4 +1,4 @@
-<div data="<?php echo $boom['reply_id']; ?>" id="wreply<?php echo $boom['reply_id']; ?>" class="reply_item<?php echo !empty($boom['reply_parent']) ? ' cnm-nested-comment' : ''; ?>">
+<div data="<?php echo $boom['reply_id']; ?>" id="wreply<?php echo $boom['reply_id']; ?>" class="reply_item">
 	<div class="reply_avatar get_info" data="<?php echo $boom['user_id']; ?>">
 		<img class="lazy" data-src="<?php echo myAvatar($boom['user_tumb']); ?>" src="<?php echo imgLoader(); ?>"/>
 	</div>
@@ -14,17 +14,8 @@
 			</div>
 			<?php } ?>
 		</div>
-		<?php if(!empty($boom['cnm_reply_to_name'])){ ?><div class="cnm-reply-target">رداً على <?php echo htmlspecialchars($boom['cnm_reply_to_name'], ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
-		<div class="text_small vpad3"><?php echo boomPostIt($boom, $boom['reply_content']); ?></div>
-		<?php if(!empty($boom['cnm_scope']) && function_exists('cnmCommentReactionBar')){ ?>
-		<div class="cnm-comment-tools">
-			<?php echo cnmCommentReactionBar($boom, $boom['cnm_scope']); ?>
-			<?php if(cnmCanReplyOnComment($boom['cnm_scope'], $boom['cnm_post_id'])){ ?>
-			<button type="button" onclick="cnmShowCommentReply(this)" title="رد على التعليق"><i class="fa fa-comment-o"></i> <span><?php echo (int)($boom['cnm_child_count'] ?? 0); ?></span></button>
-			<?php } ?>
+		<div class="text_small vpad3">
+		<?php echo boomPostIt($boom, $boom['reply_content']); ?>
 		</div>
-		<?php if(cnmCanReplyOnComment($boom['cnm_scope'], $boom['cnm_post_id'])) echo cnmReplyToCommentForm($boom, $boom['cnm_scope'], $boom['cnm_post_id']); ?>
-		<div id="cnm-thread-<?php echo (int)$boom['reply_id']; ?>" class="cnm-thread"></div>
-		<?php } ?>
 	</div>
 </div>

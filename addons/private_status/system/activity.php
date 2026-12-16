@@ -2,7 +2,7 @@
 $load_addons='private_status';
 require(__DIR__.'/../../../system/config_session.php');
 require_once __DIR__.'/addons_function.php';
-if(!psEnsureTables() || !isset($data['user_id'])){ die(); }
+if(!isset($data['user_id']) || !isset($mysqli) || !($mysqli instanceof mysqli)){ die(); }
 $settings=psGetSettings();
 if(!$settings['enabled']){ die(); }
 session_write_close();
@@ -35,7 +35,7 @@ function psReactionSummary($ids,$viewer,$target){
           FROM boom_private_status_reactions r
           INNER JOIN boom_private_status_reaction_options o ON o.reaction_key=r.reaction_key
           INNER JOIN boom_private p ON p.id=r.message_id
-          WHERE r.message_id IN ({$idList}) AND r.target_id='{$conversationId}'
+          WHERE r.message_id IN ({$idList}) AND r.target_id='{$conversationId}' AND o.enabled=1 AND o.source='gallery' AND o.image_path<>''
             AND ((p.hunter='{$viewer}' AND p.target='{$target}') OR (p.hunter='{$target}' AND p.target='{$viewer}'))
           GROUP BY r.message_id,r.reaction_key,o.label,o.emoji,o.image_path
           ORDER BY total DESC,o.sort_order ASC";
@@ -59,6 +59,21 @@ function psCanSeePresence($targetId,$settings){
     }
     return true;
 }
+function psFormatLastSeen($stamp,$timezone,$english=false){
+    $stamp=(int)$stamp;
+    try { $tz=new DateTimeZone((string)$timezone); }
+    catch(Exception $e) { $tz=new DateTimeZone(date_default_timezone_get()); }
+    $when=new DateTime('@'.$stamp); $when->setTimezone($tz);
+    $now=new DateTime('now',$tz); $age=max(0,$now->getTimestamp()-$stamp);
+    $clock=$when->format('h:i'); $period=$when->format('A');
+    if($english){
+        if($age<86400) return 'Last seen at '.$when->format('h:i A');
+        return 'Last seen '.$when->format('d/m/Y').' - '.$when->format('h:i A');
+    }
+    $periodAr=$period==='AM'?'صباحًا':'مساءً';
+    if($age<86400) return 'آخر ظهور منذ '.$clock.' '.$periodAr;
+    return 'آخر ظهور '.$when->format('d/m/Y').' - '.$clock.' '.$periodAr;
+}
 function psPresence($targetId,$settings){
     global $mysqli,$data;
     $empty=array('visible'=>0,'state'=>'','text'=>'');
@@ -67,20 +82,19 @@ function psPresence($targetId,$settings){
     if(!psCanSeePresence($targetId,$settings)) return $empty;
     $privacy=psEffectivePrivacy($targetId,$settings);
     if($privacy['hide_presence']) return $empty;
-    $query=$mysqli->query("SELECT user_id,last_action,user_status,user_ghost,user_bot FROM boom_users WHERE user_id='{$targetId}' LIMIT 1");
+    $query=$mysqli->query("SELECT user_id,last_action,user_status,user_ghost,user_bot,user_timezone FROM boom_users WHERE user_id='{$targetId}' LIMIT 1");
     if(!$query || !$query->num_rows) return $empty;
     $peer=$query->fetch_assoc();
     if(((int)$peer['user_status']===99 || (int)$peer['user_ghost']>time()) && !canViewInvisible()) return $empty;
     $online=((int)$peer['last_action']>=getDelay() || (int)$peer['user_bot']===1);
-    if($online && $settings['online_enabled']){
-        return array('visible'=>1,'state'=>'online','text'=>(isset($data['user_language']) && $data['user_language']==='English')?'Online now':'متصل الآن');
-    }
+    if($online && $settings['online_enabled']) return array('visible'=>1,'state'=>'online','text'=>(isset($data['user_language']) && $data['user_language']==='English')?'Online now':'متصل الآن');
     if(!$online && $settings['last_seen_enabled'] && (int)$peer['last_action']>0){
-        $prefix=(isset($data['user_language']) && $data['user_language']==='English')?'Last seen ':'آخر ظهور ';
-        return array('visible'=>1,'state'=>'last_seen','text'=>$prefix.boomTimeAgo((int)$peer['last_action']));
+        $english=isset($data['user_language']) && $data['user_language']==='English';
+        return array('visible'=>1,'state'=>'last_seen','text'=>psFormatLastSeen((int)$peer['last_action'],$peer['user_timezone'],$english));
     }
     return $empty;
 }
+
 function psCanChangePrivacy($key,$settings,$rank){
     $map=array('hide_presence'=>'privacy_presence','hide_typing'=>'privacy_typing','hide_receipts'=>'privacy_receipts');
     $rankMap=array('hide_presence'=>'privacy_presence_min_rank','hide_typing'=>'privacy_typing_min_rank','hide_receipts'=>'privacy_receipts_min_rank');
@@ -106,6 +120,41 @@ $viewer=(int)$data['user_id'];
 $action=isset($_POST['ps_action'])?(string)$_POST['ps_action']:'';
 $target=isset($_POST['target'])?(int)$_POST['target']:0;
 
+if($action==='message_context'){
+    $messageId=(int)($_POST['message_id']??0);
+    $fromNotification=((int)($_POST['from_notification']??0)===1);
+    if($target<1 || $target===$viewer || $messageId<1) psReply(array('ok'=>0,'error'=>'invalid'));
+    if(!$fromNotification && !psCanJumpToQuote((int)$data['user_rank'])) psReply(array('ok'=>0,'error'=>'permission'));
+    $peer=userRelationDetails($target);
+    if(empty($peer) || !canSendPrivate($peer)) psReply(array('ok'=>0,'error'=>'permission'));
+    $belongs=$mysqli->prepare("SELECT id,hunter,target FROM boom_private WHERE id=? AND ((hunter=? AND target=?) OR (hunter=? AND target=?)) LIMIT 1");
+    if(!$belongs) psReply(array('ok'=>0,'error'=>'db'));
+    $belongs->bind_param('iiiii',$messageId,$viewer,$target,$target,$viewer); $belongs->execute(); $res=$belongs->get_result();
+    if(!$res || !$res->num_rows){ $belongs->close(); psReply(array('ok'=>0,'error'=>'not_found')); }
+    $messageRow=$res->fetch_assoc(); $belongs->close();
+    if($fromNotification){
+        // Notification links are allowed only for a message authored by this user
+        // and carrying a reaction from the conversation partner.
+        if((int)$messageRow['hunter']!==$viewer) psReply(array('ok'=>0,'error'=>'permission'));
+        $reactionCheck=$mysqli->prepare("SELECT reaction_id FROM boom_private_status_reactions WHERE message_id=? AND user_id=? LIMIT 1");
+        if(!$reactionCheck) psReply(array('ok'=>0,'error'=>'db'));
+        $reactionCheck->bind_param('ii',$messageId,$target); $reactionCheck->execute(); $reactionResult=$reactionCheck->get_result();
+        $hasReaction=$reactionResult && $reactionResult->num_rows>0; $reactionCheck->close();
+        if(!$hasReaction) psReply(array('ok'=>0,'error'=>'permission'));
+    }
+    $ids=array();
+    $before=$mysqli->prepare("SELECT id FROM boom_private WHERE id<? AND ((hunter=? AND target=?) OR (hunter=? AND target=?)) ORDER BY id DESC LIMIT 5");
+    if($before){ $before->bind_param('iiiii',$messageId,$viewer,$target,$target,$viewer); $before->execute(); $r=$before->get_result(); if($r) while($row=$r->fetch_assoc()) $ids[]=(int)$row['id']; $before->close(); }
+    $ids=array_reverse($ids); $ids[]=$messageId;
+    $after=$mysqli->prepare("SELECT id FROM boom_private WHERE id>? AND ((hunter=? AND target=?) OR (hunter=? AND target=?)) ORDER BY id ASC LIMIT 5");
+    if($after){ $after->bind_param('iiiii',$messageId,$viewer,$target,$target,$viewer); $after->execute(); $r=$after->get_result(); if($r) while($row=$r->fetch_assoc()) $ids[]=(int)$row['id']; $after->close(); }
+    $unique=array_values(array_unique($ids)); $idList=implode(',',array_map('intval',$unique));
+    if($idList==='') psReply(array('ok'=>0,'error'=>'not_found'));
+    $query=$mysqli->query("SELECT p.*,u.user_id,u.user_name,u.user_color,u.bccolor,u.user_tumb,u.user_bot FROM boom_private p LEFT JOIN boom_users u ON u.user_id=p.hunter WHERE p.id IN ({$idList}) ORDER BY p.id ASC");
+    $logs=$query?$query->fetch_all(MYSQLI_ASSOC):array();
+    psReply(array('ok'=>1,'message_id'=>$messageId,'messages'=>exportPrivateLogs($logs)));
+}
+
 if($action==='privacy_save'){
     $old=psGetPrivacy($viewer); $next=$old;
     foreach(array('hide_presence','hide_typing','hide_receipts') as $key){
@@ -125,7 +174,7 @@ if($action==='privacy_save'){
 }
 
 if($action==='react'){
-    if(empty($settings['reactions_enabled']) || !psAllowed($data['user_rank'],$settings['reaction_min_rank']) || $target<1 || $target===$viewer){
+    if(!psCanUseReactions((int)$data['user_rank']) || $target<1 || $target===$viewer){
         psReply(array('ok'=>0,'error'=>'permission'));
     }
     $messageId=isset($_POST['message_id'])?(int)$_POST['message_id']:0;
@@ -133,13 +182,14 @@ if($action==='react'){
     if($messageId<1 || !preg_match('/\A[a-zA-Z0-9_]{3,64}\z/',$reactionKey)) psReply(array('ok'=>0,'error'=>'invalid'));
     $peer=userRelationDetails($target);
     if(empty($peer) || !canSendPrivate($peer)) psReply(array('ok'=>0,'error'=>'permission'));
-    $msgCheck=$mysqli->prepare("SELECT id FROM boom_private WHERE id=? AND ((hunter=? AND target=?) OR (hunter=? AND target=?)) LIMIT 1");
+    $msgCheck=$mysqli->prepare("SELECT id,hunter,target FROM boom_private WHERE id=? AND ((hunter=? AND target=?) OR (hunter=? AND target=?)) LIMIT 1");
     if(!$msgCheck) psReply(array('ok'=>0,'error'=>'db'));
     $msgCheck->bind_param('iiiii',$messageId,$viewer,$target,$target,$viewer); $msgCheck->execute(); $msgFound=$msgCheck->get_result();
     if(!$msgFound || !$msgFound->num_rows){ $msgCheck->close(); psReply(array('ok'=>0,'error'=>'not_found')); }
+    $messageRow=$msgFound->fetch_assoc(); $messageAuthor=(int)$messageRow['hunter'];
     $msgCheck->close();
     $conversationId=min($viewer,$target);
-    $opt=$mysqli->prepare("SELECT reaction_key FROM boom_private_status_reaction_options WHERE reaction_key=? AND enabled=1 LIMIT 1");
+    $opt=$mysqli->prepare("SELECT reaction_key FROM boom_private_status_reaction_options WHERE reaction_key=? AND enabled=1 AND source='gallery' AND image_path<>'' LIMIT 1");
     if(!$opt) psReply(array('ok'=>0,'error'=>'db'));
     $opt->bind_param('s',$reactionKey); $opt->execute(); $optFound=$opt->get_result();
     if(!$optFound || !$optFound->num_rows){ $opt->close(); psReply(array('ok'=>0,'error'=>'invalid_reaction')); }
@@ -149,6 +199,7 @@ if($action==='react'){
     $existing->bind_param('ii',$messageId,$viewer); $existing->execute(); $existingResult=$existing->get_result();
     $oldKey=''; if($existingResult && $existingResult->num_rows) $oldKey=(string)$existingResult->fetch_assoc()['reaction_key'];
     $existing->close();
+    $appliedReaction=false;
     if($oldKey===$reactionKey){
         $change=$mysqli->prepare("DELETE FROM boom_private_status_reactions WHERE message_id=? AND user_id=? LIMIT 1");
         if(!$change) psReply(array('ok'=>0,'error'=>'db'));
@@ -158,9 +209,15 @@ if($action==='react'){
         $now=time();
         $change=$mysqli->prepare("INSERT INTO boom_private_status_reactions (message_id,user_id,target_id,reaction_key,created_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE target_id=VALUES(target_id),reaction_key=VALUES(reaction_key),created_at=VALUES(created_at)");
         if(!$change) psReply(array('ok'=>0,'error'=>'db'));
-        $change->bind_param('iiisi',$messageId,$viewer,$conversationId,$reactionKey,$now); $ok=$change->execute(); $change->close();
+        $change->bind_param('iiisi',$messageId,$viewer,$conversationId,$reactionKey,$now); $ok=$change->execute(); $change->close(); $appliedReaction=true;
     }
     if(!$ok) psReply(array('ok'=>0,'error'=>'db'));
+    if($appliedReaction && $messageAuthor>0 && $messageAuthor!==$viewer && function_exists('boomNotify')){
+        $language=''; $authorQuery=$mysqli->query("SELECT user_language FROM boom_users WHERE user_id='{$messageAuthor}' LIMIT 1");
+        if($authorQuery && $authorQuery->num_rows) $language=(string)$authorQuery->fetch_assoc()['user_language'];
+        $notice=$language==='English'?'Someone reacted to your private message.':'تفاعل أحد الأعضاء مع رسالتك الخاصة.';
+        boomNotify('custom',array('hunter'=>$viewer,'target'=>$messageAuthor,'source'=>'private','sourceid'=>$messageId,'custom'=>$notice,'icon'=>'mail','class'=>'ps-open-private-message','data'=>$viewer.':'.$messageId));
+    }
     $summary=psReactionSummary(array($messageId),$viewer,$target);
     psReply(array('ok'=>1,'message_id'=>$messageId,'reactions'=>isset($summary[$messageId])?$summary[$messageId]:array()));
 }

@@ -1,0 +1,3 @@
+.adnoyer_log .chat_message img { width:100%; max-width:600px; height:auto; max-height:100px; margin:5px 0 0 0; border-radius:5px;  }
+#adnoyer_reward_fields{margin-top:10px;padding:10px;border:1px solid rgba(128,128,128,.22);border-radius:8px}
+#adnoyer_reward_enabled{vertical-align:middle;margin-inline-end:6px}

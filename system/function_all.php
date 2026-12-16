@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/addon_menu_labels.php';
 function boomLogged(){
 	global $data;
 	if(isset($data['user_id'])){
@@ -716,22 +715,26 @@ function trimCommand($text, $trim){
 }
 function randomFileName(){
 	global $data;
-	$file_name = generateToken(24);
+	$file_name = md5(microtime());
+	$file_name = substr($file_name, 0, 12);
 	return 'user' . $data['user_id'] . '_' . $file_name;
 }
 function encodeFile($ext){
 	global $data;
-	$file_name = generateToken(24);
+	$file_name = md5(microtime());
+	$file_name = substr($file_name, 0, 12);
 	return 'user' . $data['user_id'] . '_' . $file_name . "." . $ext;
 }
 function encodeFileTumb($ext, $user){
-	$file_name = generateToken(24);
+	$file_name = md5(microtime());
+	$file_name = substr($file_name, 0, 12);
 	$fname['full'] = 'user' . $user['user_id'] . '_' . $file_name . '.' . $ext;
 	$fname['tumb'] = 'user' . $user['user_id'] . '_' . $file_name . '_tumb.'. $ext;
 	return $fname;
 }
 function randomFileTumb($ext, $user, $px = 'file'){
-	$file_name = generateToken(24);
+	$file_name = md5(microtime());
+	$file_name = substr($file_name, 0, 12);
 	$fname['full'] = $px . $user['user_id'] . '_' . $file_name . '.' . $ext;
 	$fname['tumb'] = $px . $user['user_id'] . '_' . $file_name . '_tumb.'. $ext;
 	return $fname;
@@ -1652,7 +1655,8 @@ function addonsLangCron($name){
 	}
 }
 function randomPass(){
-	$text = generateToken(32);
+	$text = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890++--@@@___';
+	$text = substr(str_shuffle($text), 0, 10);
 	return hashPassword($text);
 }
 function alphaClear($s){
@@ -4028,18 +4032,17 @@ function canSendPrivate($user){
 	if(mySelf($user['user_id'])){
 		return false;
 	}
-	$megaApproved = function_exists('megaStorePrivateApprovalForPair') && megaStorePrivateApprovalForPair((int)$data['user_id'], (int)$user['user_id']);
-	if(!$megaApproved && ($user['user_private'] == 0 || $data['user_private'] == 0)){ 
+	if($user['user_private'] == 0 || $data['user_private'] == 0){ 
 		if(!canBypassPrivate($user)){
 			return false;
 		}
 	}
-	if(!$megaApproved && ($data['user_private'] == 2 || $user['user_private'] == 2) && !haveFriendship($user)){
+	if(($data['user_private'] == 2 || $user['user_private'] == 2) && !haveFriendship($user)){
 		if(!canBypassPrivate($user)){
 			return false;
 		}
 	}
-	if(!$megaApproved && ($data['user_private'] == 3 || $user['user_private'] == 3) && isGuest($data)){
+	if(($data['user_private'] == 3 || $user['user_private'] == 3) && isGuest($data)){
 		return false;
 	}
 	if(ignored($user) || ignoring($user)){
@@ -4366,23 +4369,29 @@ function searchRank(){
 	return $rank;
 }
 function changeRank($user){
-    global $setting, $data;
-    $rank = '';
-    $bot = isBot($user);
-    $nativeCanRank = isset($setting['can_rank']) && boomAllow($setting['can_rank']);
-    $delegated = function_exists('rankControlCanPromoteUser') && rankControlCanPromoteUser($data, $user);
-    foreach(rankList() as $val){
-        $val = (int)$val;
-        if($val <= 0 || $val >= 100 || $val === botRank()) continue;
-        $allowed = false;
-        if($nativeCanRank){
-            if($bot){ $allowed = ($val <= 70) || boomAllow(100); }
-            else { $allowed = (($val <= 70) || boomAllow(100)); }
-        }
-        if(!$allowed && $delegated && $val < (int)$data['user_rank']) $allowed = true;
-        if($allowed) $rank .= rankOption($user['user_rank'], $val);
-    }
-    return $rank;
+	global $setting;
+	$rank = '';
+	if(isBot($user)){
+		foreach(rankList() as $val){
+			if(boomAllow($setting['can_rank']) && $val > 0 && $val <= 70){
+				$rank .= rankOption($user['user_rank'], $val);
+			}
+			else if(boomAllow(100) && $val >= 70 && $val < 100){
+				$rank .= rankOption($user['user_rank'], $val);
+			}
+		}
+	}
+	else {
+		foreach(rankList() as $val){
+			if(boomAllow($setting['can_rank']) && $val > 0 && $val <= 70 && $val != botRank()){
+				$rank .= rankOption($user['user_rank'], $val);
+			}
+			else if(boomAllow(100) && $val >= 70 && $val < 100 && $val != botRank()){
+				$rank .= rankOption($user['user_rank'], $val);
+			}
+		}
+	}
+	return $rank;
 }
 
  
@@ -4552,13 +4561,19 @@ function canManageAddons(){
 	}
 }
 function canRankUser($user){
-    global $setting, $data;
-    if(empty($user)) return false;
-    if(isPaidVip($user) && !boomAllow(100)) return false;
-    if(isOwner($user) || isGuest($user)) return false;
-    if(canEditUser($user, $setting['can_rank'], 0)) return true;
-    if(function_exists('rankControlCanPromoteUser') && rankControlCanPromoteUser($data, $user)) return true;
-    return false;
+	global $setting;
+	if(empty($user)){
+		return false;
+	}
+	if(isPaidVip($user) && !boomAllow(100)){
+		return false;
+	}
+	if(isOwner($user) || isGuest($user)){
+		return false;
+	}
+	if(canEditUser($user, $setting['can_rank'], 0)){ 
+		return true;
+	}
 }
 function canDeleteUser($user){
 	global $setting;

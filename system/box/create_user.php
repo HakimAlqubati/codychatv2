@@ -1,6 +1,6 @@
 <?php
 require(__DIR__ . '/../config_session.php');
-if(!canManageUser() || !canCreateUser()){ 
+if(!canCreateUser()){ 
 	die(); 
 }
 start();

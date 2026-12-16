@@ -14,7 +14,6 @@ $user = userDetails($target);
 if(empty($user)){
 	die();
 }
-if(!mySelf($target) && function_exists('megaStoreProfileLocked') && megaStoreProfileLocked($target)){ die(); }
 if(!canPhoto($user)){
 	die();
 }

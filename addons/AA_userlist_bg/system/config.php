@@ -33,7 +33,7 @@ $rankOptions = aaListBgRankOptions();
 
         <div class="config_section">
             <h3 class="label">إضافة خلفية جديدة إلى المكتبة</h3>
-            <p class="sub_text">ارفع الصورة أولاً، ثم اضغط على معاينتها لفتح نافذة إعداداتها وتثبيتها على رتبة أو إتاحتها بالذهب.</p>
+            <p class="sub_text">رفع الصورة يضيفها إلى المكتبة فقط ولا يغيّر خلفية أي عضو. بعد الرفع اضغط على معاينتها لاختيار الرتبة التي تُثبّت عليها.</p>
             <div class="setting_element">
                 <label class="label" for="aa_bg_new_title">اسم الخلفية</label>
                 <input id="aa_bg_new_title" class="full_input" type="text" maxlength="120" placeholder="مثال: خلفية الملوك" />
@@ -144,13 +144,15 @@ $rankOptions = aaListBgRankOptions();
     </div>
 </div>
 <style>
-.aaulbg-admin .aaulbg-asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
-.aaulbg-admin .aaulbg-asset{min-width:0;padding:10px;border:1px solid rgba(127,127,127,.25);border-radius:10px;background:rgba(127,127,127,.04)}
-.aaulbg-admin .aaulbg-asset-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit;cursor:pointer}
-.aaulbg-admin .aaulbg-asset-preview{display:block;width:100%;height:105px;border-radius:8px;background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid rgba(127,127,127,.25)}
-.aaulbg-admin .aaulbg-asset-caption{display:block;font-weight:700;margin:8px 0 3px;overflow-wrap:anywhere}
-.aaulbg-admin .aaulbg-asset-state{display:block;font-size:11px;opacity:.72;margin:0 0 8px}
-.aaulbg-admin .aaulbg-asset>button.reg_button{width:100%;margin:0}
+.aaulbg-admin .aaulbg-asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px;margin-top:12px}
+.aaulbg-admin .aaulbg-asset{display:flex;flex-direction:column;min-width:0;padding:7px;border:1px solid rgba(127,127,127,.25);border-radius:9px;background:rgba(127,127,127,.04)}
+.aaulbg-admin .aaulbg-asset-open{display:flex;flex:1;flex-direction:column;align-items:stretch;width:100%;min-width:0;padding:0;border:0;border-radius:7px;background:transparent;color:inherit;text-align:inherit;cursor:pointer}
+.aaulbg-admin .aaulbg-asset-open:hover .aaulbg-asset-preview,.aaulbg-admin .aaulbg-asset-open:focus-visible .aaulbg-asset-preview{border-color:var(--theme-color,#8a3ffc)}
+.aaulbg-admin .aaulbg-asset-open:focus-visible{outline:2px solid var(--theme-color,#8a3ffc);outline-offset:2px}
+.aaulbg-admin .aaulbg-asset-preview{display:block;width:100%;height:66px;flex:0 0 66px;border-radius:7px;background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid rgba(127,127,127,.25);box-sizing:border-box}
+.aaulbg-admin .aaulbg-asset-caption{display:block;width:100%;font-weight:700;font-size:11px;line-height:1.35;margin:6px 0 3px;overflow-wrap:anywhere}
+.aaulbg-admin .aaulbg-asset-state{display:block;width:100%;font-size:10px;line-height:1.35;opacity:.72;margin:0 0 7px}
+.aaulbg-admin .aaulbg-asset>button.reg_button{width:100%;margin:0;padding:5px 4px;font-size:11px}
 .aaulbg-admin .sub_text{margin:6px 0 10px}
 .aaulbg-modal{display:none;position:fixed;inset:0;z-index:100050;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .aaulbg-modal.is-open{display:flex}
@@ -163,7 +165,7 @@ $rankOptions = aaListBgRankOptions();
 .aaulbg-modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .aaulbg-modal-actions .reg_button{flex:1;min-width:120px;margin:0}
 .aaulbg-modal .setting_element{margin-bottom:12px}
-@media(max-width:520px){.aaulbg-modal{padding:8px}.aaulbg-modal-dialog{max-height:calc(100vh - 16px)}.aaulbg-modal-preview{height:120px}.aaulbg-modal-actions{display:grid;grid-template-columns:1fr 1fr}.aaulbg-modal-actions .reg_button:first-child{grid-column:1/-1}}
+@media(max-width:520px){.aaulbg-admin .aaulbg-asset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.aaulbg-admin .aaulbg-asset{padding:6px}.aaulbg-admin .aaulbg-asset-preview{height:60px;flex-basis:60px}.aaulbg-modal{padding:8px}.aaulbg-modal-dialog{max-height:calc(100vh - 16px)}.aaulbg-modal-preview{height:120px}.aaulbg-modal-actions{display:grid;grid-template-columns:1fr 1fr}.aaulbg-modal-actions .reg_button:first-child{grid-column:1/-1}}
 </style>
 <script data-cfasync="false" type="text/javascript">
 (function(){
@@ -190,7 +192,7 @@ $rankOptions = aaListBgRankOptions();
         form.append('token', utk);
         $.ajax({url:'addons/AA_userlist_bg/system/action.php', type:'post', data:form, contentType:false, processData:false, dataType:'json', timeout:30000})
         .done(function(r){
-            if(r && r.code === 1){ callSaved('تم رفع الخلفية. افتح معاينتها لتحديد طريقة استخدامها.', 1); aaReloadConfig(); }
+            if(r && r.code === 1){ callSaved('تم رفع الخلفية إلى المكتبة فقط؛ لم يتم تطبيقها على أي عضو. افتح معاينتها لاختيار الرتبة.', 1); aaReloadConfig(); }
             else { callSaved(r && r.code === 3 ? 'حجم الصورة أكبر من الحد المسموح' : 'تعذر رفع الصورة', 3); }
         })
         .fail(function(){ callSaved('تعذر الاتصال بالخادم أثناء رفع الصورة', 3); });
@@ -248,7 +250,7 @@ $rankOptions = aaListBgRankOptions();
             active: mode === 'rank' ? 1 : $('#aa_bg_edit_active').val(),
             token: utk
         }, function(r){
-            if(r && r.code === 1){ callSaved('تم حفظ إعدادات الخلفية', 1); aaReloadConfig(); }
+            if(r && r.code === 1){ if(typeof window.aaListBgRefresh === 'function'){ window.aaListBgRefresh(true); } callSaved('تم حفظ إعدادات الخلفية وتحديث قائمة المتصلين', 1); aaReloadConfig(); }
             else { callSaved('تعذر حفظ الإعدادات. تحقق من اختيار الرتبة والسعر.', 3); }
         }, 'json');
     };
@@ -257,7 +259,7 @@ $rankOptions = aaListBgRankOptions();
         var id = parseInt($('#aa_bg_edit_id').val(), 10) || 0;
         if(id <= 0 || !confirm('هل تريد حذف هذه الخلفية نهائياً؟ لا يمكن حذف خلفية سبق شراؤها؛ يمكنك إيقافها بدلاً من ذلك.')){ return; }
         $.post('addons/AA_userlist_bg/system/action.php', {delete_asset:id, token:utk}, function(r){
-            if(r && r.code === 1){ callSaved('تم حذف الخلفية', 1); aaReloadConfig(); }
+            if(r && r.code === 1){ if(typeof window.aaListBgRefresh === 'function'){ window.aaListBgRefresh(true); } callSaved('تم حذف الخلفية', 1); aaReloadConfig(); }
             else if(r && r.code === 6){ callSaved('لا يمكن حذف خلفية اشتراها أعضاء. أوقفها بدلاً من حذفها حتى لا تضيع مشترياتهم.', 3); }
             else { callSaved('تعذر حذف الخلفية', 3); }
         }, 'json');

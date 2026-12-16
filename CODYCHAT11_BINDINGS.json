@@ -1,0 +1,1008 @@
+{
+  "package": "CodyChat 11 add-on integration bundle",
+  "platform": "CodyChat 11",
+  "addons_count": 31,
+  "addons": [
+    {
+      "id": "AA_photo_frame",
+      "directory": "addons/AA_photo_frame/",
+      "entry": "addons/AA_photo_frame/files/AA_photo_frame.php",
+      "installer": "addons/AA_photo_frame/system/install.php",
+      "uninstaller": "addons/AA_photo_frame/system/uninstall.php",
+      "admin_config": "addons/AA_photo_frame/system/config.php",
+      "runtime_helpers": "addons/AA_photo_frame/system/addons_function.php",
+      "default_language": "addons/AA_photo_frame/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/AA_photo_frame/system/action.php",
+        "addons/AA_photo_frame/system/addons_function.php",
+        "addons/AA_photo_frame/system/api.php",
+        "addons/AA_photo_frame/system/config.php",
+        "addons/AA_photo_frame/system/frame_editor.php",
+        "addons/AA_photo_frame/system/frame_grid.php",
+        "addons/AA_photo_frame/system/frame_helpers.php",
+        "addons/AA_photo_frame/system/install.php",
+        "addons/AA_photo_frame/system/open_frames.php",
+        "addons/AA_photo_frame/system/open_frames_staff.php",
+        "addons/AA_photo_frame/system/uninstall.php",
+        "addons/AA_photo_frame/system/upload_frame.php"
+      ]
+    },
+    {
+      "id": "AA_userlist_bg",
+      "directory": "addons/AA_userlist_bg/",
+      "entry": "addons/AA_userlist_bg/files/AA_userlist_bg.php",
+      "installer": "addons/AA_userlist_bg/system/install.php",
+      "uninstaller": "addons/AA_userlist_bg/system/uninstall.php",
+      "admin_config": "addons/AA_userlist_bg/system/config.php",
+      "runtime_helpers": "addons/AA_userlist_bg/system/addons_function.php",
+      "default_language": "addons/AA_userlist_bg/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "Polski.php"
+      ],
+      "system_php_files": [
+        "addons/AA_userlist_bg/system/action.php",
+        "addons/AA_userlist_bg/system/addons_function.php",
+        "addons/AA_userlist_bg/system/api.php",
+        "addons/AA_userlist_bg/system/config.php",
+        "addons/AA_userlist_bg/system/install.php",
+        "addons/AA_userlist_bg/system/open_bg.php",
+        "addons/AA_userlist_bg/system/open_bg_staff.php",
+        "addons/AA_userlist_bg/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "DSG_Admin_User_Manager",
+      "directory": "addons/DSG_Admin_User_Manager/",
+      "entry": "addons/DSG_Admin_User_Manager/files/DSG_Admin_User_Manager.php",
+      "installer": "addons/DSG_Admin_User_Manager/system/install.php",
+      "uninstaller": "addons/DSG_Admin_User_Manager/system/uninstall.php",
+      "admin_config": "addons/DSG_Admin_User_Manager/system/config.php",
+      "runtime_helpers": "addons/DSG_Admin_User_Manager/system/addons_function.php",
+      "default_language": "addons/DSG_Admin_User_Manager/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/DSG_Admin_User_Manager/system/action.php",
+        "addons/DSG_Admin_User_Manager/system/addons_function.php",
+        "addons/DSG_Admin_User_Manager/system/config.php",
+        "addons/DSG_Admin_User_Manager/system/edituser_simple.php",
+        "addons/DSG_Admin_User_Manager/system/install.php",
+        "addons/DSG_Admin_User_Manager/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "Room_wall",
+      "directory": "addons/Room_wall/",
+      "entry": "addons/Room_wall/files/Room_wall.php",
+      "installer": "addons/Room_wall/system/install.php",
+      "uninstaller": "addons/Room_wall/system/uninstall.php",
+      "admin_config": "addons/Room_wall/system/config.php",
+      "runtime_helpers": "addons/Room_wall/system/addons_function.php",
+      "default_language": "addons/Room_wall/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/Room_wall/system/action.php",
+        "addons/Room_wall/system/addons_function.php",
+        "addons/Room_wall/system/box/delete_sw.php",
+        "addons/Room_wall/system/box/sw_likes.php",
+        "addons/Room_wall/system/config.php",
+        "addons/Room_wall/system/element/gen.php",
+        "addons/Room_wall/system/element/gen_comment_item.php",
+        "addons/Room_wall/system/element/gen_reply.php",
+        "addons/Room_wall/system/element/likes_gen.php",
+        "addons/Room_wall/system/element/user.php",
+        "addons/Room_wall/system/install.php",
+        "addons/Room_wall/system/media.php",
+        "addons/Room_wall/system/rws_action.php",
+        "addons/Room_wall/system/rws_admin_action.php",
+        "addons/Room_wall/system/rws_admin_upload_reaction.php",
+        "addons/Room_wall/system/rws_public_config.php",
+        "addons/Room_wall/system/rws_ring_users.php",
+        "addons/Room_wall/system/rws_smilies.php",
+        "addons/Room_wall/system/rws_upload.php",
+        "addons/Room_wall/system/sw_news.php",
+        "addons/Room_wall/system/sw_notify.php",
+        "addons/Room_wall/system/uninstall.php",
+        "addons/Room_wall/system/upload_media.php"
+      ]
+    },
+    {
+      "id": "TK_sinake",
+      "directory": "addons/TK_sinake/",
+      "entry": "addons/TK_sinake/files/TK_sinake.php",
+      "installer": "addons/TK_sinake/system/install.php",
+      "uninstaller": "addons/TK_sinake/system/uninstall.php",
+      "admin_config": "addons/TK_sinake/system/config.php",
+      "runtime_helpers": "addons/TK_sinake/system/addons_function.php",
+      "default_language": "addons/TK_sinake/language/Default.php",
+      "language_files": [
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/TK_sinake/system/action.php",
+        "addons/TK_sinake/system/addons_function.php",
+        "addons/TK_sinake/system/config.php",
+        "addons/TK_sinake/system/install.php",
+        "addons/TK_sinake/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "adnoyer",
+      "directory": "addons/adnoyer/",
+      "entry": "addons/adnoyer/files/adnoyer.php",
+      "installer": "addons/adnoyer/system/install.php",
+      "uninstaller": "addons/adnoyer/system/uninstall.php",
+      "admin_config": "addons/adnoyer/system/config.php",
+      "runtime_helpers": "addons/adnoyer/system/addons_function.php",
+      "default_language": "addons/adnoyer/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php",
+        "Francais.php"
+      ],
+      "system_php_files": [
+        "addons/adnoyer/system/action.php",
+        "addons/adnoyer/system/addons_function.php",
+        "addons/adnoyer/system/box/add_adnoyer.php",
+        "addons/adnoyer/system/box/edit_adnoyer.php",
+        "addons/adnoyer/system/config.php",
+        "addons/adnoyer/system/cron/adnoyer.php",
+        "addons/adnoyer/system/install.php",
+        "addons/adnoyer/system/reward.php",
+        "addons/adnoyer/system/template/adnoyer_data.php",
+        "addons/adnoyer/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "aps_box_xo",
+      "directory": "addons/aps_box_xo/",
+      "entry": "addons/aps_box_xo/files/aps_box_xo.php",
+      "installer": "addons/aps_box_xo/system/install.php",
+      "uninstaller": "addons/aps_box_xo/system/uninstall.php",
+      "admin_config": "addons/aps_box_xo/system/config.php",
+      "runtime_helpers": "addons/aps_box_xo/system/addons_function.php",
+      "default_language": "addons/aps_box_xo/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/aps_box_xo/system/action.php",
+        "addons/aps_box_xo/system/addons_function.php",
+        "addons/aps_box_xo/system/box.php",
+        "addons/aps_box_xo/system/box_user.php",
+        "addons/aps_box_xo/system/config.php",
+        "addons/aps_box_xo/system/data_addon.php",
+        "addons/aps_box_xo/system/data_addon_user.php",
+        "addons/aps_box_xo/system/install.php",
+        "addons/aps_box_xo/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "aps_store_gold",
+      "directory": "addons/aps_store_gold/",
+      "entry": "addons/aps_store_gold/files/aps_store_gold.php",
+      "installer": "addons/aps_store_gold/system/install.php",
+      "uninstaller": "addons/aps_store_gold/system/uninstall.php",
+      "admin_config": "addons/aps_store_gold/system/config.php",
+      "runtime_helpers": "addons/aps_store_gold/system/addons_function.php",
+      "default_language": "addons/aps_store_gold/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/aps_store_gold/system/action.php",
+        "addons/aps_store_gold/system/action/php81/action.php",
+        "addons/aps_store_gold/system/action/php82/action.php",
+        "addons/aps_store_gold/system/addons_function.php",
+        "addons/aps_store_gold/system/box/Purchases_box.php",
+        "addons/aps_store_gold/system/box/badge_profile.php",
+        "addons/aps_store_gold/system/box/color_box.php",
+        "addons/aps_store_gold/system/box/color_icon.php",
+        "addons/aps_store_gold/system/box/frame_profile.php",
+        "addons/aps_store_gold/system/box/manage_item.php",
+        "addons/aps_store_gold/system/box/photo_box.php",
+        "addons/aps_store_gold/system/box/profile.php",
+        "addons/aps_store_gold/system/box/search_item.php",
+        "addons/aps_store_gold/system/box/send_gold.php",
+        "addons/aps_store_gold/system/box/shadow_box.php",
+        "addons/aps_store_gold/system/box/song_box.php",
+        "addons/aps_store_gold/system/box/store_box.php",
+        "addons/aps_store_gold/system/config.php",
+        "addons/aps_store_gold/system/element/avatar.php",
+        "addons/aps_store_gold/system/element/avatar_frame.php",
+        "addons/aps_store_gold/system/element/data_search.php",
+        "addons/aps_store_gold/system/element/item_sotre.php",
+        "addons/aps_store_gold/system/element/item_sotre_manage.php",
+        "addons/aps_store_gold/system/element/note.php",
+        "addons/aps_store_gold/system/element/single_item.php",
+        "addons/aps_store_gold/system/element/user_data.php",
+        "addons/aps_store_gold/system/frame_admin_panel.php",
+        "addons/aps_store_gold/system/install.php",
+        "addons/aps_store_gold/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "bobby",
+      "directory": "addons/bobby/",
+      "entry": "addons/bobby/files/bobby.php",
+      "installer": "addons/bobby/system/install.php",
+      "uninstaller": "addons/bobby/system/uninstall.php",
+      "admin_config": "addons/bobby/system/config.php",
+      "runtime_helpers": "addons/bobby/system/addons_function.php",
+      "default_language": "addons/bobby/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/bobby/system/action.php",
+        "addons/bobby/system/addons_function.php",
+        "addons/bobby/system/bobby_main.php",
+        "addons/bobby/system/bobby_private.php",
+        "addons/bobby/system/config.php",
+        "addons/bobby/system/install.php",
+        "addons/bobby/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "challenge_bot",
+      "directory": "addons/challenge_bot/",
+      "entry": "addons/challenge_bot/files/challenge_bot.php",
+      "installer": "addons/challenge_bot/system/install.php",
+      "uninstaller": null,
+      "admin_config": "addons/challenge_bot/system/config.php",
+      "runtime_helpers": "addons/challenge_bot/system/addons_function.php",
+      "default_language": "addons/challenge_bot/language/Default.php",
+      "language_files": [
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/challenge_bot/system/addons_function.php",
+        "addons/challenge_bot/system/api.php",
+        "addons/challenge_bot/system/config.php",
+        "addons/challenge_bot/system/index.php",
+        "addons/challenge_bot/system/install.php",
+        "addons/challenge_bot/system/worker.php"
+      ]
+    },
+    {
+      "id": "chat_alerts",
+      "directory": "addons/chat_alerts/",
+      "entry": "addons/chat_alerts/files/chat_alerts.php",
+      "installer": "addons/chat_alerts/system/install.php",
+      "uninstaller": "addons/chat_alerts/system/uninstall.php",
+      "admin_config": "addons/chat_alerts/system/config.php",
+      "runtime_helpers": "addons/chat_alerts/system/addons_function.php",
+      "default_language": "addons/chat_alerts/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/chat_alerts/system/action.php",
+        "addons/chat_alerts/system/addons_function.php",
+        "addons/chat_alerts/system/config.php",
+        "addons/chat_alerts/system/count.php",
+        "addons/chat_alerts/system/install.php",
+        "addons/chat_alerts/system/news.php",
+        "addons/chat_alerts/system/panel.php",
+        "addons/chat_alerts/system/ticker.php",
+        "addons/chat_alerts/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "chat_news_manager",
+      "directory": "addons/chat_news_manager/",
+      "entry": "addons/chat_news_manager/files/chat_news_manager.php",
+      "installer": "addons/chat_news_manager/system/install.php",
+      "uninstaller": "addons/chat_news_manager/system/uninstall.php",
+      "admin_config": "addons/chat_news_manager/system/config.php",
+      "runtime_helpers": "addons/chat_news_manager/system/addons_function.php",
+      "default_language": "addons/chat_news_manager/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/chat_news_manager/system/action.php",
+        "addons/chat_news_manager/system/addons_function.php",
+        "addons/chat_news_manager/system/config.php",
+        "addons/chat_news_manager/system/edit.php",
+        "addons/chat_news_manager/system/functions.php",
+        "addons/chat_news_manager/system/install.php",
+        "addons/chat_news_manager/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "chat_store",
+      "directory": "addons/chat_store/",
+      "entry": "addons/chat_store/files/chat_store.php",
+      "installer": "addons/chat_store/system/install.php",
+      "uninstaller": "addons/chat_store/system/uninstall.php",
+      "admin_config": "addons/chat_store/system/config.php",
+      "runtime_helpers": "addons/chat_store/system/addons_function.php",
+      "default_language": "addons/chat_store/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "Spanish.php"
+      ],
+      "system_php_files": [
+        "addons/chat_store/system/MA_action.php",
+        "addons/chat_store/system/action.php",
+        "addons/chat_store/system/action_features.php",
+        "addons/chat_store/system/action_song.php",
+        "addons/chat_store/system/action_store.php",
+        "addons/chat_store/system/addons_function.php",
+        "addons/chat_store/system/admin_upgrade_premium.php",
+        "addons/chat_store/system/coins_gift_history.php",
+        "addons/chat_store/system/coins_trans.php",
+        "addons/chat_store/system/config.php",
+        "addons/chat_store/system/custom_category_admin.php",
+        "addons/chat_store/system/edit_edara.php",
+        "addons/chat_store/system/edit_prim.php",
+        "addons/chat_store/system/frame_admin.php",
+        "addons/chat_store/system/frame_admin_action.php",
+        "addons/chat_store/system/frame_data.php",
+        "addons/chat_store/system/install.php",
+        "addons/chat_store/system/integrated_action.php",
+        "addons/chat_store/system/integrated_admin.php",
+        "addons/chat_store/system/integrated_lib.php",
+        "addons/chat_store/system/integrated_render.php",
+        "addons/chat_store/system/legacy_admin.php",
+        "addons/chat_store/system/level_badge_action.php",
+        "addons/chat_store/system/level_badge_admin.php",
+        "addons/chat_store/system/members_clean.php",
+        "addons/chat_store/system/name_banners_admin.php",
+        "addons/chat_store/system/premium_clean.php",
+        "addons/chat_store/system/premium_plus_clean.php",
+        "addons/chat_store/system/prim_options.php",
+        "addons/chat_store/system/profile_background.php",
+        "addons/chat_store/system/profile_gif.php",
+        "addons/chat_store/system/services_view.php",
+        "addons/chat_store/system/show_top_coins.php",
+        "addons/chat_store/system/show_top_levels.php",
+        "addons/chat_store/system/store_home_admin.php",
+        "addons/chat_store/system/subscription_admin.php",
+        "addons/chat_store/system/subscription_engine.php",
+        "addons/chat_store/system/sw_chat_store.php",
+        "addons/chat_store/system/uninstall.php",
+        "addons/chat_store/system/upgrade_integrated.php",
+        "addons/chat_store/system/upload/index.php"
+      ]
+    },
+    {
+      "id": "disable_f12",
+      "directory": "addons/disable_f12/",
+      "entry": "addons/disable_f12/files/disable_f12.php",
+      "installer": "addons/disable_f12/system/install.php",
+      "uninstaller": "addons/disable_f12/system/uninstall.php",
+      "admin_config": "addons/disable_f12/system/config.php",
+      "runtime_helpers": "addons/disable_f12/system/addons_function.php",
+      "default_language": "addons/disable_f12/language/Default.php",
+      "language_files": [
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/disable_f12/system/action.php",
+        "addons/disable_f12/system/addons_function.php",
+        "addons/disable_f12/system/config.php",
+        "addons/disable_f12/system/error.php",
+        "addons/disable_f12/system/install.php",
+        "addons/disable_f12/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "emoji_manager",
+      "directory": "addons/emoji_manager/",
+      "entry": "addons/emoji_manager/files/emoji_manager.php",
+      "installer": "addons/emoji_manager/system/install.php",
+      "uninstaller": "addons/emoji_manager/system/uninstall.php",
+      "admin_config": "addons/emoji_manager/system/config.php",
+      "runtime_helpers": "addons/emoji_manager/system/addons_function.php",
+      "default_language": "addons/emoji_manager/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/emoji_manager/system/action.php",
+        "addons/emoji_manager/system/addons_function.php",
+        "addons/emoji_manager/system/config.php",
+        "addons/emoji_manager/system/install.php",
+        "addons/emoji_manager/system/runtime.php",
+        "addons/emoji_manager/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "finger_print",
+      "directory": "addons/finger_print/",
+      "entry": "addons/finger_print/files/finger_print.php",
+      "installer": "addons/finger_print/system/install.php",
+      "uninstaller": "addons/finger_print/system/uninstall.php",
+      "admin_config": "addons/finger_print/system/config.php",
+      "runtime_helpers": "addons/finger_print/system/addons_function.php",
+      "default_language": "addons/finger_print/language/Default.php",
+      "language_files": [
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/finger_print/system/action.php",
+        "addons/finger_print/system/addons_function.php",
+        "addons/finger_print/system/box/exception.php",
+        "addons/finger_print/system/box/sanction.php",
+        "addons/finger_print/system/cemetery_contact.php",
+        "addons/finger_print/system/config.php",
+        "addons/finger_print/system/identify.php",
+        "addons/finger_print/system/install.php",
+        "addons/finger_print/system/runtime.php",
+        "addons/finger_print/system/sw_finger_print.php",
+        "addons/finger_print/system/sw_fp_exceptions.php",
+        "addons/finger_print/system/sw_fp_history.php",
+        "addons/finger_print/system/sw_fp_jail.php",
+        "addons/finger_print/system/sw_fp_vpn.php",
+        "addons/finger_print/system/uninstall.php",
+        "addons/finger_print/system/upgrade.php"
+      ]
+    },
+    {
+      "id": "force_speak",
+      "directory": "addons/force_speak/",
+      "entry": "addons/force_speak/files/force_speak.php",
+      "installer": "addons/force_speak/system/install.php",
+      "uninstaller": "addons/force_speak/system/uninstall.php",
+      "admin_config": "addons/force_speak/system/config.php",
+      "runtime_helpers": "addons/force_speak/system/addons_function.php",
+      "default_language": "addons/force_speak/language/Default.php",
+      "language_files": [
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/force_speak/system/action.php",
+        "addons/force_speak/system/addons_function.php",
+        "addons/force_speak/system/config.php",
+        "addons/force_speak/system/force_speak.php",
+        "addons/force_speak/system/install.php",
+        "addons/force_speak/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "giphy",
+      "directory": "addons/giphy/",
+      "entry": "addons/giphy/files/giphy.php",
+      "installer": "addons/giphy/system/install.php",
+      "uninstaller": "addons/giphy/system/uninstall.php",
+      "admin_config": "addons/giphy/system/config.php",
+      "runtime_helpers": "addons/giphy/system/addons_function.php",
+      "default_language": "addons/giphy/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php",
+        "Francais.php"
+      ],
+      "system_php_files": [
+        "addons/giphy/system/action.php",
+        "addons/giphy/system/addons_function.php",
+        "addons/giphy/system/config.php",
+        "addons/giphy/system/giphy_main.php",
+        "addons/giphy/system/giphy_private.php",
+        "addons/giphy/system/giphy_template.php",
+        "addons/giphy/system/install.php",
+        "addons/giphy/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "private_status",
+      "directory": "addons/private_status/",
+      "entry": "addons/private_status/files/private_status.php",
+      "installer": "addons/private_status/system/install.php",
+      "uninstaller": "addons/private_status/system/uninstall.php",
+      "admin_config": "addons/private_status/system/config.php",
+      "runtime_helpers": "addons/private_status/system/addons_function.php",
+      "default_language": "addons/private_status/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/private_status/system/action.php",
+        "addons/private_status/system/activity.php",
+        "addons/private_status/system/addons_function.php",
+        "addons/private_status/system/config.php",
+        "addons/private_status/system/install.php",
+        "addons/private_status/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "purchase_store",
+      "directory": "addons/purchase_store/",
+      "entry": "addons/purchase_store/files/purchase_store.php",
+      "installer": "addons/purchase_store/system/install.php",
+      "uninstaller": "addons/purchase_store/system/uninstall.php",
+      "admin_config": "addons/purchase_store/system/config.php",
+      "runtime_helpers": "addons/purchase_store/system/addons_function.php",
+      "default_language": "addons/purchase_store/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/purchase_store/system/action.php",
+        "addons/purchase_store/system/addons_function.php",
+        "addons/purchase_store/system/config.php",
+        "addons/purchase_store/system/install.php",
+        "addons/purchase_store/system/template.php",
+        "addons/purchase_store/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "quizbot",
+      "directory": "addons/quizbot/",
+      "entry": "addons/quizbot/files/quizbot.php",
+      "installer": "addons/quizbot/system/install.php",
+      "uninstaller": "addons/quizbot/system/uninstall.php",
+      "admin_config": "addons/quizbot/system/config.php",
+      "runtime_helpers": "addons/quizbot/system/addons_function.php",
+      "default_language": "addons/quizbot/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php",
+        "Francais.php"
+      ],
+      "system_php_files": [
+        "addons/quizbot/system/action.php",
+        "addons/quizbot/system/addons_function.php",
+        "addons/quizbot/system/config.php",
+        "addons/quizbot/system/cron/quizbot.php",
+        "addons/quizbot/system/install.php",
+        "addons/quizbot/system/leaderboard.php",
+        "addons/quizbot/system/quiz_tick_engine.php",
+        "addons/quizbot/system/reset_score.php",
+        "addons/quizbot/system/tick.php",
+        "addons/quizbot/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "rank_control_blk",
+      "directory": "addons/rank_control_blk/",
+      "entry": "addons/rank_control_blk/files/rank_control_blk.php",
+      "installer": "addons/rank_control_blk/system/install.php",
+      "uninstaller": "addons/rank_control_blk/system/uninstall.php",
+      "admin_config": "addons/rank_control_blk/system/config.php",
+      "runtime_helpers": "addons/rank_control_blk/system/addons_function.php",
+      "default_language": "addons/rank_control_blk/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php",
+        "index.php"
+      ],
+      "system_php_files": [
+        "addons/rank_control_blk/system/action.php",
+        "addons/rank_control_blk/system/addons_function.php",
+        "addons/rank_control_blk/system/config.php",
+        "addons/rank_control_blk/system/index.php",
+        "addons/rank_control_blk/system/install.php",
+        "addons/rank_control_blk/system/rank_control_engine.php",
+        "addons/rank_control_blk/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "registration_date_manager",
+      "directory": "addons/registration_date_manager/",
+      "entry": "addons/registration_date_manager/files/registration_date_manager.php",
+      "installer": "addons/registration_date_manager/system/install.php",
+      "uninstaller": "addons/registration_date_manager/system/uninstall.php",
+      "admin_config": "addons/registration_date_manager/system/config.php",
+      "runtime_helpers": "addons/registration_date_manager/system/addons_function.php",
+      "default_language": "addons/registration_date_manager/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/registration_date_manager/system/action.php",
+        "addons/registration_date_manager/system/addons_function.php",
+        "addons/registration_date_manager/system/config.php",
+        "addons/registration_date_manager/system/editor_modal.php",
+        "addons/registration_date_manager/system/install.php",
+        "addons/registration_date_manager/system/profile_hook.php",
+        "addons/registration_date_manager/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "roll_the_dice",
+      "directory": "addons/roll_the_dice/",
+      "entry": "addons/roll_the_dice/files/roll_the_dice.php",
+      "installer": "addons/roll_the_dice/system/install.php",
+      "uninstaller": "addons/roll_the_dice/system/uninstall.php",
+      "admin_config": "addons/roll_the_dice/system/config.php",
+      "runtime_helpers": "addons/roll_the_dice/system/addons_function.php",
+      "default_language": "addons/roll_the_dice/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php",
+        "Greek.php"
+      ],
+      "system_php_files": [
+        "addons/roll_the_dice/system/action.php",
+        "addons/roll_the_dice/system/addons_function.php",
+        "addons/roll_the_dice/system/config.php",
+        "addons/roll_the_dice/system/install.php",
+        "addons/roll_the_dice/system/reset_score.php",
+        "addons/roll_the_dice/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "royal_throne",
+      "directory": "addons/royal_throne/",
+      "entry": "addons/royal_throne/files/royal_throne.php",
+      "installer": "addons/royal_throne/system/install.php",
+      "uninstaller": "addons/royal_throne/system/uninstall.php",
+      "admin_config": "addons/royal_throne/system/config.php",
+      "runtime_helpers": "addons/royal_throne/system/addons_function.php",
+      "default_language": "addons/royal_throne/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "index.php"
+      ],
+      "system_php_files": [
+        "addons/royal_throne/system/addons_function.php",
+        "addons/royal_throne/system/api.php",
+        "addons/royal_throne/system/config.php",
+        "addons/royal_throne/system/index.php",
+        "addons/royal_throne/system/install.php",
+        "addons/royal_throne/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "service_purchase",
+      "directory": "addons/service_purchase/",
+      "entry": "addons/service_purchase/files/service_purchase.php",
+      "installer": "addons/service_purchase/system/install.php",
+      "uninstaller": "addons/service_purchase/system/uninstall.php",
+      "admin_config": "addons/service_purchase/system/config.php",
+      "runtime_helpers": "addons/service_purchase/system/addons_function.php",
+      "default_language": "addons/service_purchase/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/service_purchase/system/action.php",
+        "addons/service_purchase/system/addons_function.php",
+        "addons/service_purchase/system/config.php",
+        "addons/service_purchase/system/contact.php",
+        "addons/service_purchase/system/functions.php",
+        "addons/service_purchase/system/install.php",
+        "addons/service_purchase/system/template.php",
+        "addons/service_purchase/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "verification_badge",
+      "directory": "addons/verification_badge/",
+      "entry": "addons/verification_badge/files/verification_badge.php",
+      "installer": "addons/verification_badge/system/install.php",
+      "uninstaller": "addons/verification_badge/system/uninstall.php",
+      "admin_config": "addons/verification_badge/system/config.php",
+      "runtime_helpers": "addons/verification_badge/system/addons_function.php",
+      "default_language": "addons/verification_badge/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php"
+      ],
+      "system_php_files": [
+        "addons/verification_badge/system/action.php",
+        "addons/verification_badge/system/addons_function.php",
+        "addons/verification_badge/system/config.php",
+        "addons/verification_badge/system/functions.php",
+        "addons/verification_badge/system/install.php",
+        "addons/verification_badge/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "vip",
+      "directory": "addons/vip/",
+      "entry": "addons/vip/files/vip.php",
+      "installer": "addons/vip/system/install.php",
+      "uninstaller": "addons/vip/system/uninstall.php",
+      "admin_config": "addons/vip/system/config.php",
+      "runtime_helpers": "addons/vip/system/addons_function.php",
+      "default_language": "addons/vip/language/Default.php",
+      "language_files": [
+        "Arabic.php",
+        "Default.php",
+        "English.php",
+        "index.php"
+      ],
+      "system_php_files": [
+        "addons/vip/system/action.php",
+        "addons/vip/system/addons_function.php",
+        "addons/vip/system/config.php",
+        "addons/vip/system/cron/expire.php",
+        "addons/vip/system/cron/index.php",
+        "addons/vip/system/index.php",
+        "addons/vip/system/install.php",
+        "addons/vip/system/template.php",
+        "addons/vip/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "voice_mic",
+      "directory": "addons/voice_mic/",
+      "entry": "addons/voice_mic/files/voice_mic.php",
+      "installer": "addons/voice_mic/system/install.php",
+      "uninstaller": "addons/voice_mic/system/uninstall.php",
+      "admin_config": "addons/voice_mic/system/config.php",
+      "runtime_helpers": "addons/voice_mic/system/addons_function.php",
+      "default_language": "addons/voice_mic/language/Default.php",
+      "language_files": [
+        "Default.php"
+      ],
+      "system_php_files": [
+        "addons/voice_mic/system/addons_function.php",
+        "addons/voice_mic/system/admin_action.php",
+        "addons/voice_mic/system/api.php",
+        "addons/voice_mic/system/config.php",
+        "addons/voice_mic/system/install.php",
+        "addons/voice_mic/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "voice_record",
+      "directory": "addons/voice_record/",
+      "entry": "addons/voice_record/files/voice_record.php",
+      "installer": "addons/voice_record/system/install.php",
+      "uninstaller": "addons/voice_record/system/uninstall.php",
+      "admin_config": "addons/voice_record/system/config.php",
+      "runtime_helpers": "addons/voice_record/system/addons_function.php",
+      "default_language": "addons/voice_record/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php",
+        "Francais.php"
+      ],
+      "system_php_files": [
+        "addons/voice_record/system/action.php",
+        "addons/voice_record/system/addons_function.php",
+        "addons/voice_record/system/blob_chat.php",
+        "addons/voice_record/system/config.php",
+        "addons/voice_record/system/install.php",
+        "addons/voice_record/system/uninstall.php"
+      ]
+    },
+    {
+      "id": "youtube",
+      "directory": "addons/youtube/",
+      "entry": "addons/youtube/files/youtube.php",
+      "installer": "addons/youtube/system/install.php",
+      "uninstaller": "addons/youtube/system/uninstall.php",
+      "admin_config": "addons/youtube/system/config.php",
+      "runtime_helpers": "addons/youtube/system/addons_function.php",
+      "default_language": "addons/youtube/language/Default.php",
+      "language_files": [
+        "Default.php",
+        "English.php",
+        "Francais.php"
+      ],
+      "system_php_files": [
+        "addons/youtube/system/action.php",
+        "addons/youtube/system/addons_function.php",
+        "addons/youtube/system/config.php",
+        "addons/youtube/system/install.php",
+        "addons/youtube/system/uninstall.php",
+        "addons/youtube/system/youtube_main.php",
+        "addons/youtube/system/youtube_private.php",
+        "addons/youtube/system/youtube_search.php",
+        "addons/youtube/system/youtube_template.php"
+      ]
+    }
+  ],
+  "loader_contract": {
+    "runtime_loader": {
+      "host_file": "system/function_all.php",
+      "host_function": "loadAddonsJs($type = 'chat')",
+      "query": "SELECT * FROM boom_addons ORDER BY addons_load ASC",
+      "entry_pattern": "addons/{addon_id}/files/{addon_id}.php",
+      "caller": "control/chat.php"
+    },
+    "installation": {
+      "host_file": "system/action/system_addons.php",
+      "host_function": "installAddon()",
+      "installer_pattern": "addons/{addon_id}/system/install.php",
+      "installer_contract": "$ad['name'] must exactly equal the add-on directory id; the host stores addon configuration in boom_addons.",
+      "uninstaller_pattern": "addons/{addon_id}/system/uninstall.php",
+      "uninstaller_is_optional": true
+    },
+    "admin_configuration": {
+      "host_file": "system/config_addons.php",
+      "required_helper_pattern": "addons/{addon_id}/system/addons_function.php",
+      "language_pattern": "addons/{addon_id}/language/{user_language}.php or Default.php"
+    },
+    "addon_database_records": "Each add-on is registered in boom_addons by the CodyChat installer. No production database export was present in the supplied platform archive."
+  },
+  "dependencies": [
+    {
+      "addon": "aps_store_gold",
+      "requires": [
+        "AA_photo_frame"
+      ],
+      "install_order": [
+        "AA_photo_frame",
+        "aps_store_gold"
+      ],
+      "uninstall_order": [
+        "aps_store_gold",
+        "AA_photo_frame"
+      ],
+      "shared_runtime": "AA_photo_frame/system/frame_helpers.php and unified photo_frames schema; the CodyChat uninstall handler protects this dependency."
+    },
+    {
+      "addon": "chat_store",
+      "contains_embedded_modules": [
+        "aps_store_gold",
+        "purchase_store",
+        "service_purchase",
+        "vip"
+      ],
+      "note": "The unified chat_store add-on embeds all four modules above. Their nested module folders are distinct from the separate top-level add-on folders and must be preserved; the module bootstrap loads them through chat_store."
+    }
+  ],
+  "host_runtime_bindings": [
+    {
+      "addon": "rank_control_blk",
+      "host_files": [
+        "system/function_sranking.php"
+      ],
+      "binding": "Loads addons/rank_control_blk/system/addons_function.php as the rank-control engine."
+    },
+    {
+      "addon": "finger_print",
+      "host_files": [
+        "system/config.php",
+        "system/config_chat.php",
+        "system/config_session.php",
+        "system/config_addons.php"
+      ],
+      "binding": "Loads addons/finger_print/system/runtime.php when present."
+    },
+    {
+      "addon": "chat_news_manager",
+      "host_files": [
+        "system/action/action_news.php",
+        "system/action/action_wall.php",
+        "system/box/news_comment.php",
+        "system/box/wall_comment.php",
+        "system/panel/news.php",
+        "system/element/news.php"
+      ],
+      "binding": "Loads the add-on functions for news, wall, pinning and comment flows."
+    },
+    {
+      "addon": "verification_badge",
+      "host_files": [
+        "system/function.php",
+        "system/box/profile.php",
+        "system/box/admin_user.php"
+      ],
+      "binding": "Loads verification helpers and exposes profile/admin badge controls."
+    },
+    {
+      "addon": "registration_date_manager",
+      "host_files": [
+        "system/box/profile.php"
+      ],
+      "binding": "Installer inserts a bounded marker block that loads addons/registration_date_manager/system/profile_hook.php; uninstaller removes that exact block."
+    },
+    {
+      "addon": "chat_store",
+      "host_files": [
+        "system/config_session.php"
+      ],
+      "binding": "The supplied CodyChat core contains a guarded optional lookup for addons/chat_mega_store/system/runtime.php. That directory/file is absent from both supplied archives; the core checks is_file() before requiring it, so the lookup is skipped safely. The actual add-on in the 32-folder package is chat_store and its runtime is loaded through its own add-on entry and modules/module_bootstrap.php. Do not create an alias file unless the target deployment has a separate legacy chat_mega_store runtime."
+    }
+  ],
+  "service_configuration": {
+    "giphy": {
+      "credential": "Giphy API key",
+      "storage": "boom_addons.custom1",
+      "settings": [
+        "boom_addons.custom2 (GIF limit)",
+        "boom_addons.custom3 (sticker limit)"
+      ],
+      "value_in_uploads": false
+    },
+    "youtube": {
+      "credential": "YouTube Data API key",
+      "storage": "boom_addons.custom1",
+      "value_in_uploads": false
+    },
+    "voice_mic": {
+      "service": "LiveKit",
+      "host_settings": [
+        "boom_setting.live_url",
+        "boom_setting.live_appid",
+        "boom_setting.live_secret"
+      ],
+      "sdk_autoload": "system/livekit/autoload.php",
+      "value_in_uploads": false
+    },
+    "bobby": {
+      "service": "OpenAI API",
+      "credential": "OpenAI API key configured through the add-on settings",
+      "runtime_requirement": "ionCube Loader for protected PHP source",
+      "credential_storage_detail": "The protected source does not expose its exact storage mapping.",
+      "value_in_uploads": false
+    },
+    "purchase_store": {
+      "settings_table": "boom_ps2_store_settings",
+      "payment_options": [
+        "WhatsApp",
+        "PayPal",
+        "USDT",
+        "bank transfer",
+        "custom payment"
+      ],
+      "default_external_payment_methods_enabled": false,
+      "credentials_or_accounts_in_uploads": false
+    },
+    "service_purchase": {
+      "settings_table": "boom_service_purchase_settings",
+      "required_for_contact_checkout": "WhatsApp number with country code",
+      "number_in_uploads": false
+    },
+    "vip": {
+      "settings_table": "boom_vip_membership_settings",
+      "optional_contact": "WhatsApp number",
+      "number_in_uploads": false
+    }
+  },
+  "source_data_constraints": {
+    "database_dump_in_uploads": false,
+    "production_api_keys_or_livekit_secrets_in_uploads": false,
+    "runtime_values": "Add-on installer defaults and bundled JSON/layout/quiz data are preserved; production boom_addons and boom_setting rows must come from the target installation or be configured in the add-on admin settings.",
+    "no_credentials_generated": true
+  },
+  "preservation": {
+    "bundled_addon_files_retained": true,
+    "nested_chat_store_modules_retained": true,
+    "quiz_and_scramble_txt_data_retained": true,
+    "emoji_manager_json_data_retained": true,
+    "chat_store_json_layout_settings_retained": true,
+    "only_non_runtime_docs_backups_and_source_map_removed": true,
+    "removed_paths": [
+      "addons/DSG_Admin_User_Manager/README_AR.txt",
+      "addons/emoji_manager/backup/css__main.css.original",
+      "addons/emoji_manager/backup/system__action__emoticon.php.original",
+      "addons/emoji_manager/backup/system__function_all.php.original"
+    ],
+    "restored_metadata_and_debug_assets": [
+      "addons/DSG_Admin_User_Manager/VERSION.txt",
+      "addons/rank_control_blk/VERSION.txt",
+      "addons/disable_f12/files/devtools-detector.js.map"
+    ]
+  }
+}

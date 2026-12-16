@@ -9,11 +9,6 @@ if (!isset($_POST['content'], $_POST['quote'])){
 	echo boomCode(0);
 	die();
 }
-$format = $_POST['format'] ?? 'normal';
-if($format !== 'normal'){
-	echo boomCode(0);
-	die();
-}
 if(isTooLong($_POST['content'], $setting['max_main'])){
 	echo boomCode(0);
 	die();

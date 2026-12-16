@@ -1,5 +1,5 @@
 <?php
-if(isset($setting['redis_status']) && $setting['redis_status'] && class_exists('Redis')){
+if(isset($setting['redis_status']) && $setting['redis_status']){
 	try{
 		$redis = new Redis(); 
 		$redis->connect(REDIS_IP, REDIS_PORT, REDIS_TIMEOUT);

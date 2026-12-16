@@ -1,0 +1,99 @@
+body {
+    color: white !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-position: center !important;
+}
+
+#private_wrap_content {
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-position: center !important;
+}
+
+.chat_panel,
+.background_box {
+    background: #ffffff80 !important;
+}
+
+#chat_left {
+    text-shadow: 0 0 5px black;
+}
+
+.user {
+    color: black !important;
+}
+
+.log2,
+.background_chat {
+    background: transparent !important;
+}
+
+.chat_system {
+    color: white !important;
+    text-shadow: 0 0 5px black;
+}
+
+#show_chat li {
+    border: 1px solid white;
+}
+
+@media screen and (max-width:1260px) {
+    .chat_panel {
+        background: white !important;
+    }
+    #chat_left {
+        color: gray;
+        text-shadow: none;
+    }
+}
+
+@media screen and (max-width:800px) {
+    .chat_panel {
+        background: white !important;
+    }
+    #chat_left {
+        color: gray;
+        text-shadow: none;
+    }
+}
+
+@media screen and (max-width:640px) {
+    .chat_panel {
+        background: white !important;
+    }
+    #chat_left {
+        color: gray;
+        text-shadow: none;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .chat_panel {
+        background: white !important;
+    }
+    #chat_left {
+        color: gray;
+        text-shadow: none;
+    }
+}
+
+@media screen and (max-width:400px) {
+    .chat_panel {
+        background: white !important;
+    }
+    #chat_left {
+        color: gray;
+        text-shadow: none;
+    }
+}
+
+@media screen and (max-height:400px) {
+    .chat_panel {
+        background: white !important;
+    }
+    #chat_left {
+        color: gray;
+        text-shadow: none;
+    }
+}

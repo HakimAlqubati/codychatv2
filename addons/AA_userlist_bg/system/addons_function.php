@@ -1,6 +1,6 @@
 <?php
 /**
- * AA_userlist_bg - compatibility helpers for Codychat 11.
+ * AA_userlist_bg - compatibility helpers for Codychat 10.
  * Database migrations are idempotent so an updated addon can be installed
  * over an existing installation without removing members' old backgrounds.
  */
@@ -204,9 +204,31 @@ function aaListBgUploadImage($file, $maxBytes = 5242880){
 }
 
 function aaListBgDeleteStoredFile($file){
-    if(!aaListBgValidFile($file)){
+    global $mysqli;
+    if(!aaListBgValidFile($file) || !($mysqli instanceof mysqli)){
         return;
     }
+
+    /* A file can be referenced by a legacy personal setting and/or the library.
+       Never unlink it while any database row still uses it. */
+    $stmt = $mysqli->prepare("SELECT
+        (SELECT COUNT(*) FROM userlist_bg WHERE bg_file = ?) +
+        (SELECT COUNT(*) FROM userlist_bg_assets WHERE bg_file = ?) AS file_refs");
+    if(!$stmt){
+        return;
+    }
+    $stmt->bind_param('ss', $file, $file);
+    if(!$stmt->execute()){
+        $stmt->close();
+        return;
+    }
+    $stmt->bind_result($references);
+    $stmt->fetch();
+    $stmt->close();
+    if((int)$references > 0){
+        return;
+    }
+
     $path = aaListBgDir() . basename($file);
     if(is_file($path)){
         @unlink($path);

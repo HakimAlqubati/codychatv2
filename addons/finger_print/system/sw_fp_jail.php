@@ -2,9 +2,9 @@
 $load_addons = 'finger_print';
 require_once('../../../system/config_addons.php');
 require_once(__DIR__ . '/runtime.php');
-if (!boomAllow((int) $addons['addons_access'])) { die(); }
+if (!fpCanManageAction('jail') && !fpCanManageAction('jail_release')) { http_response_code(403); die(); }
 $list = '';
-$get = $mysqli->query("SELECT j.*, (SELECT COUNT(*) FROM boom_users u WHERE u.parmakizi = j.fingerprint) AS linked_accounts FROM boom_fp_jail j ORDER BY j.active DESC, j.created_at DESC LIMIT 300");
+$get = $mysqli->query("SELECT j.*, (SELECT COUNT(*) FROM boom_users u WHERE (u.parmakizi_device = j.fingerprint OR u.parmakizi = j.fingerprint OR u.parmakizi_legacy = j.fingerprint)) AS linked_accounts FROM boom_fp_jail j ORDER BY j.active DESC, j.created_at DESC LIMIT 300");
 if ($get && $get->num_rows > 0) {
     while ($jail = $get->fetch_assoc()) {
         $active = (int) $jail['active'] === 1 && ((int)$jail['expires_at'] === 0 || (int)$jail['expires_at'] > time());
@@ -15,7 +15,7 @@ if ($get && $get->num_rows > 0) {
         $reason = htmlspecialchars($jail['reason'], ENT_QUOTES, 'UTF-8');
         $fp = htmlspecialchars($jail['fingerprint'], ENT_QUOTES, 'UTF-8');
         $createdBy = htmlspecialchars($jail['created_by_name'], ENT_QUOTES, 'UTF-8');
-        $button = $active ? '<span class="fp_remove" onclick="releaseFingerprintJail(' . (int)$jail['id'] . ')"><i class="fa fa-unlock"></i> فك السجن</span>' : '';
+        $button = ($active && fpCanManageAction('jail_release')) ? '<span class="fp_remove" onclick="releaseFingerprintJail(' . (int)$jail['id'] . ')"><i class="fa fa-unlock"></i> فك سجن العضو</span>' : ''; 
         $list .= '<div class="sub_list_item fp_item jail' . (int)$jail['id'] . '"><div class="sub_list_cell"><div class="btable"><div class="bcell bold">' . $name . ' <span class="text_xsmall sub_text">(#' . (int)$jail['target_user'] . ')</span></div><div class="bcell text_right">' . $button . '</div></div><div class="text_xsmall tpad3">' . $state . '　<b>تاريخ السجن:</b> ' . htmlspecialchars($created, ENT_QUOTES, 'UTF-8') . '　<b>الانتهاء:</b> ' . htmlspecialchars($expires, ENT_QUOTES, 'UTF-8') . '　<b>بواسطة:</b> ' . $createdBy . '</div><div class="text_xsmall tpad3"><b>السبب:</b> ' . ($reason !== '' ? $reason : 'غير مسجل') . '</div><div class="text_xsmall tpad3"><b>الحسابات المرتبطة:</b> ' . (int)$jail['linked_accounts'] . '</div><div class="text_xsmall tpad3"><b>البصمة:</b> <code>' . $fp . '</code></div></div></div>';
     }
 } else { $list = emptyZone($lang['no_data']); }

@@ -250,7 +250,7 @@ $('#main_input').submit(function(event){
 		return false;
 	}
 	const message = $('#content').val();
-	if(!message || !message.trim()){
+	if(!message.trim()){
 		return false;
 	}
 	$('#content').val('');
@@ -966,9 +966,6 @@ showRightPanel = function(data, size, target){
 }
 
 showLeftPanel = function(data, size, head){
-	if(typeof window.cnmCollapsePinnedNews === 'function'){
-		window.cnmCollapsePinnedNews(document.getElementById('chat_left_data'));
-	}
 	hideAll();
 	var winWidth = $(window).width();
 	if(size == 0){

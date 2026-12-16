@@ -1,8 +1,6 @@
 <?php
 if(!defined('BOOM')){ die(); }
-$mysqli->query('DROP TABLE IF EXISTS boom_verification_types');
-$mysqli->query('DROP TABLE IF EXISTS boom_verification_users');
-$mysqli->query('DROP TABLE IF EXISTS boom_verification_permissions');
-$mysqli->query('DROP TABLE IF EXISTS boom_verification_settings');
-$mysqli->query('DROP TABLE IF EXISTS boom_verification_audit');
+// Keep verification assignments, badge types, rank permissions, display settings and audit history.
+// CodyChat's standard uninstall removes the addon registry entry but leaves its files in place.
+// Retaining these tables keeps badges visible and allows them to be managed after reinstall.
 ?>

@@ -2,15 +2,18 @@
 $load_addons = 'DSG_Admin_User_Manager';
 require_once('../../../system/config_addons.php');
 
+if(!dsgPermissionSchemaReady() || !dsgAdminTableExists('boom_dsg_admin_likes') || !dsgAdminTableExists('boom_dsg_user_manager_limits')){
+    if(!dsgEnsureSchema()){
+        echo '<div class="modal_pad">تعذر تهيئة قاعدة بيانات إدارة بيانات العضو.</div>';
+        exit;
+    }
+}
+
 if(!dsgCanAccessManager()){
     echo '<div class="modal_pad">ليست لديك صلاحية استخدام إدارة الأعضاء.</div>';
     exit;
 }
-if(!dsgAdminTableExists('boom_dsg_user_manager_logs')){
-    echo '<div class="modal_pad">تحتاج قاعدة بيانات الإضافة إلى التهيئة. افتح إعدادات الإضافة واضغط زر التهيئة أولاً.</div>';
-    exit;
-}
-
+$inlineMode = isset($_POST['inline']) && (string)$_POST['inline'] === '1';
 $targetId = isset($_POST['target']) ? filter_var($_POST['target'], FILTER_VALIDATE_INT) : false;
 if($targetId === false || $targetId <= 0){
     echo '<div class="modal_pad">رقم العضو غير صالح.</div>';
@@ -33,69 +36,48 @@ if(!$user){
     exit;
 }
 if(!dsgCanEditManagedUser($user)){
-    echo '<div class="modal_pad">لا تملك صلاحية تعديل هذا العضو. يمكنك تعديل الأعضاء الأقل رتبة منك فقط.</div>';
+    echo '<div class="modal_pad">لا تملك صلاحية إدارة هذا الحساب. يجب أن تكون الرتبة أقل من رتبتك، أو أن تملك صلاحية خاصة لإدارة حسابك.</div>';
     exit;
 }
 
+$allowedStats = dsgAllowedStatsForUser($user);
 $walletEnabled = isset($setting['use_wallet']) && (int)$setting['use_wallet'] === 1;
 $levelEnabled = isset($setting['use_level']) && (int)$setting['use_level'] === 1;
 $likesEnabled = isset($setting['use_like']) && (int)$setting['use_like'] === 1 && dsgAdminTableExists('boom_dsg_admin_likes');
 
 $adminLikes = $likesEnabled ? dsgGetAdminLikes($targetId) : '0';
-$visibleLikes = $likesEnabled ? dsgGetVisibleLikeTotal($targetId) : 0;
 
 $tabs = array();
-if($walletEnabled){
+if($walletEnabled && in_array('gold', $allowedStats, true)){
     $tabs['gold'] = array('label' => 'الذهب', 'icon' => 'fa-coins', 'color' => '#d6a52b', 'value' => (string)$user['user_gold']);
+}
+if($walletEnabled && in_array('ruby', $allowedStats, true)){
     $tabs['ruby'] = array('label' => 'الياقوت', 'icon' => 'fa-gem', 'color' => '#d94a72', 'value' => (string)$user['user_ruby']);
 }
-if($levelEnabled){
+if($levelEnabled && in_array('level', $allowedStats, true)){
     $tabs['level'] = array('label' => 'المستوى', 'icon' => 'fa-star', 'color' => '#4685d5', 'value' => (string)$user['user_level']);
 }
-if($likesEnabled){
-    $tabs['likes'] = array('label' => 'الإعجابات', 'icon' => 'fa-heart', 'color' => '#d94a72', 'value' => (string)$adminLikes);
+if($likesEnabled && in_array('likes', $allowedStats, true)){
+    $tabs['likes'] = array('label' => 'الإعجابات الإدارية', 'icon' => 'fa-heart', 'color' => '#d94a72', 'value' => (string)$adminLikes);
 }
 $tabKeys = array_keys($tabs);
-$firstTab = !empty($tabKeys) ? $tabKeys[0] : 'history';
-
-$history = array();
-if(dsgAdminTableExists('boom_dsg_user_manager_logs')){
-    $historyStmt = $mysqli->prepare('SELECT l.log_id, l.admin_id, l.stat_key, l.operation, l.old_value, l.new_value, l.change_amount, l.reason, l.created_at, a.user_name AS admin_name FROM boom_dsg_user_manager_logs l LEFT JOIN boom_users a ON a.user_id = l.admin_id WHERE l.target_id = ? ORDER BY l.log_id DESC LIMIT 20');
-    if($historyStmt){
-        $historyStmt->bind_param('i', $targetId);
-        $historyStmt->execute();
-        $historyResult = $historyStmt->get_result();
-        if($historyResult){
-            while($entry = $historyResult->fetch_assoc()){
-                $history[] = $entry;
-            }
-        }
-        $historyStmt->close();
-    }
-}
+$firstTab = !empty($tabKeys) ? $tabKeys[0] : '';
 
 function dsgH($value){
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
-function dsgStatLabel($key){
-    $labels = array('gold' => 'الذهب', 'ruby' => 'الياقوت', 'level' => 'المستوى', 'likes' => 'الإعجابات');
-    return isset($labels[$key]) ? $labels[$key] : $key;
-}
-function dsgOperationLabel($operation){
-    $labels = array('set' => 'تعيين', 'add' => 'إضافة', 'subtract' => 'خصم');
-    return isset($labels[$operation]) ? $labels[$operation] : $operation;
-}
+
 ?>
-<div class="modal_pad dsg-manager-modal" dir="rtl">
-    <div class="modal_title" style="display:flex;align-items:center;gap:10px;">
+<div class="modal_pad dsg-manager-modal <?php echo $inlineMode ? 'dsg-manager-inline' : 'dsg-manager-popup'; ?>" dir="rtl" data-dsg-inline="<?php echo $inlineMode ? '1' : '0'; ?>">
+    <div class="modal_title dsg-manager-title" style="display:flex;align-items:center;gap:10px;">
         <img src="<?php echo dsgH(myAvatar($user['user_tumb'])); ?>" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">
         <span>إدارة بيانات العضو: <?php echo dsgH($user['user_name']); ?></span>
     </div>
 
     <?php if(empty($tabs)){ ?>
         <div class="setting_element">
-            <p class="label">لا توجد أنظمة قابلة للإدارة حالياً.</p>
-            <p class="text_small">فعّل المحفظة أو المستويات أو إعجابات الملفات الشخصية من إعدادات CodyChat.</p>
+            <p class="label">لا توجد خصائص مسموح لك بإدارتها في هذا الحساب.</p>
+            <p class="text_small">قد يكون النظام الأصلي متوقفاً، أو لم تمنح رتبتك صلاحية هذه الخاصية.</p>
         </div>
     <?php } else { ?>
         <div class="tab_menu">
@@ -106,7 +88,6 @@ function dsgOperationLabel($operation){
                         <?php echo dsgH($tab['label']); ?>
                     </li>
                 <?php } ?>
-                <li class="tab_menu_item dsg-manager-tab" data-tab="history"><i class="fa fa-clock-rotate-left"></i> سجل التعديلات</li>
             </ul>
         </div>
 
@@ -116,11 +97,11 @@ function dsgOperationLabel($operation){
                     <div class="setting_element">
                         <p class="label">الرصيد الحالي: <?php echo dsgH($tab['label']); ?></p>
                         <div style="font-size:25px;font-weight:700;color:<?php echo dsgH($tab['color']); ?>;margin:8px 0;">
-                            <?php echo number_format((float)$tab['value']); ?>
+                            <?php echo number_format((int)$tab['value']); ?>
                         </div>
                         <?php if($key === 'likes'){ ?>
-                            <p class="text_small">هذا الرصيد تضاف قيمته إلى إجمالي الإعجابات الظاهر في الملف الشخصي، إلى جانب الإعجابات الطبيعية والمشتراة.</p>
-                            <p class="text_small">إجمالي الإعجابات الظاهر حالياً في الملف الشخصي: <strong><?php echo number_format((float)$visibleLikes); ?></strong></p>
+                            <p class="text_small">هذا الحقل يعرض الإعجابات الإدارية الإضافية التي أضافها مسؤولو الشات فقط: <strong><?php echo number_format((float)$adminLikes); ?></strong>.</p>
+                            <p class="text_small">التعيين أو الخصم أو التصفير يؤثر في هذا الرصيد وحده. لا يقرأ هذا الحقل الإعجابات الطبيعية ولا يغير جدول CodyChat الأصلي ولا يتصل بإضافة المتجر أو أرصدتها.</p>
                         <?php } ?>
                     </div>
                     <div class="setting_element">
@@ -132,7 +113,7 @@ function dsgOperationLabel($operation){
                     </div>
                     <div class="setting_element dsg-set-section" id="dsg_<?php echo dsgH($key); ?>_set_section">
                         <p class="label">القيمة الجديدة</p>
-                        <input type="number" inputmode="numeric" step="1" min="<?php echo $key === 'level' ? '1' : '0'; ?>" id="dsg_<?php echo dsgH($key); ?>_set" class="full_input" value="<?php echo dsgH($tab['value']); ?>">
+                        <input type="number" inputmode="numeric" step="1" min="0" id="dsg_<?php echo dsgH($key); ?>_set" class="full_input" value="<?php echo dsgH($tab['value']); ?>">
                     </div>
                     <div class="setting_element dsg-adjust-section" id="dsg_<?php echo dsgH($key); ?>_adjust_section" style="display:none;">
                         <p class="label">مقدار الإضافة أو الخصم</p>
@@ -141,44 +122,18 @@ function dsgOperationLabel($operation){
                     </div>
                     <div class="setting_element">
                         <p class="label">سبب التعديل (اختياري)</p>
-                        <textarea id="dsg_<?php echo dsgH($key); ?>_reason" class="full_input" rows="2" maxlength="255" placeholder="اكتب سبب التعديل ليظهر في إشعار العضو والسجل"></textarea>
+                        <textarea id="dsg_<?php echo dsgH($key); ?>_reason" class="full_input" rows="2" maxlength="255" placeholder="اكتب سبب التعديل ليظهر في إشعار العضو وسجلات النظام"></textarea>
                     </div>
                 </div>
             <?php } ?>
 
-            <div class="tab_zone" id="dsg_history_tab" style="display:none;">
-                <div class="setting_element">
-                    <p class="label">آخر 20 تعديلاً على هذا العضو</p>
-                    <button type="button" class="reg_button default_btn" onclick="dsgClearUserLogs()"><i class="fa fa-trash"></i> مسح سجل هذا العضو</button>
-                    <?php if(empty($history)){ ?>
-                        <div class="text_small">لا توجد تعديلات مسجلة لهذا العضو حتى الآن.</div>
-                    <?php } else { ?>
-                        <div style="overflow-x:auto;">
-                            <table class="table table-striped" style="width:100%;font-size:12px;">
-                                <thead><tr><th>التاريخ</th><th>الإداري</th><th>الخاصية</th><th>القديم</th><th>الجديد</th><th>السبب</th></tr></thead>
-                                <tbody>
-                                <?php foreach($history as $entry){ ?>
-                                    <tr>
-                                        <td><?php echo dsgH(displayDate((int)$entry['created_at'])); ?></td>
-                                        <td><?php echo dsgH($entry['admin_name'] ?: ('#' . $entry['admin_id'])); ?></td>
-                                        <td><?php echo dsgH(dsgStatLabel($entry['stat_key'])); ?><br><small><?php echo dsgH(dsgOperationLabel($entry['operation'])); ?></small></td>
-                                        <td><?php echo dsgH(number_format((float)$entry['old_value'])); ?></td>
-                                        <td><?php echo dsgH(number_format((float)$entry['new_value'])); ?></td>
-                                        <td><?php echo dsgH($entry['reason'] !== '' ? $entry['reason'] : '—'); ?></td>
-                                    </tr>
-                                <?php } ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php } ?>
-                </div>
-            </div>
+
         </div>
 
         <input type="hidden" id="dsg_manager_user_id" value="<?php echo (int)$user['user_id']; ?>">
         <div class="modal_control dsg-save-controls">
             <button onclick="dsgSaveUserStat()" type="button" class="reg_button ok_btn tmargin10 dsg-save-button"><i class="fa fa-save"></i> حفظ التعديل</button>
-            <button type="button" class="reg_button default_btn close_modal tmargin10">إغلاق</button>
+            <?php if(!$inlineMode){ ?><button type="button" class="reg_button default_btn close_modal tmargin10">إغلاق</button><?php } ?>
         </div>
     <?php } ?>
 </div>
@@ -192,7 +147,7 @@ function dsgOperationLabel($operation){
         $(this).addClass('tab_selected');
         $modal.find('.tab_zone').hide();
         $modal.find('#dsg_' + tab + '_tab').show();
-        $modal.find('.dsg-save-controls').toggle(tab !== 'history');
+        $modal.find('.dsg-save-controls').show();
         if(typeof selectIt === 'function'){
             selectIt();
         }
@@ -207,14 +162,14 @@ function dsgOperationLabel($operation){
 })(jQuery);
 
 window.dsgSaveUserStat = function(){
-    var $modal = $('.dsg-manager-modal');
+    var $modal = $('.dsg-manager-modal').last();
     var $activeTab = $modal.find('.dsg-manager-tab.tab_selected');
     var stat = $activeTab.attr('data-tab');
-    if(!stat || stat === 'history'){
+    if(!stat){
         return;
     }
-    var method = $('#dsg_' + stat + '_method').val();
-    var value = method === 'set' ? $('#dsg_' + stat + '_set').val() : $('#dsg_' + stat + '_adjust').val();
+    var method = $modal.find('#dsg_' + stat + '_method').val();
+    var value = method === 'set' ? $modal.find('#dsg_' + stat + '_set').val() : $modal.find('#dsg_' + stat + '_adjust').val();
     if(value === '' || !/^[+-]?\d+$/.test(String(value))){
         callError('أدخل رقماً صحيحاً بدون كسور.');
         return;
@@ -224,8 +179,8 @@ window.dsgSaveUserStat = function(){
         return;
     }
 
-    var userId = $('#dsg_manager_user_id').val();
-    var reason = $('#dsg_' + stat + '_reason').val() || '';
+    var userId = $modal.find('#dsg_manager_user_id').val();
+    var reason = $modal.find('#dsg_' + stat + '_reason').val() || '';
     var $button = $modal.find('.dsg-save-button');
     var original = $button.html();
     $button.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> جارٍ الحفظ...');
@@ -250,15 +205,25 @@ window.dsgSaveUserStat = function(){
         }
         if(result && result.code == 1){
             var successMessage = result.message || 'تم حفظ التعديل بنجاح.';
+            $(document).trigger('dsg:statUpdated', [parseInt(userId, 10) || 0, stat, String(result.new_value || value)]);
+            var $inlineZone = $modal.closest('.dsg-admin-manager-panel');
+            if($inlineZone.length && stat === 'level'){
+                $inlineZone.closest('.profile_wrap').find('.plevel_count').text(result.new_value || value);
+            }
             $.post('addons/DSG_Admin_User_Manager/system/edituser_simple.php', {
                 target: userId,
+                inline: $inlineZone.length ? 1 : 0,
                 token: utk
             }, function(markup){
-                hideModal();
-                showModal(markup, 560);
+                if($inlineZone.length){
+                    $inlineZone.html(markup);
+                } else {
+                    hideModal();
+                    showModal(markup, 560);
+                }
                 callSuccess(successMessage);
             }).fail(function(){
-                hideModal();
+                if(!$inlineZone.length) hideModal();
                 callSuccess(successMessage);
             });
         } else {
@@ -271,12 +236,5 @@ window.dsgSaveUserStat = function(){
     });
 };
 
-window.dsgClearUserLogs=function(){
-    var id=$('#dsg_manager_user_id').val();
-    if(!id || !confirm('هل تريد مسح سجل تعديلات هذا العضو نهائياً؟')) return;
-    $.post('addons/DSG_Admin_User_Manager/system/action.php',{token:utk,action:'clear_user_logs',user_id:id},function(r){
-        if(r && r.code===1){callSuccess(r.emessage||r.message||'تم مسح السجل');$('#dsg_history_tab').html('<div class="text_small">لا توجد تعديلات مسجلة لهذا العضو.</div>');}
-        else{callError((r&&(r.error||r.emessage||r.message))||system.error);}
-    },'json').fail(function(){callError(system.error);});
-};
+
 </script>

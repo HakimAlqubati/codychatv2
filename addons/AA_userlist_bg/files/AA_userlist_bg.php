@@ -5,7 +5,8 @@ $aaBgStoreTitle = addonMenuLabelGet('AA_userlist_bg', 'متجر خلفية ال�
 ?>
 <style>
 /* Paint the existing online-list row only; never change CodyChat row layout. */
-.aa_ulbg_preview{width:100%;height:86px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background-size:cover;background-position:center;background-repeat:no-repeat}
+.aa_ulbg_preview{width:100%;height:64px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background-size:cover;background-position:center;background-repeat:no-repeat}
+#chat_right_data .user_item.aa_ulbg_has_background{background-repeat:no-repeat!important;background-position:center center!important;background-size:cover!important;background-origin:border-box!important}
 </style>
 <script data-cfasync="false" type="text/javascript">
 (function($){
@@ -121,7 +122,8 @@ $aaBgStoreTitle = addonMenuLabelGet('AA_userlist_bg', 'متجر خلفية ال�
 
         if(file){
             var currentFile = node.attr('data-aa-ulbg-file') || '';
-            if(currentFile === file && node.hasClass('aa_ulbg_has_background')){ return; }
+            var liveBackground = node[0].style.getPropertyValue('background-image') || '';
+            if(currentFile === file && node.hasClass('aa_ulbg_has_background') && liveBackground.indexOf(encodeURIComponent(file)) !== -1){ return; }
             saveOriginalStyle(node);
             var url = fileUrl(file).replace(/"/g, '%22');
             var background = 'linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.12) 52%, rgba(0,0,0,.42)), url("' + url + '")';
@@ -230,7 +232,7 @@ $aaBgStoreTitle = addonMenuLabelGet('AA_userlist_bg', 'متجر خلفية ال�
         window.aaListBgRefresh(true);
         window.aaListBgApplyAll();
         /* Refresh occasionally for rank changes; current styles stay in place. */
-        window.setInterval(function(){ window.aaListBgRefresh(false); }, 15000);
+        window.setInterval(function(){ window.aaListBgRefresh(false); }, 10000);
     });
 
     <?php if(boomAllow($addons['addons_access'])){ ?>

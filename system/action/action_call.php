@@ -9,9 +9,6 @@ function initCall(){
 	$target = escape($_POST['target'], true);
 	$call_type = escape($_POST['call_type'], true);
 	$user = userDetails($target);
-	if (function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$target, (int)$data['user_id'])){
-		return boomError('cannot_contact');
-	}
 	if (!canInitCall($call_type)){
 		return boomError('error');
 	}
@@ -25,7 +22,7 @@ function initCall(){
 	if ($check->num_rows > 0){
 		return boomError('already_action');
 	}
-	$call_room = random_int(100000, 999999);
+	$call_room = rand(100000, 999999);
 	$mysqli->query("INSERT INTO boom_call (call_hunter, call_target, call_type, call_status, call_time, call_last, call_room) VALUES ('{$data['user_id']}', '$target', '$call_type', '0', '" . time() . "', '" . time() . "', '$call_room')");
 	$last_id = $mysqli->insert_id;
 	setUserCall(['call_id' => $last_id]);
@@ -80,9 +77,6 @@ function acceptCallAction(){
 		return boomCode(0);
 	}
 	if ($call['call_target'] != $data['user_id']){
-		return boomCode(0);
-	}
-	if (function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$call['call_target'], (int)$call['call_hunter'])){
 		return boomCode(0);
 	}
 	if (!callActive($call)){
@@ -170,9 +164,6 @@ function checkCall(){
 	if (empty($call) || !callActive($call)){
 		return boomCode(0);
 	}
-	if (function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$call['call_target'], (int)$call['call_hunter'])){
-		return boomCode(0);
-	}
 	$hunter = userDetails($call['call_hunter']);
 	if (empty($hunter)){
 		return boomCode(0);
@@ -196,9 +187,6 @@ function openCall(){
 		return boomCode(0);
 	}
 	if ($call['call_hunter'] != $data['user_id'] && $call['call_target'] != $data['user_id']){
-		return boomCode(0);
-	}
-	if (function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$call['call_target'], (int)$call['call_hunter'])){
 		return boomCode(0);
 	}
 	if ($call['call_status'] != 1){

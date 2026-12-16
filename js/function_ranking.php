@@ -2,7 +2,7 @@
 systemRankIcon = function(v){
 	var s = <?php echo jsonRankIcon(); ?>;
 	if(v in s){
-		return (typeof s[v] === 'string' && (s[v].indexOf('addons/') === 0 || s[v].indexOf('default_images/') === 0)) ? s[v] : 'default_images/rank/'+s[v];
+		return 'default_images/rank/'+s[v];
 	}
 }
 systemRankTitle = function(v){

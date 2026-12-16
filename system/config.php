@@ -43,9 +43,7 @@ else{
 	require("language/" . BOOM_LANG . "/response.php");
 }
 if($chat_install == 1){
-    date_default_timezone_set("{$setting['timezone']}");
-    $fpRuntime = BOOM_PATH . '/addons/finger_print/system/runtime.php';
-    if (is_file($fpRuntime)) { require_once $fpRuntime; if (function_exists('fpRuntimeGuard')) fpRuntimeGuard(); }
+	date_default_timezone_set("{$setting['timezone']}");
 }
 else {
 	date_default_timezone_set("America/Toronto");

@@ -1,6 +1,6 @@
 <?php
 $lang['fp_cemetery'] = 'المقبرة';
-$lang['fp_jail'] = 'السجن بالبصمة';
+$lang['fp_jail'] = 'السجن';
 $lang['fp_vpn_log'] = 'سجل VPN';
 $lang['fp_no_fingerprint'] = 'هذا العضو لم يسجل بصمة بعد';
 $lang['fp_no_data'] = 'لا توجد سجلات';

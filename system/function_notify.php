@@ -1,10 +1,7 @@
 <?php
 function renderNotification($notify){
 	global $data, $nlang, $lang;
-	if($notify['notify_type'] === 'mega_private_request'){ return 'يريد هذا العضو مراسلتك. اضغط لمراجعة الطلب.'; }
-	if($notify['notify_type'] === 'mega_private_accepted'){ return 'تم قبول طلب مراسلتك. اضغط لفتح المحادثة.'; }
-	if($notify['notify_type'] === 'mega_private_rejected'){ return 'لم تتم الموافقة على طلب المراسلة.'; }
-	$ntext = isset($nlang[$notify['notify_type']]) ? $nlang[$notify['notify_type']] : '';
+	$ntext = $nlang[$notify['notify_type']];
 	$ntext = str_replace('%custom%', $notify['notify_custom'], $ntext);
 	$ntext = str_replace('%rank%', rankTitle($notify['notify_rank']), $ntext);
 	$ntext = str_replace('%roomrank%', roomRankTitle($notify['notify_rank']), $ntext);

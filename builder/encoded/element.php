@@ -1,7 +1,7 @@
 <?php
 require_once "../config_install.php";
 
-if (!codyInstallRequestAllowed(0, '1')) {
+if (($_POST["check"] ?? null) !== "1") {
     http_response_code(403);
     die;
 }

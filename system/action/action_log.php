@@ -29,9 +29,7 @@ function privateMorePrivate(){
 	
 	$last = escape($_POST['last'], true);
 	$priv = escape($_POST['target'], true);
-	if(function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$priv,(int)$data['user_id'])){
-		return boomActionArgs('megaStorePrivateGate', array((int)$priv, megaStorePrivateRequestState((int)$priv,(int)$data['user_id'])));
-	}
+	
 	$plogs = getMorePrivateHistory($priv, $last);
 	
 	return boomCode(0, array("total" => count($plogs), "clogs"=> $plogs ));

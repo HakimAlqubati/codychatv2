@@ -1,12 +1,21 @@
-<?php if (boomAllow((int) $addons['addons_access'])) {
+<?php if (function_exists('fpCanManageAction') && (fpCanManageAction('cemetery_ban') || fpCanManageAction('cemetery_unban') || fpCanManageAction('exception_manage') || fpCanManageAction('jail') || fpCanManageAction('jail_release'))) {
 ?>
 <script data-cfasync="false" type="text/javascript">
 $(document).ready(function(){
-    $(".avstaff").append(
-        "<div data='' onclick='fpOpenSanctionModal(this, \"cemetery\")' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-ban error'></i></span>إرسال إلى المقبرة</div>" +
-        "<div data='' onclick='fpOpenSanctionModal(this, \"jail\")' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-lock warning'></i></span>السجن بالبصمة</div>" +
-        "<div data='' onclick='addFingerprintException(this)' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-user-check success'></i></span>استثناء الحساب من المقبرة</div>"
-    );
+    var items = '';
+    <?php if (fpCanManageAction('cemetery_ban')) { ?>
+    items += "<div data='' onclick='fpOpenSanctionModal(this, \"cemetery\")' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-ban error'></i></span>إرسال إلى المقبرة</div>";
+    <?php } if (fpCanManageAction('jail')) { ?>
+    items += "<div data='' onclick='fpOpenSanctionModal(this, \"jail\")' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-lock warning'></i></span>إرسال إلى السجن</div>";
+    <?php } if (fpCanManageAction('exception_manage')) { ?>
+    items += "<div data='' onclick='addFingerprintException(this)' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-user-check success'></i></span>استثناء الحساب من المقبرة</div>";
+    items += "<div onclick='showFingerprintExceptions()' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-list'></i></span>إدارة الاستثناءات</div>";
+    <?php } if (fpCanManageAction('cemetery_unban')) { ?>
+    items += "<div onclick='showFingerBanned()' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-unlock'></i></span>إدارة حجب المقبرة</div>";
+    <?php } if (fpCanManageAction('jail_release')) { ?>
+    items += "<div onclick='showFingerprintJail()' class='avset avitem avfinger'><span class='list_icon'><i class='fa fa-unlock-alt'></i></span>إدارة السجن</div>";
+    <?php } ?>
+    if(items !== '') { $(".avstaff").append(items); }
 });
 
 function fpOpenList(url, height){
@@ -74,7 +83,7 @@ fpSubmitSanction = function(){
     else { payload.fp_jail_user = target; }
     $.post('addons/finger_print/system/action.php', payload, function(response){
         if(response == 1){
-            callSaved(type === 'cemetery' ? 'تم إرسال البصمة إلى المقبرة وتفعيل مدة الحظر' : 'تم سجن البصمة ونقل الحسابات المرتبطة إليها', 1);
+            callSaved(type === 'cemetery' ? 'تم إرسال البصمة إلى المقبرة وتفعيل مدة الحظر' : 'تم إرسال العضو إلى السجن ونقل الحسابات المرتبطة بالبصمة إلى روم السجن', 1);
             hideOver();
             closeTrigger();
         }
@@ -125,57 +134,208 @@ removeFingerprintException = function(id){
 };
 
 delFingerUser = function(id){
-    if(!confirm('هل تريد فك حظر هذه البصمة من المقبرة؟')){ return; }
+    if(!confirm('هل تريد فك حجب هذه البصمة من المقبرة؟')){ return; }
     $.post('addons/finger_print/system/action.php', {fp_unban: 1, finger_id: id, token: utk}, function(response){
-        if(response == 1){ callSaved('تم رفع البصمة من المقبرة. يمكنك إرسالها إليها مرة أخرى من قائمة العضو.', 1); $('.finger' + id).fadeOut('fast'); }
+        if(response == 1){ callSaved('تم فك حجب البصمة من المقبرة. يمكنك إرسالها إليها مرة أخرى من قائمة العضو.', 1); $('.finger' + id).fadeOut('fast'); }
         else { callSaved(system.error, 3); }
     });
 };
 releaseFingerprintJail = function(id){
-    if(!confirm('هل تريد فك السجن عن هذه البصمة وإخراج الحسابات المرتبطة بها؟')){ return; }
+    if(!confirm('هل تريد فك سجن العضو وإخراج الحسابات المرتبطة بالبصمة؟')){ return; }
     $.post('addons/finger_print/system/action.php', {fp_release_jail: 1, jail_id: id, token: utk}, function(response){
-        if(response == 1){ callSaved('تم فك السجن', 1); $('.jail' + id).fadeOut('fast'); }
+        if(response == 1){ callSaved('تم فك سجن العضو', 1); $('.jail' + id).fadeOut('fast'); }
         else { callSaved(system.error, 3); }
     });
 };
 </script>
 <?php } ?>
+<script data-cfasync="false" type="text/javascript">
+window.fpShowCemeteryBlockedPage = function(html){
+    if (!html) { return; }
+    document.body.innerHTML = html;
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+    document.body.style.margin = '0';
+    document.body.style.minHeight = '100vh';
+    document.body.style.background = '#15181c';
+};
+window.fpOpenCemeteryContact = function(){
+    var modal = document.getElementById('fp_cemetery_contact_modal');
+    if (modal) { modal.style.display = 'flex'; }
+};
+window.fpCloseCemeteryContact = function(){
+    var modal = document.getElementById('fp_cemetery_contact_modal');
+    if (modal) { modal.style.display = 'none'; }
+};
+window.fpSubmitCemeteryContact = function(){
+    var reason = $.trim($('#fp_cemetery_reason').val() || '');
+    var message = $.trim($('#fp_cemetery_message').val() || '');
+    var button = $('#fp_cemetery_contact_send');
+    var status = $('#fp_cemetery_contact_status');
+    if (!reason || !message) {
+        status.text('اكتب سبب التواصل وتفاصيل الرسالة أولاً.').css('color','#ffb45d').show();
+        return;
+    }
+    button.prop('disabled', true).text('جارٍ الإرسال...');
+    $.post('addons/finger_print/system/cemetery_contact.php', {
+        token: (typeof utk !== 'undefined' ? utk : ''),
+        fp_cemetery_contact: 1,
+        reason: reason,
+        message: message
+    }, function(response){
+        if (String(response).trim() === '1') {
+            status.text('تم إرسال رسالتك إلى إدارة الشات بنجاح.').css('color','#79d69a').show();
+            $('#fp_cemetery_reason, #fp_cemetery_message').val('');
+            button.text('تم الإرسال');
+        } else {
+            status.text('تعذر إرسال الرسالة. حاول مرة أخرى.').css('color','#ff8b8b').show();
+            button.prop('disabled', false).text('إرسال إلى الإدارة');
+        }
+    }).fail(function(){
+        status.text('تعذر الاتصال بخدمة التواصل. حاول مرة أخرى.').css('color','#ff8b8b').show();
+        button.prop('disabled', false).text('إرسال إلى الإدارة');
+    });
+};
+$(document).ajaxComplete(function(event, xhr){
+    try {
+        if (!xhr || !xhr.getResponseHeader) { return; }
+        if (xhr.getResponseHeader('X-FP-Jail-Restricted') === '1') {
+            if (typeof callSaved === 'function') { callSaved('أنت مسجون، هذه الخدمة مقيدة ولا يمكنك تنفيذ هذا الإجراء.', 3); }
+        } else if (xhr.getResponseHeader('X-FP-Fingerprint-Missing') === '1') {
+            if (typeof callSaved === 'function') { callSaved('جارٍ التحقق من بصمة الجهاز، أعد المحاولة بعد اكتمال التحقق.', 2); }
+        }
+    } catch(e) {}
+});
+</script>
 <script data-cfasync="false" src="addons/finger_print/system/fingerprint2.min.js"></script>
 <script data-cfasync="false" type="text/javascript">
 (function(){
-    if(typeof Fingerprint2 === 'undefined' || typeof utk === 'undefined'){ return; }
+    if (typeof Fingerprint2 === 'undefined' || typeof utk === 'undefined') { return; }
+
+    function fnvPair(value){
+        var a = 2166136261, b = 3339675911;
+        value = String(value || '');
+        for (var i = 0; i < value.length; i++) {
+            var code = value.charCodeAt(i);
+            a = Math.imul(a ^ code, 16777619) >>> 0;
+            b = Math.imul(b ^ (code + i), 2246822519) >>> 0;
+        }
+        return ('00000000' + a.toString(16)).slice(-8) + ('00000000' + b.toString(16)).slice(-8);
+    }
+
+    function canvasSignature(){
+        try {
+            var canvas = document.createElement('canvas');
+            canvas.width = 260;
+            canvas.height = 54;
+            var context = canvas.getContext('2d');
+            if (!context) { return ''; }
+            context.textBaseline = 'top';
+            context.font = '14px Arial';
+            context.fillStyle = '#1769aa';
+            context.fillRect(7, 5, 90, 24);
+            context.fillStyle = '#f2c14e';
+            context.fillText('CodyChat device check 42', 4, 30);
+            context.strokeStyle = '#b34c68';
+            context.beginPath();
+            context.arc(180, 24, 16, 0, Math.PI * 2, true);
+            context.stroke();
+            return fnvPair(canvas.toDataURL());
+        } catch(e) { return ''; }
+    }
+
+    function webglSignature(){
+        try {
+            var canvas = document.createElement('canvas');
+            var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (!gl) { return ''; }
+            var extension = gl.getExtension('WEBGL_debug_renderer_info');
+            var vendor = extension ? gl.getParameter(extension.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+            var renderer = extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            return String(vendor || '').slice(0, 100) + '|' + String(renderer || '').slice(0, 160);
+        } catch(e) { return ''; }
+    }
+
+    function highEntropyHints(){
+        if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+            return navigator.userAgentData.getHighEntropyValues(['architecture','bitness','model','platform']).then(function(value){ return value || {}; }).catch(function(){ return {}; });
+        }
+        return Promise.resolve({});
+    }
+
+    function collectDeviceSignals(){
+        return highEntropyHints().then(function(hints){
+            var screenData = window.screen || {};
+            var timezone = '';
+            try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e) {}
+            var platform = hints.platform || navigator.platform || '';
+            var languages = Array.isArray(navigator.languages) ? navigator.languages.slice(0, 4).join(',') : '';
+            return {
+                platform: String(platform).slice(0, 80),
+                language: String(navigator.language || '').slice(0, 40),
+                languages: languages,
+                timezone: String(timezone).slice(0, 80),
+                hardware: String(navigator.hardwareConcurrency || ''),
+                memory: String(navigator.deviceMemory || ''),
+                touch: String(navigator.maxTouchPoints || 0),
+                screen: [screenData.width || 0, screenData.height || 0, screenData.availWidth || 0, screenData.availHeight || 0].join('x'),
+                pixel_ratio: String(window.devicePixelRatio || 1),
+                color_depth: String(screenData.colorDepth || screenData.pixelDepth || ''),
+                webgl: webglSignature(),
+                canvas: canvasSignature(),
+                architecture: String(hints.architecture || '').slice(0, 40),
+                bitness: String(hints.bitness || '').slice(0, 20),
+                model: String(hints.model || '').slice(0, 80),
+                mobile: String(!!(navigator.userAgentData && navigator.userAgentData.mobile))
+            };
+        });
+    }
+
     function identifyFingerprint(){
         try {
-            new Fingerprint2().get(function(result){
-                if(!result){ return; }
-                $.ajax({
-                    type: 'POST',
-                    url: 'addons/finger_print/system/identify.php',
-                    data: {token: utk, fingerprint: result},
-                    dataType: 'json',
-                    success: function(response){
-                        if(!response || !response.status){ return; }
-                        if(response.status === 'cemetery'){
-                            document.body.innerHTML = '<div style="max-width:520px;margin:60px auto;padding:25px;text-align:center;background:#202327;color:#fff;border-radius:12px;font:16px/2 Arial"><h2 style="color:#ff6868">تم منع الدخول</h2><p>بصمة هذا المتصفح موجودة في المقبرة.</p><p>يرجى التواصل مع الإدارة عند الاعتقاد بوجود خطأ.</p></div>';
-                            return;
-                        }
-                        if(response.status === 'jail'){
-                            var currentRoom = (typeof user_room !== 'undefined') ? parseInt(user_room, 10) : 0;
-                            if(currentRoom !== parseInt(response.room, 10)){
-                                window.location.reload();
+            new Fingerprint2().get(function(legacyFingerprint){
+                if (!legacyFingerprint) { return; }
+                collectDeviceSignals().then(function(signals){
+                    $.ajax({
+                        type: 'POST',
+                        url: 'addons/finger_print/system/identify.php',
+                        data: {
+                            token: utk,
+                            fingerprint: legacyFingerprint,
+                            legacy_fingerprint: legacyFingerprint,
+                            device_signals: JSON.stringify(signals || {})
+                        },
+                        dataType: 'json',
+                        success: function(response){
+                            if (!response || !response.status) { return; }
+                            if (response.status === 'cemetery') {
+                                if (response.html && typeof window.fpShowCemeteryBlockedPage === 'function') {
+                                    window.fpShowCemeteryBlockedPage(response.html);
+                                }
+                                return;
                             }
+                            if (response.status === 'jail') {
+                                var currentRoom = (typeof user_room !== 'undefined') ? parseInt(user_room, 10) : 0;
+                                if (currentRoom !== parseInt(response.room, 10)) { window.location.reload(); }
+                            }
+                        },
+                        error: function(){
+                            if (typeof callSaved === 'function') { callSaved('تعذر التحقق من بصمة الجهاز. أعد تحميل الصفحة.', 3); }
                         }
-                    }
+                    });
+                }).catch(function(){
+                    $.post('addons/finger_print/system/identify.php', {token:utk, fingerprint:legacyFingerprint, legacy_fingerprint:legacyFingerprint}, function(response){
+                        if (response && response.status === 'cemetery' && response.html) { window.fpShowCemeteryBlockedPage(response.html); }
+                        if (response && response.status === 'jail') { window.location.reload(); }
+                    }, 'json');
                 });
             });
         } catch(e) {}
     }
-    // Start as soon as the add-on script is loaded so the server learns the
-    // browser fingerprint before the member has time to navigate elsewhere.
-    if(document.readyState === 'loading'){
+
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', identifyFingerprint, {once:true});
-    }
-    else {
+    } else {
         identifyFingerprint();
     }
 })();

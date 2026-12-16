@@ -3,19 +3,19 @@ $load_addons = 'finger_print';
 require_once('../../../../system/config_addons.php');
 require_once(__DIR__ . '/../runtime.php');
 
-if (!boomAllow((int) $addons['addons_access'])) { die('0'); }
 $targetId = isset($_POST['target_id']) ? (int) $_POST['target_id'] : 0;
 $type = isset($_POST['sanction_type']) ? (string) $_POST['sanction_type'] : '';
 if ($targetId < 1 || !in_array($type, array('cemetery', 'jail'), true)) { die('0'); }
 $user = userDetails($targetId);
-if (empty($user) || $targetId === (int) $data['user_id'] || !isGreater($user['user_rank'])) { die('0'); }
-$fingerprint = isset($user['parmakizi']) ? trim((string) $user['parmakizi']) : '';
+$requiredAction = $type === 'cemetery' ? 'cemetery_ban' : 'jail';
+if (empty($user) || !fpCanManageTarget($user, $requiredAction)) { die('0'); }
+$fingerprint = fpPrimaryUserFingerprint($user);
 if ($fingerprint === '') { die('100'); }
 
 $isCemetery = $type === 'cemetery';
-$title = $isCemetery ? 'إرسال البصمة إلى المقبرة' : 'السجن بالبصمة';
+$title = $isCemetery ? 'إرسال البصمة إلى المقبرة' : 'إرسال إلى السجن';
 $description = $isCemetery
-    ? 'سيُمنع أي حساب يستخدم هذه البصمة من دخول الشات حتى انتهاء المدة أو فك الحظر يدوياً.'
+    ? 'سيُمنع أي حساب يستخدم هذه البصمة من دخول الشات حتى انتهاء المدة أو فك حجب المقبرة يدوياً.'
     : 'سيُنقل كل حساب يستخدم هذه البصمة إلى روم السجن، ويبقى فيه حتى انتهاء المدة أو فك السجن.';
 $defaultValue = $isCemetery ? 1 : 60;
 $defaultUnit = $isCemetery ? 'days' : 'minutes';

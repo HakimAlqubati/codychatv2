@@ -9,7 +9,7 @@ function editEmail(){
 	$target = escape($_POST['target'], true);
 	$email = escape($_POST['set_user_email']);
 	$user = userDetails($target);
-	if (empty($user) || !canModifyEmail($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	if (!validEmail($email)){
@@ -31,7 +31,7 @@ function editName(){
 	$target = escape($_POST['target'], true);
 	$name = escape($_POST['name']);
 	$user = userDetails($target);
-	if (empty($user) || !canModifyName($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	if (!validName($name)){
@@ -70,7 +70,7 @@ function editMood(){
 	$target = escape($_POST['target'], true);
 	$mood = escape($_POST['user_new_mood']);
 	$user = userDetails($target);
-	if (empty($user) || !canModifyMood($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	if (!validText($mood)){
@@ -93,7 +93,7 @@ function editPassword(){
 	$target = escape($_POST['target'], true);
 	$pass = escape($_POST['user_new_password']);
 	$user = userDetails($target);
-	if (empty($user) || !canModifyPassword($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	if (!validPassword($pass)){
@@ -116,7 +116,7 @@ function editAbout(){
 	$target = escape($_POST['target'], true);
 	$about = escape($_POST['set_user_about']);
 	$user = userDetails($target);
-	if (empty($user) || !canModifyAbout($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	$check = $mysqli->query("SELECT user_id FROM boom_users_data WHERE user_id = '$target'");
@@ -139,7 +139,7 @@ function editColor(){
 	}
 	$target = escape($_POST['target'], true);
 	$user = userDetails($target);
-	if (empty($user) || !canModifyColor($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	$color = isset($_POST['user_color']) ? escape($_POST['user_color']) : '';
@@ -163,8 +163,7 @@ function blockFeatures(){
 		return;
 	}
 	$target = escape($_POST['target'], true);
-	$user = userDetails($target);
-	if (empty($user) || !canBlockUser($user)){
+	if (!canBlockUser($data)){
 		return boomCode(0);
 	}
 	$bupload = isset($_POST['set_bupload']) ? 1 : 0;
@@ -179,24 +178,21 @@ function blockFeatures(){
 }
 
 function handleRankChange(){
-	global $mysqli, $data, $setting;
+	global $mysqli, $data;
 	if (!setPost('target', 'rank')){
 		return;
 	}
 	$target = escape($_POST['target'], true);
-    $rankRaw = (string)$_POST['rank'];
-    if(!ctype_digit($rankRaw)) return boomCode(0);
-    $rank = (int)$rankRaw;
-    $user = userDetails($target);
-    if(empty($user) || !validRank($rank) || $rank <= 0 || $rank >= 100 || $rank === botRank()) return boomCode(0);
-    $nativeAllowed = canRankUser($user) && canEditUser($user, $setting['can_rank'], 0);
-    $delegatedAllowed = function_exists('rankControlCanAssignRank') && rankControlCanAssignRank($data, $user, $rank);
-    if(!$nativeAllowed && !$delegatedAllowed) return boomCode(0);
-    if($nativeAllowed && !$delegatedAllowed && (int)$data['user_rank'] < 100 && $rank > 70) return boomCode(0);
-    $oldRank = (int)$user['user_rank'];
-    $mysqli->query("UPDATE boom_users SET user_rank = '$rank', user_action = user_action + 1 WHERE user_id = '$target'");
-    if(function_exists('rankControlWriteAudit') && function_exists('rankControlIsActive') && rankControlIsActive()) rankControlWriteAudit('rank_change', (int)$target, $oldRank, $rank, 'Rank changed through CodyChat user management');
-    redisUpdateUser($target);
+	$rank = escape($_POST['rank'], true);
+	$user = userDetails($target);
+	if (empty($user)){
+		return boomCode(0);
+	}
+	if (!canRankUser($user)){
+		return boomCode(0);
+	}
+	$mysqli->query("UPDATE boom_users SET user_rank = '$rank', user_action = user_action + 1 WHERE user_id = '$target'");
+	redisUpdateUser($target);
 	return batch(
 		batchHideModal(),
 		batchSuccess('action_complete')
@@ -204,16 +200,20 @@ function handleRankChange(){
 }
 
 function toggleVerify(){
-	global $mysqli, $data, $setting;
+	global $mysqli, $data;
 	if (!setPost('target')){
 		return;
 	}
 	$target = escape($_POST['target'], true);
-	$user = userDetails($target);
-	if (empty($user) || verified($user) || !canVerify() || !canEditUser($user, $setting['can_verify'], 0)){
+	if (!canVerify()){
 		return boomCode(0);
 	}
-	$mysqli->query("UPDATE boom_users SET user_verify = 1, valid_key = '' WHERE user_id = '$target'");
+	$user = userDetails($target);
+	if (empty($user)){
+		return boomCode(0);
+	}
+	$new_verify = $user['user_verify'] == 1 ? 0 : 1;
+	$mysqli->query("UPDATE boom_users SET user_verify = '$new_verify' WHERE user_id = '$target'");
 	redisUpdateUser($target);
 	return batch(
 		batchHideModal(),
@@ -222,16 +222,19 @@ function toggleVerify(){
 }
 
 function toggleAuth(){
-	global $mysqli, $data, $setting;
+	global $mysqli, $data;
 	if (!setPost('target')){
 		return;
 	}
 	$target = escape($_POST['target'], true);
-	$user = userDetails($target);
-	if (empty($user) || authUser($user) || !canAuth() || !canEditUser($user, $setting['can_auth'], 0)){
+	if (!canAuth()){
 		return boomCode(0);
 	}
-	$new_auth = 1;
+	$user = userDetails($target);
+	if (empty($user)){
+		return boomCode(0);
+	}
+	$new_auth = $user['user_auth'] == 1 ? 0 : 1;
 	$mysqli->query("UPDATE boom_users SET user_auth = '$new_auth' WHERE user_id = '$target'");
     if ($new_auth == 1) {
         $mysqli->query("UPDATE boom_users_data SET badge_auth = 1 WHERE uid = '$target' AND badge_auth = 0");
@@ -248,7 +251,7 @@ function createUser(){
 	if (!setPost('name', 'password', 'email')){
 		return;
 	}
-	if (!canManageUser() || !canCreateUser()){
+	if (!canManageUser()){
 		return boomCode(0);
 	}
 	$name = escape($_POST['name']);
@@ -308,7 +311,7 @@ function setVpn(){
 	}
 	$target = escape($_POST['target'], true);
 	$user = userDetails($target);
-	if (empty($user) || isGuest($user) || !canWhitelist($user)){
+	if (empty($user) || !canEditUser($user, 100)){
 		return boomCode(0);
 	}
 	$new_vpn = $user['uvpn'] == 1 ? 0 : 1;

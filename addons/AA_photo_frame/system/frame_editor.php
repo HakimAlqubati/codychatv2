@@ -6,6 +6,7 @@ $frame = aaFrameSafeName($_POST['frame_name'] ?? '');
 if($frame === '' || !is_file(aaFrameDirectory() . $frame)) die('0');
 $rule = aaFrameRuleFor($frame);
 $rankPlaces = $rule['rank_places'];
+$placeSizes = $rule['place_sizes'];
 $rankOptions = array();
 foreach(aaFrameRanks() as $rank){ $rankOptions[] = array('id'=>(int)$rank, 'name'=>(string)rankTitle($rank)); }
 ?>
@@ -30,8 +31,24 @@ foreach(aaFrameRanks() as $rank){ $rankOptions[] = array('id'=>(int)$rank, 'name
         <div id="aa_rank_place_configs" class="aa-rank-place-configs"></div>
     </div>
     <div class="aa-admin-panel">
-        <div class="aa-control-line"><label for="aa_frame_size">حجم الإطار</label><input class="aa-range" id="aa_frame_size" type="range" min="105" max="220" step="1" value="<?php echo (int)$rule['frame_size']; ?>"><span id="aa_frame_size_value" class="aa-range-value"><?php echo (int)$rule['frame_size']; ?>%</span></div>
-        <div class="aa-frame-preview"><img class="aa-preview-avatar" src="default_images/avatar/default_male.png" alt=""><img id="aa_frame_preview" class="aa-preview-frame" src="addons/AA_photo_frame/files/frame/<?php echo rawurlencode($frame); ?>" alt=""></div>
+        <p class="label">التحكم المستقل بحجم الإطار حسب مكان ظهوره</p>
+        <p class="aa-muted">كل منزلق يتحكم في مكانه فقط. اليوميات والقصص تستخدمان المقاس نفسه، بينما القائمة والدردشة العامة والخاص والملف الشخصي والتصنيفات مستقلة.</p>
+        <?php
+        $sizeFields = array(
+            'list' => 'قائمة المتصلين',
+            'chat' => 'الدردشة العامة',
+            'private' => 'الدردشة الخاصة',
+            'profile' => 'الملف الشخصي',
+            'daily_stories' => 'اليوميات والقصص',
+            'categories' => 'التصنيفات'
+        );
+        foreach($sizeFields as $placeKey => $placeLabel){
+            $placeSize = (int)($placeSizes[$placeKey] ?? $rule['frame_size']);
+        ?>
+        <div class="aa-control-line"><label for="aa_frame_size_<?php echo $placeKey; ?>"><?php echo $placeLabel; ?></label><input class="aa-range aa-frame-place-size" id="aa_frame_size_<?php echo $placeKey; ?>" data-place-size="<?php echo $placeKey; ?>" type="range" min="105" max="220" step="1" value="<?php echo $placeSize; ?>"><span id="aa_frame_size_<?php echo $placeKey; ?>_value" class="aa-range-value"><?php echo $placeSize; ?>%</span></div>
+        <?php } ?>
+        <div class="aa-frame-preview"><span class="aa-preview-avatar" aria-hidden="true"><i class="fa fa-user"></i></span><img id="aa_frame_preview" class="aa-preview-frame" src="addons/AA_photo_frame/files/frame/<?php echo rawurlencode($frame); ?>" alt=""></div>
+        <p class="aa-muted">معاينة الإطار تتبع حجم الدردشة العامة.</p>
     </div>
     <button type="button" class="reg_button theme_btn" onclick="saveAaPhotoFrameRule(<?php echo htmlspecialchars(json_encode($frame), ENT_QUOTES, 'UTF-8'); ?>)"><i class="fa fa-floppy-o"></i> حفظ إعدادات الإطار</button>
     <div class="aa-muted" id="aa_frame_editor_message" style="margin-top:8px"></div>
@@ -43,9 +60,12 @@ foreach(aaFrameRanks() as $rank){ $rankOptions[] = array('id'=>(int)$rank, 'name
     var aaPlaceOptions = [
         {value:'list', label:'قائمة الأعضاء'},
         {value:'chat', label:'صور الأعضاء بجانب رسائل الشات'},
-        {value:'social', label:'منشورات الحائط والأخبار'},
+        {value:'social', label:'الأخبار وحائط الأصدقاء'},
+        {value:'daily', label:'اليوميات ومنشورات Room Wall'},
+        {value:'stories', label:'دوائر القصص وعارض القصة'},
         {value:'comments', label:'التعليقات والردود'},
-        {value:'friends', label:'قوائم الأصدقاء والأعضاء'},
+        {value:'friends', label:'قوائم الأصدقاء'},
+        {value:'categories', label:'قوائم التصنيفات والأعضاء'},
         {value:'leaderboard', label:'قائمة المتصدرين'},
         {value:'private', label:'المحادثات الخاصة'},
         {value:'profile', label:'الملف الشخصي وقائمة العضو المنبثقة'},
@@ -105,8 +125,20 @@ foreach(aaFrameRanks() as $rank){ $rankOptions[] = array('id'=>(int)$rank, 'name
         $.each(aaRankPlaceState, function(rank, places){ if(places && places.length) result[rank] = places; });
         return result;
     };
-    function previewSize(){ var v = $('#aa_frame_size').val(); $('#aa_frame_size_value').text(v + '%'); $('#aa_frame_preview').css({width:v + '%',height:v + '%'}); }
-    $('#aa_frame_size').on('input change', previewSize);
+    window.aaCollectFrameSizes = function(){
+        var result = {};
+        $('.aa-frame-place-size').each(function(){ result[String($(this).attr('data-place-size'))] = parseInt($(this).val(),10) || 140; });
+        return result;
+    };
+    function previewSize(){
+        $('.aa-frame-place-size').each(function(){
+            var key = String($(this).attr('data-place-size'));
+            $('#aa_frame_size_' + key + '_value').text($(this).val() + '%');
+        });
+        var v = $('#aa_frame_size_chat').val() || 140;
+        $('#aa_frame_preview').css({width:v + '%',height:v + '%'});
+    }
+    $('.aa-frame-place-size').on('input change', previewSize);
     previewSize();
     aaRenderRankPlaceConfigs();
 })(jQuery);

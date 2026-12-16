@@ -28,6 +28,7 @@ if(count($requestedIds)){
 }
 $payload = array(
     'FrameUser' => $userFrames,
+    'FrameFiles' => aaFrameList(),
     'FrameRules' => aaFrameGetRules(),
     'LevelSettings' => aaFrameGetLevelSettings(),
     'UserMeta' => $userMeta

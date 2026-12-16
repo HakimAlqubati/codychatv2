@@ -4,9 +4,6 @@ require(__DIR__ . '/../config_session.php');
 if (!useWall()) {
     die();
 }
-$cnmFile = BOOM_PATH . '/addons/chat_news_manager/system/functions.php';
-if (is_file($cnmFile)) require_once $cnmFile;
-$cnmOn = function_exists('cnmIsEnabled') && cnmIsEnabled() && cnmEnsureSchema();
 
 function userPostWall()
 {
@@ -87,42 +84,72 @@ function userPostWall()
 
 function userWallReply()
 {
-    global $mysqli, $data, $cnmOn;
-    if (postBlocked() || !useWall()) return boomError('error');
-    $content = isset($_POST['content']) ? escape($_POST['content']) : '';
-    $postId = isset($_POST['id']) ? escape($_POST['id'], true) : 0;
-    $replyTo = isset($_POST['reply_to']) ? escape($_POST['reply_to'], true) : 0;
-    if (wallLimit() || !boomAllow(1) || $content === '' || strlen($content) >= 1001) return boomError('error');
+    global $mysqli, $data;
+
+    if (postBlocked() || !useWall()) {
+        return boomError('error');
+    }
+
+    $content = escape($_POST["content"]);
+    $reply_to = escape($_POST["id"], true);
+
+    if (wallLimit()) {
+        return boomError('act_limit');
+    }
+
+    if (!boomAllow(1)) {
+        return boomError('error');
+    }
+
     $content = wordFilter($content);
-    if (!canPostAction($postId)) return boomError('error');
-    $wall = wallDetails($postId);
-    if (empty($wall) || !allowWallComment($wall)) return boomError('error');
-    $replyTo = $cnmOn ? (int)$replyTo : 0;
-    if ($replyTo > 0) {
-        $parent = $mysqli->query("SELECT reply_id FROM boom_post_reply WHERE reply_id='{$replyTo}' AND parent_id='{$postId}' LIMIT 1");
-        if (!$parent || !$parent->num_rows) return boomError('error');
+
+    if (strlen($content) >= 1001) {
+        return boomError('error');
     }
-    $owner = (int)$wall['post_user'];
-    if ($cnmOn) {
-        $stmt = $mysqli->prepare('INSERT INTO boom_post_reply (parent_id,reply_uid,reply_date,reply_user,reply_content,reply_parent) VALUES (?,?,?,?,?,?)');
-        if (!$stmt) return boomError('error');
-        $uid=(int)$data['user_id']; $date=time();
-        $stmt->bind_param('iiiisi', $postId, $owner, $date, $uid, $content, $replyTo);
-        $saved=$stmt->execute(); $lastId=(int)$stmt->insert_id; $stmt->close();
-        if (!$saved) return boomError('error');
-    } else {
-        $mysqli->query("INSERT INTO boom_post_reply (parent_id,reply_uid,reply_date,reply_user,reply_content) VALUES ('{$postId}','{$owner}','".time()."','{$data['user_id']}','$content')");
-        $lastId=(int)$mysqli->insert_id;
+
+    if (!canPostAction($reply_to)) {
+        return boomError('error');
     }
-    $mysqli->query("UPDATE boom_post SET post_actual='".time()."' WHERE post_id='{$postId}'");
-    if (!mySelf($owner)) boomNotify('reply', array('hunter'=>$data['user_id'],'target'=>$owner,'source'=>'post','sourceid'=>$postId,'custom'=>$lastId,'icon'=>'reply','class'=>'show_post','data'=>$postId));
-    $q=$mysqli->query("SELECT boom_post_reply.*,boom_users.* FROM boom_post_reply JOIN boom_users ON boom_post_reply.reply_user=boom_users.user_id WHERE boom_post_reply.reply_id='{$lastId}' LIMIT 1");
-    if (!$q || !$q->num_rows) return boomError('error');
-    $reply=$q->fetch_assoc();
-    $html=$cnmOn ? cnmRenderReplyTree($reply,'wall',$postId) : boomTemplate('element/wall_reply',$reply);
-    $total=wallReplyCount($postId);
-    if ($replyTo > 0 && $cnmOn) return batch(batchSuccess('action_complete'),batchAppend('cnm-thread-'.$replyTo,$html),['etype'=>'load_content','eitem'=>'repcount'.$postId,'econtent'=>$total]);
-    return batch(batchSuccess('action_complete'),batchPrepend('comment_container'.$postId,$html),['etype'=>'load_content','eitem'=>'repcount'.$postId,'econtent'=>$total]);
+
+    $wall = wallDetails($reply_to);
+
+    if (empty($wall)) {
+        return boomError('error');
+    }
+
+    if (!allowWallComment($wall)) {
+        return boomError('error');
+    }
+
+    $id = $wall['post_id'];
+    $who = $wall['post_user'];
+    $mysqli->query("INSERT INTO boom_post_reply (parent_id, reply_uid, reply_date, reply_user, reply_content) VALUES ('$id', '$who', '" . time() . "', '{$data['user_id']}', '$content')");
+    $last_id = $mysqli->insert_id;
+    $mysqli->query("UPDATE boom_post SET post_actual = '" . time() . "' WHERE post_id = '$id'");
+
+    if (!mySelf($who)) {
+        boomNotify('reply', array('hunter' => $data['user_id'], 'target' => $who, 'source' => 'post', 'sourceid' => $reply_to, 'custom' => $last_id, 'icon' => 'reply', 'class' => 'show_post', 'data' => $reply_to));
+    }
+
+    $get_back = $mysqli->query("
+        SELECT boom_post_reply.*, boom_users.*
+        FROM boom_post_reply, boom_users
+        WHERE boom_post_reply.parent_id = '$reply_to' AND boom_post_reply.reply_user = '{$data['user_id']}' AND boom_users.user_id = '{$data['user_id']}'
+        ORDER BY reply_id DESC LIMIT 1
+    ");
+
+    if ($get_back->num_rows < 1) {
+        return boomError('error');
+    }
+
+    $reply = $get_back->fetch_assoc();
+    $log = boomTemplate('element/wall_reply', $reply);
+    $total = wallReplyCount($reply_to);
+    return batch(
+        batchSuccess('action_complete'),
+        batchPrepend('comment_container' . $reply_to, $log),
+        ['etype' => 'load_content', 'eitem' => 'repcount' . $reply_to, 'econtent' => $total]
+    );
 }
 
 function userMoreWall()
@@ -279,23 +306,6 @@ function userLoadReply()
     return boomCode(1, array('data' => $reply_comment));
 }
 
-function userLoadWallCommentBatch(){
-    global $mysqli, $cnmOn;
-    if (!setPost('id','last')) return boomCode(0);
-    $id=escape($_POST['id'],true); $last=max(0,(int)$_POST['last']);
-    if ($last < 1 || !canPostAction($id)) return batch(batchHide('comment_last'.$id));
-    $filter = $cnmOn ? ' AND r.reply_parent=0 ' : '';
-    $q=$mysqli->query("SELECT r.*,u.* FROM boom_post_reply r JOIN boom_users u ON r.reply_user=u.user_id WHERE r.parent_id='{$id}' AND r.reply_id<'{$last}' {$filter} ORDER BY r.reply_id DESC LIMIT 5");
-    $html=''; $next=0;
-    if($q) while($reply=$q->fetch_assoc()){ $html .= $cnmOn ? cnmRenderReplyTree($reply,'wall',$id) : boomTemplate('element/wall_reply',$reply); $next=(int)$reply['reply_id']; }
-    if($html==='') return batch(batchHide('comment_last'.$id));
-    $filter = $cnmOn ? ' AND reply_parent=0 ' : '';
-    $remaining=$mysqli->query("SELECT reply_id FROM boom_post_reply WHERE parent_id='{$id}' AND reply_id<'{$next}' {$filter} LIMIT 1");
-    $actions=array(batchAppend('comment_container'.$id,$html),batchAttr('comment_last'.$id,'data-last',$next));
-    if(!$remaining || !$remaining->num_rows || $next < 1) $actions[]=batchHide('comment_last'.$id);
-    return batch(...$actions);
-}
-
 function deleteReply()
 {
     global $mysqli, $data, $lang;
@@ -310,11 +320,7 @@ function deleteReply()
     if ($reply_info->num_rows == 1) {
         $reply = $reply_info->fetch_assoc();
         if (canDeleteWallReply($reply)) {
-            if (isset($GLOBALS['cnmOn']) && $GLOBALS['cnmOn']) {
-                cnmDeleteReplyBranch('wall', (int)$reply['parent_id'], (int)$reply_id);
-            } else {
-                $mysqli->query("DELETE FROM boom_post_reply WHERE reply_id = '$reply_id'");
-            }
+            $mysqli->query("DELETE FROM boom_post_reply WHERE reply_id = '$reply_id'");
             $mysqli->query("DELETE FROM boom_notification WHERE notifier = '{$reply['reply_user']}' AND notify_id = '{$reply['parent_id']}' AND notify_custom = '$reply_id'");
             updateNotify($reply['reply_uid']);
             if (!mySelf($reply['user_id'])) {
@@ -351,7 +357,6 @@ function userDeleteWall()
         if (!canDeleteWall($wall)) {
             return boomError('error');
         }
-        if (isset($GLOBALS['cnmOn']) && $GLOBALS['cnmOn']) $mysqli->query("DELETE FROM boom_chat_comment_reactions WHERE scope='wall' AND post_id='$post'");
         $mysqli->query("DELETE FROM boom_post WHERE post_id = '$post'");
         $mysqli->query("DELETE FROM boom_post_reply WHERE parent_id = '$post'");
         $mysqli->query("DELETE FROM boom_notification WHERE notify_id = '$post' AND notify_source = 'post'");
@@ -422,10 +427,6 @@ if (isset($_POST['like'], $_POST['like_type'])) {
 }
 if (isset($_POST['delete_reply'])) {
     echo deleteReply();
-    die();
-}
-if (isset($_POST['acu_load_wreply'])) {
-    echo userLoadWallCommentBatch();
     die();
 }
 if (isset($_POST['id'], $_POST['load_comment'])) {

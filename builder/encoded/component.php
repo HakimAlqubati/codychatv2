@@ -1,31 +1,26 @@
 <?php
 require_once('../config_install.php');
 
-if (!codyInstallRequestAllowed(0)) {
-    http_response_code(403);
+if ($check_install != 0) {
     exit;
 }
 
-$requiredFields = array('db_host', 'db_name', 'db_user', 'db_pass', 'username', 'password', 'email', 'repeat', 'domain', 'title', 'language');
-foreach ($requiredFields as $field) {
-    if (!isset($_POST[$field]) || !is_string($_POST[$field])) {
-        echo boomCode(0, ["error" => "An error occurred. Please try again or contact us."]);
-        exit;
-    }
+if (!(isset($_POST["db_host"], $_POST["db_name"], $_POST["db_user"], $_POST["db_pass"], $_POST["username"], $_POST["password"], $_POST["email"], $_POST["repeat"], $_POST["domain"], $_POST["title"], $_POST["language"]))) {
+    echo boomCode(0, ["error" => "An error occurred. Please try again or contact us."]);
+    exit;
 }
 
-$DB_HOST = trim($_POST['db_host']);
-$DB_NAME = trim($_POST['db_name']);
-$DB_USER = trim($_POST['db_user']);
-$DB_PASS = $_POST['db_pass'];
-$HT_DOM  = trim($_POST['domain']);
-
-if ($DB_HOST === '' || $DB_NAME === '' || $DB_USER === '' || trim($_POST['username']) === '' || $_POST['password'] === '' || trim($_POST['email']) === '' || $_POST['repeat'] === '' || $HT_DOM === '' || trim($_POST['title']) === '' || trim($_POST['language']) === '') {
+if (empty($_POST["db_host"]) || empty($_POST["db_name"]) || empty($_POST["db_user"]) || empty($_POST["username"]) || empty($_POST["password"]) || empty($_POST["email"]) || empty($_POST["repeat"]) || empty($_POST["domain"]) || empty($_POST["title"]) || empty($_POST["language"])) {
     echo boomCode(0, ["error" => "Please fill in all information."]);
     exit;
 }
 
-mysqli_report(MYSQLI_REPORT_OFF);
+$DB_HOST = $_POST["db_host"];
+$DB_NAME = $_POST["db_name"];
+$DB_USER = $_POST["db_user"];
+$DB_PASS = $_POST["db_pass"];
+$HT_DOM  = $_POST["domain"];
+
 $mysqli = @new mysqli($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME);
 if (mysqli_connect_errno()) {
     echo boomCode(0, ["error" => "Unable to connect to database please check your database information."]);
@@ -37,61 +32,38 @@ exit;
 
 function processInstall()
 {
-    global $mysqli, $DB_HOST, $DB_USER, $DB_PASS, $DB_NAME;
+    global $mysqli;
     require "../../system/template/data_template.php";
-    $usernameValue = trim($_POST['username']);
-    $emailValue = trim($_POST['email']);
-    $passwordValue = $_POST['password'];
-    $repeatValue = $_POST['repeat'];
-    $domainValue = trim($_POST['domain']);
-    $titleValue = trim($_POST['title']);
-    $languageValue = trim($_POST['language']);
-
-    $username = escape($usernameValue);
-    $email = escape($emailValue);
-    $domain = escape($domainValue);
-    $title = escape($titleValue);
-
-    if ($passwordValue !== $repeatValue) {
+    $username = escape($_POST["username"]);
+    $email = escape($_POST["email"]);
+    $password = escape($_POST["password"]);
+    $repeat = escape($_POST["repeat"]);
+    $domain = escape($_POST["domain"]);
+    $title = escape($_POST["title"]);
+    $language = escape($_POST["language"]);
+	$parsedUrl = parse_url($domain);
+	$host = isset($parsedUrl['host']) ? $parsedUrl['host'] : '';
+	$path = isset($parsedUrl['path']) ? $parsedUrl['path'] : '';
+	$prefixBase = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', $host . $path));
+	$prefix = trim($prefixBase, '_') . '_';
+    if ($password != $repeat) {
         return boomCode(0, ["error" => "Password are not matching please verify and try again"]);
     }
-    if (strlen($passwordValue) > 72) {
-        return boomCode(0, ["error" => "Password is too long. Please use 72 bytes or fewer."]);
-    }
-    if (mb_strlen($usernameValue) < 2 || 18 < mb_strlen($usernameValue)) {
+    if (mb_strlen($username) < 2 || 18 < mb_strlen($username)) {
         return boomCode(0, ["error" => "Invalid username, username must be between 2 and 18 characters long."]);
     }
-    if (!filter_var($emailValue, FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return boomCode(0, ["error" => "Invalid email please provide a valid email."]);
     }
-
-    $parsedUrl = parse_url($domainValue);
-    if ($domainValue === '' || substr($domainValue, -1) === '/' || filter_var($domainValue, FILTER_VALIDATE_URL) === false || !is_array($parsedUrl) || !isset($parsedUrl['host']) || !in_array(strtolower($parsedUrl['scheme'] ?? ''), array('http', 'https'), true) || isset($parsedUrl['user']) || isset($parsedUrl['pass']) || isset($parsedUrl['query']) || isset($parsedUrl['fragment'])) {
+    if (substr($domain, -1) == "/" || $domain == "" || !preg_match("@https?[\\w_-]*@i", $domain)) {
         return boomCode(0, ["error" => "Invalid domain please make sure domain do not end with a / and try again."]);
     }
-
-    $host = $parsedUrl['host'];
-    $path = $parsedUrl['path'] ?? '';
-    $prefixBase = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', $host . $path));
-    $prefix = trim($prefixBase, '_') . '_';
-
-    if (!preg_match('/^[a-zA-Z0-9_-]{1,30}$/', $languageValue) || !is_file(BOOM_PATH . '/system/language/' . $languageValue . '/language.php')) {
-        $languageValue = 'English';
+    if (!file_exists(BOOM_PATH . "/system/language/" . $language . "/language.php")) {
+        $language = "English";
     }
-    $language = escape($languageValue);
-
     $time = time();
-    $encrypt = bin2hex(random_bytes(32));
-    // Match the existing login flow, which escapes the submitted password before verification.
-    $escapedPassword = escape($passwordValue);
-    if (strlen($escapedPassword) > 72) {
-        return boomCode(0, ["error" => "Password is too long after encoding. Please use a shorter password."]);
-    }
-    $passwordHash = hashPassword($escapedPassword);
-    if (!is_string($passwordHash)) {
-        return boomCode(0, ["error" => "Unable to secure the administrator password. Please try again."]);
-    }
-    $password = escape($passwordHash);
+    $encrypt = str_shuffle("HUNTER---" . md5(rand(1000000, 9999999)));
+    $password = boomEncrypt($password, $encrypt);
 $mysqli->query("CREATE TABLE `boom_act` (`act_user` INT NOT NULL DEFAULT '0', `act_name` varchar(100) NOT NULL DEFAULT '', `act_time` INT NOT NULL DEFAULT '0', KEY `act_name` (`act_name`), KEY `act_user` (`act_user`), KEY `act_time` (`act_time`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
 $mysqli->query("CREATE TABLE `boom_addons` (`addons_id` INT NOT NULL AUTO_INCREMENT, `addons` varchar(100) NOT NULL DEFAULT '', `addons_load` INT NOT NULL DEFAULT '0', `addons_key` varchar(100) NOT NULL DEFAULT '', `addons_access` INT NOT NULL DEFAULT '0', `bot_name` varchar(100) NOT NULL DEFAULT '', `bot_id` INT NOT NULL DEFAULT '0', `custom1` varchar(1000) NOT NULL DEFAULT '', `custom2` varchar(1000) NOT NULL DEFAULT '', `custom3` varchar(1000) NOT NULL DEFAULT '', `custom4` varchar(1000) NOT NULL DEFAULT '', `custom5` varchar(1000) NOT NULL DEFAULT '', `custom6` varchar(1000) NOT NULL DEFAULT '', `custom7` varchar(1000) NOT NULL DEFAULT '', `custom8` varchar(1000) NOT NULL DEFAULT '', `custom9` varchar(1000) NOT NULL DEFAULT '', `custom10` varchar(4000) NOT NULL DEFAULT '', PRIMARY KEY (`addons_id`)) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
 $mysqli->query("CREATE TABLE `boom_banned` (`id` INT NOT NULL AUTO_INCREMENT, `ip` varchar(100) NOT NULL DEFAULT '', `ban_user` INT NOT NULL DEFAULT '0', PRIMARY KEY (`id`), KEY `ip` (`ip`), KEY `ban_user` (`ban_user`)) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
@@ -142,23 +114,23 @@ $mysqli->query("CREATE TABLE `boom_vpn` (`id` INT NOT NULL AUTO_INCREMENT, `vip`
 
 $database_write = "<?php\r\n" .
 "// base system prefix\r\n" .
-"define('BOOM_PREFIX', " . var_export($prefix, true) . ");\r\n\r\n" .
+"define('BOOM_PREFIX', '$prefix');\r\n\r\n" .
 "// optional base domain\r\n" .
-"define('BOOM_DOMAIN', " . var_export($domain . '/', true) . ");\r\n\r\n" .
+"define('BOOM_DOMAIN', '$domain/');\r\n\r\n" .
 "// default redis configuration\r\n" .
 "define('REDIS_IP', '127.0.0.1');\r\n" .
 "define('REDIS_PORT', 6379);\r\n" .
 "define('REDIS_TIMEOUT', 0.2);\r\n" .
 "define('REDIS_PASS', '');\r\n\r\n" .
 "// you can edit these lines to configure new setting for your chat\r\n" .
-"define('BOOM_DHOST', " . var_export($DB_HOST, true) . ");\r\n" .
-"define('BOOM_DUSER', " . var_export($DB_USER, true) . ");\r\n" .
-"define('BOOM_DPASS', " . var_export($DB_PASS, true) . ");\r\n" .
-"define('BOOM_DNAME', " . var_export($DB_NAME, true) . ");\r\n\r\n" .
+"define('BOOM_DHOST', '" . $_POST["db_host"] . "');\r\n" .
+"define('BOOM_DUSER', '" . $_POST["db_user"] . "');\r\n" .
+"define('BOOM_DPASS', '" . $_POST["db_pass"] . "');\r\n" .
+"define('BOOM_DNAME', '" . $_POST["db_name"] . "');\r\n\r\n" .
 "// base system main path do not modify\r\n" .
 "define('BOOM_PATH', dirname(__DIR__));\r\n\r\n" .
 "// do not modify those variables\r\n" .
-"define('BOOM_CRYPT', " . var_export($encrypt, true) . ");\r\n" .
+"define('BOOM_CRYPT', '" . $encrypt . "');\r\n" .
 "define('BOOM_INSTALL', 1);\r\n" .
 "define('BOOM', 1);\r\n" .
 "?>";
@@ -169,11 +141,11 @@ fclose($database_file);
 
 $settings_write = "<?php\r\n";
 $settings_write .= "\$setting['id'] = '1';\r\n";
-$settings_write .= "\$setting['title'] = " . var_export($title, true) . ";\r\n";
+$settings_write .= "\$setting['title'] = '$title';\r\n";
 $settings_write .= "\$setting['site_description'] = '';\r\n";
 $settings_write .= "\$setting['site_keyword'] = '';\r\n";
 $settings_write .= "\$setting['login_page'] = 'Default';\r\n";
-$settings_write .= "\$setting['dat'] = " . var_export($passwordHash, true) . ";\r\n";
+$settings_write .= "\$setting['dat'] = '$password';\r\n";
 $settings_write .= "\$setting['system_id'] = '2';\r\n";
 $settings_write .= "\$setting['registration'] = '1';\r\n";
 $settings_write .= "\$setting['reg_act'] = '0';\r\n";
@@ -190,7 +162,7 @@ $settings_write .= "\$setting['max_avatar'] = '4';\r\n";
 $settings_write .= "\$setting['max_cover'] = '9';\r\n";
 $settings_write .= "\$setting['max_ricon'] = '6';\r\n";
 $settings_write .= "\$setting['file_weight'] = '10';\r\n";
-$settings_write .= "\$setting['domain'] = " . var_export($domain, true) . ";\r\n";
+$settings_write .= "\$setting['domain'] = '$domain';\r\n";
 $settings_write .= "\$setting['allow_avatar'] = '1';\r\n";
 $settings_write .= "\$setting['allow_cover'] = '100';\r\n";
 $settings_write .= "\$setting['allow_gcover'] = '100';\r\n";
@@ -220,7 +192,7 @@ $settings_write .= "\$setting['use_gender'] = '1';\r\n";
 $settings_write .= "\$setting['use_geo'] = '1';\r\n";
 $settings_write .= "\$setting['version'] = '11.0';\r\n";
 $settings_write .= "\$setting['bbfv'] = '1.03';\r\n";
-$settings_write .= "\$setting['language'] = " . var_export($language, true) . ";\r\n";
+$settings_write .= "\$setting['language'] = '$language';\r\n";
 $settings_write .= "\$setting['activation'] = '0';\r\n";
 $settings_write .= "\$setting['use_wall'] = '1';\r\n";
 $settings_write .= "\$setting['timezone'] = 'America/Toronto';\r\n";

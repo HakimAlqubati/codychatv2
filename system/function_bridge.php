@@ -104,7 +104,8 @@ function bridgeVersion(){
 	return 'php' . $fversion;
 }
 function bridgeRandomPass(){
-	$text = bin2hex(random_bytes(16));
+	$text = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890++--';
+	$text = substr(str_shuffle($text), 0, 10);
 	return bridgeEncrypt($text);
 }
 function bridgeGetIp(){

@@ -1,0 +1,3 @@
+DSG Admin User Manager
+Version: 2.3.4
+Target: CodyChat 11

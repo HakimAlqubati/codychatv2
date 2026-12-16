@@ -12,8 +12,9 @@ if(!count($frames)){
 foreach($frames as $frame){
     $rule = isset($ruleMap[$frame]) ? $ruleMap[$frame] : array('ranks'=>array(), 'rank_places'=>array());
     $placeLabels = array(
-        'list'=>'قائمة الأعضاء', 'chat'=>'رسائل الشات', 'social'=>'الحائط والأخبار',
-        'comments'=>'التعليقات', 'friends'=>'قوائم الأعضاء', 'leaderboard'=>'المتصدرين',
+        'list'=>'قائمة الأعضاء', 'chat'=>'الدردشة العامة', 'social'=>'الأخبار وحائط الأصدقاء',
+        'daily'=>'اليوميات', 'stories'=>'القصص', 'comments'=>'التعليقات', 'friends'=>'الأصدقاء',
+        'categories'=>'التصنيفات', 'leaderboard'=>'المتصدرين',
         'private'=>'الخاص', 'profile'=>'الملف الشخصي', 'header'=>'الشريط العلوي'
     );
     $rankSummaries = array();
@@ -24,10 +25,11 @@ foreach($frames as $frame){
     }
     $summary = count($rankSummaries) ? implode(' | ', $rankSummaries) : 'غير مخصص للرتب';
     $safe = htmlspecialchars($frame, ENT_QUOTES, 'UTF-8');
-    echo '<button type="button" class="aa-photo-card" onclick="editAaPhotoFrame(' . htmlspecialchars(json_encode($frame), ENT_QUOTES, 'UTF-8') . ')">';
-    echo '<img src="addons/AA_photo_frame/files/frame/' . rawurlencode($frame) . '" alt="">';
-    echo '<div class="aa-photo-card-name">' . $safe . '</div>';
-    echo '<div class="aa-photo-card-state">' . htmlspecialchars($summary, ENT_QUOTES, 'UTF-8') . '</div>';
+    $thumbSize = number_format(max(31.5, min(66, 30 * (int)($rule['frame_size'] ?? 140) / 100)), 1, '.', '');
+    echo '<button type="button" class="aa-photo-card" onclick="editAaPhotoFrame(' . htmlspecialchars(json_encode($frame), ENT_QUOTES, 'UTF-8') . ')" aria-label="فتح إعدادات الإطار ' . $safe . '">';
+    echo '<span class="aa-photo-thumb" style="--aa-thumb-frame-size:' . $thumbSize . 'px"><span class="aa-photo-thumb-avatar"><i class="fa fa-user" aria-hidden="true"></i></span><img src="addons/AA_photo_frame/files/frame/' . rawurlencode($frame) . '" alt="" loading="lazy"></span>';
+    echo '<span class="aa-photo-card-name">' . $safe . '</span>';
+    echo '<span class="aa-photo-card-state">' . htmlspecialchars($summary, ENT_QUOTES, 'UTF-8') . '</span>';
     echo '</button>';
 }
 ?>

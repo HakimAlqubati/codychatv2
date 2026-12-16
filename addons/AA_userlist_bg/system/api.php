@@ -1,6 +1,8 @@
 <?php
 $load_addons = 'AA_userlist_bg';
 require_once('../../../system/config_addons.php');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 $rawIds = isset($_POST['ids']) ? json_decode($_POST['ids'], true) : array();
 if(!is_array($rawIds)){ $rawIds = array(); }
 $ids = array();

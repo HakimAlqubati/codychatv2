@@ -73,15 +73,15 @@ if($q){ while($row = $q->fetch_assoc()){ $assets[] = $row; } $q->free(); }
 </div>
 <style>
 .aaulbg-member .aaulbg-modal-section{padding:10px 0 14px;border-bottom:1px solid rgba(127,127,127,.2);margin-bottom:12px}
-.aaulbg-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.aaulbg-member-card{min-width:0;border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:8px;background:rgba(127,127,127,.04)}
-.aaulbg-member-preview{width:100%;height:85px;background-size:cover;background-position:center;background-repeat:no-repeat;border-radius:6px}
-.aaulbg-member-title{font-weight:700;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aaulbg-member-price{display:flex;align-items:center;gap:5px;font-size:12px;margin:5px 0 8px}
+.aaulbg-member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.aaulbg-member-card{min-width:0;border:1px solid rgba(127,127,127,.25);border-radius:8px;padding:7px;background:rgba(127,127,127,.04)}
+.aaulbg-member-preview{width:100%;height:62px;background-size:cover;background-position:center;background-repeat:no-repeat;border-radius:6px;border:1px solid rgba(127,127,127,.18);box-sizing:border-box}
+.aaulbg-member-title{font-size:11px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aaulbg-member-price{display:flex;align-items:center;gap:4px;font-size:10px;margin:4px 0 7px}
 .aaulbg-member-price img{width:16px;height:16px;object-fit:contain}
-.aaulbg-member-card button{width:100%;margin:0}
+.aaulbg-member-card button{width:100%;margin:0;padding:5px 3px;font-size:10px}
 .aaulbg-member .sub_text{font-size:12px;line-height:1.6}
-@media(max-width:360px){.aaulbg-member-grid{grid-template-columns:1fr}}
+@media(max-width:360px){.aaulbg-member-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.aaulbg-member-preview{height:56px}}
 </style>
 <script data-cfasync="false" type="text/javascript">
 window.aaActivateLibraryBg = function(id){

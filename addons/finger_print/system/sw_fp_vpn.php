@@ -2,7 +2,7 @@
 $load_addons = 'finger_print';
 require_once('../../../system/config_addons.php');
 require_once(__DIR__ . '/runtime.php');
-if (!boomAllow((int) $addons['addons_access'])) { die(); }
+if (!boomAllow(100)) { die(); }
 $list = '';
 $get = $mysqli->query("SELECT * FROM boom_fp_vpn_log ORDER BY last_seen DESC LIMIT 300");
 if ($get && $get->num_rows > 0) {

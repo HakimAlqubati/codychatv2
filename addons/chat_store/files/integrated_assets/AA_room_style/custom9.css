@@ -1,0 +1,43 @@
+.chat_head,
+#camdiv,
+.input_wrap,
+.panel_bar,
+.list_element,
+.ulist_item,
+.box_title,
+.player_options,
+.page_element,
+.chat_side_panel,
+.room_content,
+.background_header,
+.chat_footer,
+.panel_top,
+.emo_head,
+.elem_in,
+.aclist,
+.left_drop_item,
+.status_option,
+.page_drop_item,
+.input_item,
+.theme_btn,
+.my_notice {
+    background: linear-gradient(to top, #000000, #0f9b0f) !important;
+    color: #fff;
+}
+
+.modal_top,
+.top_background {
+    background: linear-gradient(to top, #000000, #0f9b0f);
+    color: #fff;
+}
+
+.panel_selected,
+.csend {
+    background: #fff;
+    color: #0f9b0f;
+}
+
+.user_item {
+    background: linear-gradient(to top, #0000004b, #0f9b0f4d) !important;
+    color: #fff;
+}

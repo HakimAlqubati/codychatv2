@@ -4,12 +4,6 @@ require_once('../../../system/config_addons.php');
 require_once(__DIR__ . '/runtime.php');
 
 function fpActionFail($message = '0') { echo $message; exit; }
-function fpCanManageTarget($user) {
-    global $data, $addons;
-    if (empty($user) || !boomAllow((int) $addons['addons_access'])) { return false; }
-    if ((int) $user['user_id'] === (int) $data['user_id']) { return false; }
-    return isGreater($user['user_rank']);
-}
 function fpSafeText($value, $max = 500) {
     $value = trim(strip_tags((string) $value));
     if (function_exists('mb_substr')) { return mb_substr($value, 0, $max, 'UTF-8'); }
@@ -77,7 +71,6 @@ if (isset($_POST['fp_clear_cemetery'])) {
             if (function_exists('redisUpdateUser')) { redisUpdateUser($safeId); }
         }
     }
-    if (function_exists('redisFlushAll')) { redisFlushAll(); }
     die('1');
 }
 if (isset($_POST['fp_clear_vpn_log'])) {
@@ -87,27 +80,84 @@ if (isset($_POST['fp_clear_vpn_log'])) {
 }
 if (isset($_POST['fp_save_settings'])) {
     if (!boomAllow(100)) { fpActionFail(); }
-    $access = isset($_POST['fp_access']) ? (int) $_POST['fp_access'] : 80;
-    $validRanks = array(0,1,50,69,70,80,90,100);
-    if (!in_array($access, $validRanks, true)) { fpActionFail(); }
     $vpnMonitor = !empty($_POST['fp_vpn_monitor']) ? 1 : 0;
     $vpnLog = !empty($_POST['fp_vpn_log']) ? 1 : 0;
-    $mysqli->query("UPDATE boom_addons SET addons_access = '$access' WHERE addons = 'finger_print'");
     $stmt = $mysqli->prepare("UPDATE boom_fp_settings SET vpn_monitor = ?, vpn_log = ? WHERE id = 1");
     if (!$stmt) { fpActionFail(); }
     $stmt->bind_param('ii', $vpnMonitor, $vpnLog);
     $ok = $stmt->execute();
     $stmt->close();
-    if (function_exists('redisFlushAll')) { redisFlushAll(); }
+    if (function_exists('redisUpdateAddons')) { redisUpdateAddons('finger_print'); }
     echo $ok ? '1' : '0';
     exit;
 }
 
+
+if (isset($_POST['fp_save_rank_permissions'])) {
+    if (!boomAllow(100)) { fpActionFail(); }
+    $input = isset($_POST['fp_rank_permissions']) ? json_decode((string)$_POST['fp_rank_permissions'], true) : array();
+    if (!is_array($input)) { fpActionFail(); }
+    $validRanks = array_values(array_unique(array_map('intval', rankList())));
+    if (!in_array(99, $validRanks, true)) { $validRanks[] = 99; }
+    if (!in_array(100, $validRanks, true)) { $validRanks[] = 100; }
+    sort($validRanks, SORT_NUMERIC);
+    $actions = fpAdminActionKeys();
+    $clean = array();
+    foreach ($validRanks as $rank) {
+        $rank = (int)$rank;
+        if ($rank < 70 || $rank >= 999 || $rank === 100) { continue; }
+        $clean[(string)$rank] = array();
+        foreach ($actions as $action) {
+            $clean[(string)$rank][$action] = !empty($input[(string)$rank][$action]) ? 1 : 0;
+        }
+    }
+    $encoded = json_encode($clean);
+    if ($encoded === false) { fpActionFail(); }
+    $stmt = $mysqli->prepare("UPDATE boom_fp_settings SET rank_permissions = ? WHERE id = 1");
+    if (!$stmt) { fpActionFail(); }
+    $stmt->bind_param('s', $encoded);
+    $ok = $stmt->execute();
+    $stmt->close();
+    echo $ok ? '1' : '0';
+    exit;
+}
+
+if (isset($_POST['fp_save_restrictions'])) {
+    if (!boomAllow(100)) { fpActionFail(); }
+    $allowedKeys = array_keys(fpDefaultRestrictionRules());
+    $requested = isset($_POST['fp_restrictions']) ? json_decode((string)$_POST['fp_restrictions'], true) : array();
+    if (!is_array($requested)) { fpActionFail(); }
+    $rules = array();
+    foreach ($allowedKeys as $key) { $rules[$key] = in_array($key, $requested, true) ? 1 : 0; }
+    $rankInput = isset($_POST['fp_admin_ranks']) ? json_decode((string)$_POST['fp_admin_ranks'], true) : array(100);
+    if (!is_array($rankInput)) { fpActionFail(); }
+    $ranks = array();
+    foreach ($rankInput as $rank) {
+        $rank = (int)$rank;
+        if ($rank >= 70 && $rank < 999 && !in_array($rank, $ranks, true)) { $ranks[] = $rank; }
+    }
+    sort($ranks, SORT_NUMERIC);
+    $rulesJson = json_encode($rules);
+    $rankString = implode(',', $ranks);
+    $showMembers = !empty($_POST['fp_show_members']) ? 1 : 0;
+    $showChat = !empty($_POST['fp_show_chat']) ? 1 : 0;
+    $stmt = $mysqli->prepare("UPDATE boom_fp_settings SET jail_restrictions = ?, jail_allowed_admin_ranks = ?, jail_show_members = ?, jail_show_chat = ? WHERE id = 1");
+    if (!$stmt) { fpActionFail(); }
+    $stmt->bind_param('ssii', $rulesJson, $rankString, $showMembers, $showChat);
+    $ok = $stmt->execute();
+    $stmt->close();
+    echo $ok ? '1' : '0';
+    exit;
+}
+
+if (!isset($_POST['fp_ban_user']) && isset($_POST['target_fing_user'])) {
+    $_POST['fp_ban_user'] = $_POST['target_fing_user'];
+}
 if (isset($_POST['fp_ban_user'])) {
     $targetId = (int) $_POST['fp_ban_user'];
     $user = userDetails($targetId);
-    if (!fpCanManageTarget($user)) { fpActionFail(); }
-    $fingerprint = isset($user['parmakizi']) ? trim($user['parmakizi']) : '';
+    if (!fpCanManageTarget($user, 'cemetery_ban')) { fpActionFail(); }
+    $fingerprint = fpPrimaryUserFingerprint($user);
     if ($fingerprint === '') { fpActionFail('100'); }
     $reason = fpSafeText(isset($_POST['reason']) ? $_POST['reason'] : '', 500);
     if ($reason === '') { fpActionFail('103'); }
@@ -139,41 +189,14 @@ if (isset($_POST['fp_ban_user'])) {
     $clearExceptions = $mysqli->prepare("DELETE FROM boom_fp_exceptions WHERE fingerprint = ?");
     if ($clearExceptions) { $clearExceptions->bind_param('s', $fingerprint); $clearExceptions->execute(); $clearExceptions->close(); }
     fpHistory('cemetery_add', $fingerprint, $targetId, $targetName, $actorId, $hunter, $ip, $reason . ' | المدة: ' . $durationLabel);
+    fpWriteSystemConsoleLog('إرسال البصمة إلى المقبرة', $targetId, $targetName, $reason . ' | المدة: ' . $durationLabel);
     echo '1';
     exit;
 }
 
 // Backwards-compatible request names from the original add-on.
-if (isset($_POST['target_fing_user'])) {
-    $_POST['fp_ban_user'] = $_POST['target_fing_user'];
-    $targetId = (int) $_POST['fp_ban_user'];
-    $user = userDetails($targetId);
-    if (!fpCanManageTarget($user)) { fpActionFail(); }
-    $fingerprint = isset($user['parmakizi']) ? trim($user['parmakizi']) : '';
-    if ($fingerprint === '') { fpActionFail('100'); }
-    $safe = $mysqli->real_escape_string($fingerprint);
-    $legacyNow = time();
-    $existsStmt = $mysqli->prepare("SELECT id FROM boom_permabanned WHERE parmakizleri = ? AND (expires_at = 0 OR expires_at > ?) LIMIT 1");
-    if (!$existsStmt) { fpActionFail(); }
-    $existsStmt->bind_param('si', $fingerprint, $legacyNow);
-    $existsStmt->execute();
-    $exists = $existsStmt->get_result();
-    if (!$exists || $exists->num_rows < 1) {
-        $name = $user['user_name']; $ip = $user['user_ip']; $hunter = $data['user_name']; $date = time();
-        $stmt = $mysqli->prepare("INSERT INTO boom_permabanned (user_name,ip,ban_user,ban_hunter,parmakizleri,ban_date) VALUES (?,?,?,?,?,?)");
-        if (!$stmt) { fpActionFail(); }
-        $stmt->bind_param('ssissi', $name, $ip, $targetId, $hunter, $fingerprint, $date);
-        $stmt->execute(); $stmt->close();
-        $clearExceptions = $mysqli->prepare("DELETE FROM boom_fp_exceptions WHERE fingerprint = ?");
-        if ($clearExceptions) { $clearExceptions->bind_param('s', $fingerprint); $clearExceptions->execute(); $clearExceptions->close(); }
-        fpHistory('cemetery_add', $fingerprint, $targetId, $name, (int) $data['user_id'], $hunter, $ip, 'حظر دائم بالبصمة');
-    }
-    if (isset($existsStmt) && $existsStmt) { $existsStmt->close(); }
-    echo '1'; exit;
-}
-
 if (isset($_POST['fp_unban'], $_POST['finger_id'])) {
-    if (!boomAllow((int) $addons['addons_access'])) { fpActionFail(); }
+    if (!fpCanManageAction('cemetery_unban')) { fpActionFail(); }
     $fingerId = (int) $_POST['finger_id'];
     $stmt = $mysqli->prepare("SELECT * FROM boom_permabanned WHERE id = ? LIMIT 1");
     if (!$stmt) { fpActionFail(); }
@@ -193,7 +216,9 @@ if (isset($_POST['fp_unban'], $_POST['finger_id'])) {
     $allStmt->close();
 
     $deleteStmt = $mysqli->prepare("DELETE FROM boom_permabanned WHERE parmakizleri = ?");
+    if (!$deleteStmt) { fpActionFail(); }
     $deleteStmt->bind_param('s', $fingerprint); $ok = $deleteStmt->execute(); $deleteStmt->close();
+    if (!$ok) { fpActionFail(); }
     // Restore CodyChat's own ban state only for records produced by the legacy add-on.
     foreach (array_unique($legacyUsers) as $legacyUser) {
         $legacyData = userDetails($legacyUser);
@@ -205,15 +230,16 @@ if (isset($_POST['fp_unban'], $_POST['finger_id'])) {
             if (function_exists('redisUpdateUser')) { redisUpdateUser($legacyUser); }
         }
     }
-    fpHistory('cemetery_remove', $fingerprint, (int) $record['ban_user'], $record['user_name'], (int) $data['user_id'], $data['user_name'], $record['ip'], 'فك الحظر وحذف جميع سجلات البصمة من المقبرة');
-    echo $ok ? '1' : '0'; exit;
+    fpHistory('cemetery_remove', $fingerprint, (int) $record['ban_user'], $record['user_name'], (int) $data['user_id'], $data['user_name'], $record['ip'], 'فك حجب المقبرة وحذف جميع سجلات البصمة');
+    fpWriteSystemConsoleLog('فك حجب المقبرة', (int) $record['ban_user'], $record['user_name'], 'تم فك حجب البصمة من المقبرة. السبب الأصلي: ' . (string) $record['reason']);
+    echo '1'; exit;
 }
 
 if (isset($_POST['fp_add_exception'])) {
     $targetId = (int) $_POST['fp_add_exception'];
     $user = userDetails($targetId);
-    if (!fpCanManageTarget($user)) { fpActionFail(); }
-    $fingerprint = isset($user['parmakizi']) ? trim($user['parmakizi']) : '';
+    if (!fpCanManageTarget($user, 'exception_manage')) { fpActionFail(); }
+    $fingerprint = fpPrimaryUserFingerprint($user);
     if ($fingerprint === '') { fpActionFail('100'); }
     $reason = fpSafeText(isset($_POST['reason']) ? $_POST['reason'] : '', 500);
     $actorId = (int) $data['user_id'];
@@ -226,11 +252,12 @@ if (isset($_POST['fp_add_exception'])) {
     $ok = $stmt->execute(); $stmt->close();
     if (!$ok) { fpActionFail(); }
     fpHistory('cemetery_exception_add', $fingerprint, $targetId, $targetName, $actorId, $actorName, $user['user_ip'], $reason);
+    fpWriteSystemConsoleLog('استثناء العضو من المقبرة', $targetId, $targetName, $reason !== '' ? $reason : 'تم استثناء الحساب من المقبرة');
     echo '1'; exit;
 }
 
 if (isset($_POST['fp_remove_exception'], $_POST['exception_id'])) {
-    if (!boomAllow((int) $addons['addons_access'])) { fpActionFail(); }
+    if (!fpCanManageAction('exception_manage')) { fpActionFail(); }
     $exceptionId = (int) $_POST['exception_id'];
     $stmt = $mysqli->prepare("SELECT * FROM boom_fp_exceptions WHERE id = ? LIMIT 1");
     if (!$stmt) { fpActionFail(); }
@@ -238,26 +265,35 @@ if (isset($_POST['fp_remove_exception'], $_POST['exception_id'])) {
     $exception = ($res && $res->num_rows > 0) ? $res->fetch_assoc() : array(); $stmt->close();
     if (empty($exception)) { fpActionFail(); }
     $stmt = $mysqli->prepare("DELETE FROM boom_fp_exceptions WHERE id = ?");
+    if (!$stmt) { fpActionFail(); }
     $stmt->bind_param('i', $exceptionId); $ok = $stmt->execute(); $stmt->close();
-    fpHistory('cemetery_exception_remove', $exception['fingerprint'], (int) $exception['user_id'], $exception['user_name'], (int) $data['user_id'], $data['user_name'], '', 'تم إلغاء استثناء الحساب من المقبرة');
+    if ($ok) {
+        fpHistory('cemetery_exception_remove', $exception['fingerprint'], (int) $exception['user_id'], $exception['user_name'], (int) $data['user_id'], $data['user_name'], '', 'تم إلغاء استثناء الحساب من المقبرة');
+        fpWriteSystemConsoleLog('إلغاء استثناء العضو من المقبرة', (int) $exception['user_id'], $exception['user_name'], 'تم إلغاء استثناء الحساب من المقبرة');
+    }
     echo $ok ? '1' : '0'; exit;
 }
 
 if (isset($_POST['fp_jail_user'])) {
     $targetId = (int) $_POST['fp_jail_user'];
     $user = userDetails($targetId);
-    if (!fpCanManageTarget($user)) { fpActionFail(); }
-    $fingerprint = isset($user['parmakizi']) ? trim($user['parmakizi']) : '';
+    if (!fpCanManageTarget($user, 'jail')) { fpActionFail(); }
+    $fingerprint = fpPrimaryUserFingerprint($user);
     if ($fingerprint === '') { fpActionFail('100'); }
     $fpSafe = $mysqli->real_escape_string($fingerprint);
     $cemeteryNow = time();
-    $cemeteryStmt = $mysqli->prepare("SELECT id FROM boom_permabanned WHERE parmakizleri = ? AND (expires_at = 0 OR expires_at > ?) LIMIT 1");
-    if (!$cemeteryStmt) { fpActionFail(); }
-    $cemeteryStmt->bind_param('si', $fingerprint, $cemeteryNow);
-    $cemeteryStmt->execute();
-    $cemetery = $cemeteryStmt->get_result();
-    $cemeteryStmt->close();
-    if ($cemetery && $cemetery->num_rows > 0 && !fpHasCemeteryException($targetId, $fingerprint)) { fpActionFail('101'); }
+    $userFingerprints = fpUserFingerprintKeys($user);
+    $isCemeteryBlocked = false;
+    foreach ($userFingerprints as $userFingerprint) {
+        $cemeteryStmt = $mysqli->prepare("SELECT id FROM boom_permabanned WHERE parmakizleri = ? AND (expires_at = 0 OR expires_at > ?) LIMIT 1");
+        if (!$cemeteryStmt) { fpActionFail(); }
+        $cemeteryStmt->bind_param('si', $userFingerprint, $cemeteryNow);
+        $cemeteryStmt->execute();
+        $cemetery = $cemeteryStmt->get_result();
+        $cemeteryStmt->close();
+        if ($cemetery && $cemetery->num_rows > 0 && !fpHasCemeteryException($targetId, $userFingerprint)) { $isCemeteryBlocked = true; break; }
+    }
+    if ($isCemeteryBlocked) { fpActionFail('101'); }
     $durationLabel = '';
     $expires = fpDurationExpiryFromRequest($durationLabel);
     if ($expires === null) { fpActionFail('102'); }
@@ -275,11 +311,12 @@ if (isset($_POST['fp_jail_user'])) {
     if (!$ok) { fpActionFail(); }
     fpMoveFingerprintAccounts($fingerprint, $roomId);
     fpHistory('jail_add', $fingerprint, $targetId, $targetName, $actorId, $actorName, $user['user_ip'], $reason . ' | المدة: ' . $durationLabel);
+    fpWriteSystemConsoleLog('إرسال العضو إلى السجن', $targetId, $targetName, $reason . ' | المدة: ' . $durationLabel);
     echo '1'; exit;
 }
 
 if (isset($_POST['fp_release_jail'], $_POST['jail_id'])) {
-    if (!boomAllow((int) $addons['addons_access'])) { fpActionFail(); }
+    if (!fpCanManageAction('jail_release')) { fpActionFail(); }
     $jailId = (int) $_POST['jail_id'];
     $stmt = $mysqli->prepare("SELECT * FROM boom_fp_jail WHERE id = ? AND active = 1 LIMIT 1");
     if (!$stmt) { fpActionFail(); }
@@ -288,10 +325,13 @@ if (isset($_POST['fp_release_jail'], $_POST['jail_id'])) {
     if (empty($record)) { fpActionFail(); }
     $now = time(); $actorId = (int) $data['user_id']; $actorName = $data['user_name'];
     $stmt = $mysqli->prepare("UPDATE boom_fp_jail SET active = 0, released_by = ?, released_by_name = ?, released_at = ?, release_reason = 'فك يدوي بواسطة الإدارة' WHERE fingerprint = ? AND active = 1");
+    if (!$stmt) { fpActionFail(); }
     $fingerprint = $record['fingerprint'];
     $stmt->bind_param('isis', $actorId, $actorName, $now, $fingerprint); $ok = $stmt->execute(); $stmt->close();
+    if (!$ok) { fpActionFail(); }
     fpReleaseFingerprintAccounts($record['fingerprint'], fpEnsureJailRoom());
     fpHistory('jail_release', $record['fingerprint'], (int) $record['target_user'], $record['target_name'], $actorId, $actorName, '', 'تم فك السجن يدوياً');
+    fpWriteSystemConsoleLog('فك سجن العضو', (int)$record['target_user'], $record['target_name'], 'تم فك السجن يدوياً');
     echo $ok ? '1' : '0'; exit;
 }
 

@@ -1,32 +1,73 @@
-/* Local styling only: no global chat controls or existing reaction icons are overridden. */
-.post_content .post_image,
-.post_content .post_video { border-radius: 4px !important; overflow: hidden; }
-.post_content .post_image img,
-.post_content .post_video video { border-radius: 4px !important; }
-.cnm-news-expand { display:block; margin:5px auto 0; width:28px; height:24px; line-height:22px; border:0; border-radius:12px; background:rgba(105,74,153,.12); color:inherit; cursor:pointer; }
-.cnm-news-collapsible.cnm-collapsed { display:none; }
-.cnm-news-pin-mark { display:inline-block; margin-inline-start:7px; color:#b88724; font-size:11px; }
-.cnm-news-edited { display:inline-block; margin-inline-start:6px; font-size:10px; opacity:.7; }
-.cnm-comment-tools { display:flex; align-items:center; gap:8px; margin-top:7px; }
-.cnm-comment-tools button,.cnm-comment-heart { border:0; cursor:pointer; background:transparent; color:inherit; padding:3px 7px; }
-.cnm-comment-heart { color:#8c8799; }
-.cnm-reaction-palette { display:flex; align-items:center; gap:5px; margin-top:5px; }
-.cnm-reaction-option { display:inline-flex; align-items:center; gap:3px; border:0; border-radius:12px; padding:3px 6px; background:rgba(120,95,160,.09); color:inherit; cursor:pointer; }
-.cnm-reaction-option img { width:16px; height:16px; }
-.cnm-reaction-option span { font-size:11px; }
-.cnm-reaction-active { outline:1px solid #8055bf; }
-.cnm-inline-reply { margin:7px 0 4px 28px; }
-.cnm-inline-reply-form { display:flex; gap:6px; align-items:center; }
-.cnm-inline-reply-form input[type=text] { min-width:0; flex:1; }
-.cnm-inline-reply-form button { height:32px; padding:0 11px; }
-.cnm-nested-replies { margin:7px 8px 5px 26px; padding-inline-start:10px; border-inline-start:2px solid rgba(128,85,191,.17); }
-.cnm-nested-replies .reply_item { margin-top:6px; }
-.cnm-edit-owner { display:flex; align-items:center; gap:7px; margin-bottom:10px; }
-.cnm-edit-owner img { width:28px; height:28px; border-radius:50%; object-fit:cover; }
-.cnm-remove-media { display:block; margin-top:8px; font-size:12px; }
-.cnm-remove-media input { vertical-align:middle; }
+/* Scoped visual refinements for the native news and friend-wall comment cards. */
+.cnm-news-expand{display:block;margin:5px auto 0;width:28px;height:24px;line-height:22px;border:0;border-radius:12px;background:rgba(105,74,153,.12);color:inherit;cursor:pointer}
+.cnm-news-collapsible.cnm-collapsed{display:none!important}
+.cnm-news-pin-mark{display:inline-block;margin-inline-start:7px;color:#b88724;font-size:11px}
+.cnm-news-edited{display:inline-block;margin-inline-start:6px;font-size:10px;opacity:.7}
+.cnm-edit-owner{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.cnm-edit-owner img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.cnm-remove-media{display:block;margin-top:8px;font-size:12px}
+.cnm-remove-media input{vertical-align:middle}
 
-.cnm-reply-target { display:inline-block; margin:2px 0 4px; padding:3px 9px; border-radius:12px; background:rgba(128,85,191,.10); color:#5c3aa5; font-size:11px; }
-.cnm-comment-tools button { min-width:25px; }
+/* Main comment is one stable card; tools and overlays do not affect the reply arrow position. */
+.cnm-comment-card{display:block;position:relative;margin:7px 0;padding:8px 9px;border:1px solid rgba(128,128,128,.15);border-radius:9px;background:rgba(128,128,128,.018);overflow:visible}
+.cnm-comment-main{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cnm-comment-card .cnm-root-avatar{width:32px;min-width:32px;height:32px;overflow:hidden;border-radius:50%;margin:0}
+.cnm-comment-card .cnm-root-avatar img{width:100%;height:100%;object-fit:cover}
+.cnm-root-content{flex:1;min-width:0;overflow:visible}
+.cnm-root-head{display:flex;align-items:center;gap:7px;min-height:20px;min-width:0}
+.cnm-root-head .username{margin:0;min-width:0;font-size:12px;font-weight:600}
+.cnm-root-head time{font-size:9px;opacity:.6;white-space:nowrap}
+.cnm-root-head .reply_delete{margin-inline-start:auto;cursor:pointer}
+.cnm-root-text{overflow-wrap:anywhere;line-height:1.6}
+.cnm-comment-tools{display:flex;align-items:center;gap:7px;min-height:25px;margin-top:4px;position:relative;overflow:visible}
+.cnm-reply-arrow{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:30px;height:24px;padding:2px 6px;border:0;border-radius:7px;background:transparent;color:inherit;opacity:.78;cursor:pointer;font-size:11px}
+.cnm-reply-arrow:hover{background:rgba(128,85,191,.09);opacity:1}
+.cnm-reply-arrow i{font-size:13px}
+.cnm-reply-arrow span{font-size:10px;min-width:8px;text-align:center}
 
-.cnm-replying-to { display:inline-block; margin:0 0 5px; padding:3px 9px; border-radius:12px; background:rgba(128,85,191,.10); color:#5c3aa5; font-size:11px; }
+/* Floating reactions menu: absolute overlay below the system icon, never a new row. */
+.cnm-comment-reactions{position:relative;display:inline-flex;align-items:center;min-width:30px;min-height:24px;overflow:visible}
+.cnm-reaction-trigger{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:30px;height:24px;padding:2px 6px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer;font-size:12px;opacity:.82}
+.cnm-reaction-trigger:hover{background:rgba(128,85,191,.09);opacity:1}
+.cnm-reaction-trigger:disabled{cursor:default;opacity:.68}
+.cnm-reaction-trigger>i{font-size:14px}
+.cnm-reaction-selected-icon{width:16px;height:16px;object-fit:contain;display:block}
+.cnm-reaction-total{font-size:10px;min-width:8px;text-align:center}
+.cnm-reaction-palette{position:absolute;right:0;top:calc(100% + 4px);z-index:1200;display:flex;align-items:center;gap:3px;min-width:max-content;padding:5px 6px;border:1px solid rgba(128,85,191,.22);border-radius:9px;background:var(--box-bg,var(--panel-bg,rgba(35,35,45,.97)));color:inherit;box-shadow:0 5px 18px rgba(0,0,0,.16)}
+.cnm-reaction-palette[hidden]{display:none!important}
+.cnm-reaction-option{display:inline-flex;align-items:center;gap:3px;min-width:34px;height:31px;padding:3px 5px;border:0;border-radius:7px;background:transparent;color:inherit;cursor:pointer}
+.cnm-reaction-option:hover,.cnm-reaction-option.cnm-reaction-active{background:rgba(128,85,191,.12)}
+.cnm-reaction-option img{display:block;width:17px;height:17px;object-fit:contain}
+.cnm-reaction-option span{font-size:10px;min-width:7px;text-align:center;opacity:.8}
+
+/* Small inline reply field with send icon at the end. */
+.cnm-inline-reply{margin:7px 0 5px}
+.cnm-inline-reply[hidden]{display:none!important}
+.cnm-inline-reply-form{display:flex;align-items:center;gap:5px;width:100%;padding:4px 5px;border:1px solid rgba(128,85,191,.2);border-radius:8px;background:rgba(128,85,191,.045)}
+.cnm-inline-reply-input{flex:1;min-width:0;height:31px;padding:4px 8px;border:0!important;outline:0!important;background:transparent!important;font-size:12px}
+.cnm-inline-reply-send{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:29px;border:0;border-radius:7px;background:rgba(128,85,191,.12);color:#8055bf;cursor:pointer}
+.cnm-inline-reply-send:hover{background:rgba(128,85,191,.2)}
+
+/* Replies live inside the root card. The purple separator is only 2px. */
+.cnm-replies-list{display:block;margin-top:5px}
+.cnm-inline-reply-item{display:flex;align-items:flex-start;gap:6px;margin:5px 0 2px;padding:5px 7px;border-inline-start:2px solid var(--cnm-reply-accent,#8055bf);border-radius:4px;background:rgba(128,85,191,.035);min-width:0}
+.cnm-inline-reply-avatar{display:block;flex:0 0 var(--cnm-reply-avatar,23px);width:var(--cnm-reply-avatar,23px);height:var(--cnm-reply-avatar,23px);border-radius:50%;object-fit:cover}
+.cnm-inline-reply-body{flex:1;min-width:0}
+.cnm-inline-reply-head{display:flex;align-items:center;gap:6px;min-height:17px}
+.cnm-inline-reply-name{font-size:var(--cnm-reply-name,11px);font-weight:600;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnm-inline-reply-head time{font-size:9px;opacity:.55;white-space:nowrap}
+.cnm-inline-reply-text{font-size:var(--cnm-reply-text,12px);line-height:1.5;overflow-wrap:anywhere;margin-top:1px}
+.cnm-child-delete{margin-inline-start:auto;border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;font-size:10px;padding:0 3px}
+.cnm-more-replies{display:inline-flex;align-items:center;gap:5px;margin:5px 0 0 0;margin-inline-start:30px;padding:3px 7px;border:0;border-radius:6px;background:rgba(128,85,191,.07);color:#8055bf;font-size:10px;cursor:pointer}
+.cnm-more-replies:hover{background:rgba(128,85,191,.13)}
+.cnm-reply-target{display:inline-block;margin:2px 0 4px;padding:2px 8px;border-radius:11px;background:rgba(128,85,191,.09);color:#8055bf;font-size:10px}
+
+/* Edit modal and topic editor. */
+.cnm-edit-modal .post_input_container{margin-bottom:8px}
+.cnm-edit-modal textarea{min-height:130px}
+.cnm-admin .cnm-section{padding:15px;border-bottom:1px solid rgba(128,128,128,.18)}
+.cnm-admin .cnm-editor-toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.cnm-admin .cnm-editor-toolbar button{min-width:34px;height:32px;border:1px solid rgba(128,128,128,.35);border-radius:6px;background:rgba(128,128,128,.08);color:inherit}
+.cnm-admin #cnm_topic_editor{min-height:135px;max-height:320px;overflow:auto;border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:12px;direction:rtl;text-align:right;background:rgba(128,128,128,.04);line-height:1.8;white-space:pre-wrap;outline:none}
+.cnm-admin #cnm_topic_editor:empty:before{content:'اكتب الموضوع هنا';opacity:.45}
+@media(max-width:600px){.cnm-comment-card{padding:7px}.cnm-comment-main{gap:6px}.cnm-comment-card .cnm-root-avatar{width:29px;min-width:29px;height:29px}.cnm-inline-reply-item{padding:4px 5px}.cnm-inline-reply-avatar{width:var(--cnm-reply-avatar,21px);height:var(--cnm-reply-avatar,21px);flex-basis:var(--cnm-reply-avatar,21px)}.cnm-inline-reply-text{font-size:var(--cnm-reply-text,11px)}.cnm-reaction-palette{right:0;max-width:calc(100vw - 60px)}.cnm-more-replies{margin-inline-start:23px}}

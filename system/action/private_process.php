@@ -20,10 +20,6 @@ if(isTooLong($_POST['content'], $setting['max_private'])){
 $target = escape($_POST['target'], true);
 $user = userRelationDetails($target);
 
-if(function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$target,(int)$data['user_id'])){
-	echo boomActionArgs('megaStorePrivateGate', array((int)$target, megaStorePrivateRequestState((int)$target,(int)$data['user_id'])));
-	die();
-}
 if(!canSendPrivate($user)){
 	echo boomError('cannot_contact');
 	die();

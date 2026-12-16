@@ -7,6 +7,13 @@ $file = $_FILES['frame_file'];
 if($file['error'] !== UPLOAD_ERR_OK || $file['size'] < 1 || $file['size'] > 5 * 1024 * 1024) die('0');
 $info = @getimagesize($file['tmp_name']);
 if(!$info || empty($info['mime'])) die('0');
+if(function_exists('finfo_open')){
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $detectedMime = $finfo ? finfo_file($finfo, $file['tmp_name']) : false;
+    if($finfo) finfo_close($finfo);
+    if($detectedMime && $detectedMime !== $info['mime']) die('0');
+}
+if(((int)$info[0] * (int)$info[1]) > 9000000) die('0');
 $mimeExt = array(
     'image/png' => 'png',
     'image/jpeg' => 'jpg',

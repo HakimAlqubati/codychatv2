@@ -1,7 +1,6 @@
 <?php
 if(!defined('BOOM') || !isset($data['user_id'])){ die(); }
 require_once __DIR__ . '/../system/addons_function.php';
-if(!psEnsureTables()) return;
 $ps_settings=psGetSettings();
 if(!$ps_settings['enabled']) return;
 $ps_style=psGetStyle();
@@ -21,7 +20,10 @@ $ps_config=array(
     'doubleCheck'=>(int)$ps_settings['receipts_enabled'],
     'blueRead'=>(int)$ps_settings['receipts_enabled'],
     'readLabel'=>(int)$ps_settings['read_label_enabled'],
-    'canReact'=>(!empty($ps_settings['reactions_enabled']) && $ps_rank >= (int)$ps_settings['reaction_min_rank']) ? 1 : 0,
+    'canReact'=>psCanUseReactions($ps_rank) ? 1 : 0,
+    'canDelete'=>(canDeletePrivate() && psCanDeletePrivate($ps_rank) !== false) ? 1 : 0,
+    'multilineEnabled'=>psCanUseMultiline($ps_rank) ? 1 : 0,
+    'multilineNewlines'=>max(1,min(5,(int)$ps_settings['multiline_newlines'])),
     'reactionOptions'=>psGetReactionOptions(),
     'scope'=>$ps_settings['presence_scope'],
     'presenceMinRank'=>(int)$ps_settings['presence_min_rank'],
@@ -41,8 +43,8 @@ $ps_config=array(
     'language'=>(isset($data['user_language']) && $data['user_language']==='English') ? 'en' : 'ar'
 );
 ?>
-<link rel="stylesheet" href="addons/private_status/files/private_status.css?v=4.1.0" />
+<link rel="stylesheet" href="addons/private_status/files/private_status.css?v=4.6.1" />
 <script data-cfasync="false">
 window.CodyPrivateStatusConfig = <?php echo json_encode($ps_config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 </script>
-<script data-cfasync="false" src="addons/private_status/files/private_status.js?v=4.1.0"></script>
+<script data-cfasync="false" src="addons/private_status/files/private_status.js?v=4.6.1"></script>

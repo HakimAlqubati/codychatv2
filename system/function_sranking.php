@@ -1,28 +1,13 @@
 <?php
-// Optional custom-rank engine. Definitions are safe before the database connection is opened.
-$rankControlEngine = BOOM_PATH . '/addons/rank_control_blk/system/addons_function.php';
-if (is_file($rankControlEngine)) { require_once $rankControlEngine; }
  
 
 function botRank(){
 	return 69;
 }
 function rankList(){
-    $ranks = array(0,1,50,69,70,80,90,100,999);
-    if (function_exists('rankControlIsActive') && rankControlIsActive()) {
-        foreach (rankControlCustomRanks() as $value => $meta) {
-            $value = (int)$value;
-            if ($value >= 2 && $value <= 95 && !in_array($value, $ranks, true)) $ranks[] = $value;
-        }
-    }
-    sort($ranks, SORT_NUMERIC);
-    return $ranks;
+	return array(0,1,50,69,70,80,90,100,999);
 }
 function rankIcon($rank){
-    if (function_exists('rankControlGetCustomRank')) {
-        $meta = rankControlGetCustomRank((int)$rank);
-        if (!empty($meta['rank_icon'])) return basename((string)$meta['rank_icon']);
-    }
 	switch($rank){
 		case 0:
 			return 'guest.svg';
@@ -46,10 +31,6 @@ function rankIcon($rank){
 }
 function rankTitle($rank){
 	global $lang;
-    if (function_exists('rankControlGetCustomRank')) {
-        $meta = rankControlGetCustomRank((int)$rank);
-        if (!empty($meta['rank_name'])) return (string)$meta['rank_name'];
-    }
 	switch($rank){
 		case 0:
 			return $lang['guest'];

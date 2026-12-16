@@ -1,5 +1,5 @@
 <?php
-/* Royal Throne 1.2.0 / CodyChat 11 installer. This file is included by the native addon installer. */
+/* Royal Throne installer. This file is included by the native addon installer. */
 $ad = array(
     'name' => 'royal_throne',
     'access' => 0,
@@ -32,8 +32,8 @@ $tables[] = "CREATE TABLE IF NOT EXISTS boom_rt_settings (
     economy_last INT UNSIGNED NOT NULL DEFAULT 0,
     sidebar_enabled TINYINT(1) NOT NULL DEFAULT 1,
     sidebar_position VARCHAR(24) NOT NULL DEFAULT 'after_news',
-    page_style TINYINT UNSIGNED NOT NULL DEFAULT 1,
-    card_style TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    page_style TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    card_style TINYINT UNSIGNED NOT NULL DEFAULT 0,
     storm_enabled TINYINT(1) NOT NULL DEFAULT 1,
     storm_mode VARCHAR(20) NOT NULL DEFAULT 'always',
     storm_every SMALLINT UNSIGNED NOT NULL DEFAULT 10,
@@ -41,7 +41,10 @@ $tables[] = "CREATE TABLE IF NOT EXISTS boom_rt_settings (
     king_entry_text VARCHAR(240) NOT NULL DEFAULT 'دخل ملك العرش… فاهتزت أركان المملكة!',
     minister_entry_text VARCHAR(240) NOT NULL DEFAULT 'وصل الوزير المالي إلى أروقة المملكة.',
     prince_entry_text VARCHAR(240) NOT NULL DEFAULT 'دخل الأمير الملكي بكل هيبة.',
-    updated_at INT UNSIGNED NOT NULL DEFAULT 0
+    updated_at INT UNSIGNED NOT NULL DEFAULT 0,
+    maintenance_at INT UNSIGNED NOT NULL DEFAULT 0,
+    leaderboard_cache MEDIUMTEXT NULL,
+    leaderboard_cache_at INT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 $tables[] = "CREATE TABLE IF NOT EXISTS boom_rt_roles (
     role_key VARCHAR(16) NOT NULL PRIMARY KEY,
@@ -103,23 +106,24 @@ $tables[] = "CREATE TABLE IF NOT EXISTS boom_rt_events (
     KEY idx_rt_events_room (room_id, created_at),
     KEY idx_rt_events_date (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
+$tables[] = "CREATE TABLE IF NOT EXISTS boom_rt_admin_log (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    actor_id INT UNSIGNED NOT NULL DEFAULT 0,
+    actor_name VARCHAR(80) NOT NULL DEFAULT '',
+    actor_role VARCHAR(16) NOT NULL DEFAULT '',
+    action_key VARCHAR(32) NOT NULL DEFAULT '',
+    action_text VARCHAR(500) NOT NULL DEFAULT '',
+    details_json TEXT NULL,
+    created_at INT UNSIGNED NOT NULL,
+    KEY idx_rt_admin_log_date (created_at),
+    KEY idx_rt_admin_log_actor (actor_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 
 foreach ($tables as $sql) {
     if (!$mysqli->query($sql)) {
         // Keep the native installer from marking a partially created addon as healthy.
         $ad = array();
         return;
-    }
-}
-
-// Safe, idempotent schema upgrade: add only missing settings columns.
-foreach (array(
-    'participate_ranks' => "ALTER TABLE boom_rt_settings ADD COLUMN participate_ranks VARCHAR(120) NOT NULL DEFAULT '1,50,70,80,90,100'",
-    'view_ranks' => "ALTER TABLE boom_rt_settings ADD COLUMN view_ranks VARCHAR(120) NOT NULL DEFAULT '1,50,70,80,90,100'"
-) as $column => $alterSql) {
-    $check = $mysqli->query("SHOW COLUMNS FROM boom_rt_settings LIKE '" . $mysqli->real_escape_string($column) . "'");
-    if ($check && !$check->num_rows) {
-        if (!$mysqli->query($alterSql)) { $ad = array(); return; }
     }
 }
 

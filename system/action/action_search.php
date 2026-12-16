@@ -1,109 +1,62 @@
 <?php
 require(__DIR__ . '/../config_session.php');
 
-/** Build a strictly whitelisted member filter for the admin member manager. */
-function getAdminMemberCriteriaWhere($criteria) {
-    $criteria = (string)$criteria;
-    if ($criteria === 'bot') {
-        return 'user_bot > 0';
+function handleSearchMember() {
+    global $mysqli, $lang;
+    if (!canManageUser()) {
+        echo boomError('error');
+        die();
     }
-    if ($criteria === 'invisible') {
-        return 'user_status = 99 AND user_bot = 0';
-    }
-    if (ctype_digit($criteria)) {
-        $rank = (int)$criteria;
-        if ($rank >= 0 && $rank < 100 && $rank !== 69 && $rank !== (int)botRank() && validRank($rank)) {
-            return "user_rank = '" . $rank . "' AND user_bot = 0";
-        }
-    }
-    return false;
-}
-
-/** Render at most 50 rows and publish the next-page cursor through safe DOM commands. */
-function sendAdminMemberRows($result, $append, $mode, $criteria = '', $query = '') {
-    global $lang;
+    $target = cleanSearch(escape($_POST['find']));
     $list = '';
-    $count = 0;
-    $lastId = 0;
-    if ($result && $result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            $count++;
-            if ($count <= 50) {
-                $list .= boomTemplate('element/admin_user', $row);
-                $lastId = (int)$row['user_id'];
-            }
-        }
+    if (filter_var($target, FILTER_VALIDATE_EMAIL)) {
+        $get = $mysqli->query("SELECT * FROM boom_users WHERE user_email = '$target' ORDER BY user_name ASC LIMIT 200");
+    } elseif (filter_var($target, FILTER_VALIDATE_IP)) {
+        $get = $mysqli->query("SELECT * FROM boom_users WHERE user_ip = '$target' ORDER BY user_name ASC LIMIT 200");
+    } else {
+        $get = $mysqli->query("SELECT * FROM boom_users WHERE user_name LIKE '$target%' OR user_ip LIKE '$target%' ORDER BY user_name ASC LIMIT 200");
     }
-    if (!$append && $count === 0) {
-        $list = emptyZone($lang['empty']);
-    }
-
-    $commands = array();
-    if ($append) {
-        if ($list !== '') {
-            $commands[] = batchAppend('member_list', $list);
+    if ($get->num_rows > 0) {
+        while ($row = $get->fetch_assoc()) {
+            $list .= boomTemplate('element/admin_user', $row);
         }
     } else {
-        $commands[] = batchContent('member_list', $list);
+        $list .= emptyZone($lang['empty']);
     }
-
-    if ($count > 50 && $lastId > 0) {
-        $commands[] = batchAttr('more_admin', 'data-last', (string)$lastId);
-        $commands[] = batchAttr('more_admin', 'data-mode', $mode);
-        $commands[] = batchAttr('more_admin', 'data-criteria', (string)$criteria);
-        $commands[] = batchAttr('more_admin', 'data-query', (string)$query);
-        $commands[] = batchShow('more_admin_container');
-    } else {
-        $commands[] = batchHide('more_admin_container');
-    }
-    echo batch(...$commands);
+    echo boomCode(1, array('data' => '<div class="page_element">' . $list . '</div>'));
     die();
 }
 
-function buildAdminMemberSearchWhere($rawTarget) {
-    $target = cleanSearch(escape(trim((string)$rawTarget)));
-    if ($target === '') {
-        return "user_rank != 0 AND user_bot = 0";
-    }
-    if (filter_var($target, FILTER_VALIDATE_EMAIL)) {
-        return "user_email = '$target'";
-    }
-    if (filter_var($target, FILTER_VALIDATE_IP)) {
-        return "user_ip = '$target'";
-    }
-    return "(user_name LIKE '$target%' OR user_ip LIKE '$target%')";
-}
-
-function handleSearchMember() {
-    global $mysqli;
-    if (!canManageUser()) {
-        echo boomError('error');
-        die();
-    }
-    $rawTarget = isset($_POST['find']) ? (string)$_POST['find'] : '';
-    $where = buildAdminMemberSearchWhere($rawTarget);
-    $get = $mysqli->query("SELECT * FROM boom_users WHERE $where ORDER BY user_id DESC LIMIT 51");
-    sendAdminMemberRows($get, false, 'search', '', trim($rawTarget));
-}
-
 function handleSearchCritera() {
-    global $mysqli;
+    global $mysqli, $lang;
     if (!canManageUser()) {
         echo boomError('error');
         die();
     }
-    $criteria = isset($_POST['acs_search_critera']) ? (string)$_POST['acs_search_critera'] : '';
-    if ($criteria === 'invisible' && !canViewInvisible()) {
+    $criteria = escape($_POST['acs_search_critera']);
+    if ($criteria == 11 && !canViewInvisible()) {
         echo boomError('error');
         die();
     }
-    $where = getAdminMemberCriteriaWhere($criteria);
-    if ($where === false) {
-        echo boomError('error');
-        die();
+    $list = '';
+    $count = 0;
+    $where = getCritera($criteria);
+    $get = $mysqli->query("SELECT * FROM boom_users WHERE $where ORDER BY user_id ASC LIMIT 50");
+    if ($get->num_rows > 0) {
+        while ($row = $get->fetch_assoc()) {
+            $list .= boomTemplate('element/admin_user', $row);
+        }
+        $cnt = $mysqli->query("SELECT user_id FROM boom_users WHERE $where");
+        $count = $cnt->num_rows;
+    } else {
+        $list .= emptyZone($lang['empty']);
     }
-    $get = $mysqli->query("SELECT * FROM boom_users WHERE $where ORDER BY user_id DESC LIMIT 51");
-    sendAdminMemberRows($get, false, 'criteria', $criteria, '');
+    $html = '<div id="search_admin_list" class="page_element">' . $list . '</div>';
+    if ($count > 50) {
+        $html .= '<div id="search_for_more" class="page_element"><button onclick="moreAdminSearch(' . $criteria . ');" class="default_btn full_button reg_button">' . $lang['load_more'] . '</button></div>';
+    }
+    echo boomCode(1, array('data' => $html));
+    die();
 }
 
 function handleSearchMore() {
@@ -112,41 +65,24 @@ function handleSearchMore() {
         echo boomError('error');
         die();
     }
-    $mode = isset($_POST['mode']) ? (string)$_POST['mode'] : '';
-    $lastRaw = isset($_POST['last']) ? (string)$_POST['last'] : '';
-    if (!ctype_digit($lastRaw) || (int)$lastRaw < 1) {
+    $criteria = escape($_POST['critera']);
+    $last = escape($_POST['last'], true);
+    if ($criteria == 11 && !canViewInvisible()) {
         echo boomError('error');
         die();
     }
-    $last = (int)$lastRaw;
-
-    if ($mode === 'latest') {
-        $where = 'user_rank != 0 AND user_bot = 0';
-        $query = '';
-        $criteria = '';
-    } elseif ($mode === 'search') {
-        $query = isset($_POST['query']) ? (string)$_POST['query'] : '';
-        $where = buildAdminMemberSearchWhere($query);
-        $criteria = '';
-    } elseif ($mode === 'criteria') {
-        $criteria = isset($_POST['criteria']) ? (string)$_POST['criteria'] : '';
-        if ($criteria === 'invisible' && !canViewInvisible()) {
-            echo boomError('error');
-            die();
+    $list = '';
+    $where = getCritera($criteria);
+    $get = $mysqli->query("SELECT * FROM boom_users WHERE $where AND user_id > '$last' ORDER BY user_id ASC LIMIT 50");
+    if ($get->num_rows > 0) {
+        while ($row = $get->fetch_assoc()) {
+            $list .= boomTemplate('element/admin_user', $row);
         }
-        $where = getAdminMemberCriteriaWhere($criteria);
-        if ($where === false) {
-            echo boomError('error');
-            die();
-        }
-        $query = '';
+        echo batch(batchSuccess(array('data' => $list)));
     } else {
-        echo boomError('error');
-        die();
+        echo boomCode(0);
     }
-
-    $get = $mysqli->query("SELECT * FROM boom_users WHERE $where AND user_id < '$last' ORDER BY user_id DESC LIMIT 51");
-    sendAdminMemberRows($get, true, $mode, $criteria, $query);
+    die();
 }
 
 function handleSearchAction() {
@@ -155,7 +91,7 @@ function handleSearchAction() {
         echo boomError('error');
         die();
     }
-    $action = isset($_POST['acs_search_action']) ? escape($_POST['acs_search_action']) : '';
+    $action = escape($_POST['acs_search_action']);
     $list = '';
     if ($action == 'muted' && canMute()) {
         $list = getActionList('muted');

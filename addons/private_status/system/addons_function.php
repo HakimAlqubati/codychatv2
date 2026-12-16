@@ -1,6 +1,58 @@
 <?php
 if(!defined('BOOM')){ die(); }
 
+function psAvailableRanks(){
+    $raw=function_exists('rankList')?rankList():array(1,50,70,80,90,100);
+    $ranks=array();
+    foreach($raw as $rank){
+        $rank=(int)$rank;
+        if($rank<1 || $rank>100 || (function_exists('botRank') && $rank===botRank()) || $rank===999) continue;
+        if(function_exists('validRank') && !validRank($rank)) continue;
+        if(!in_array($rank,$ranks,true)) $ranks[]=$rank;
+    }
+    sort($ranks,SORT_NUMERIC); return $ranks;
+}
+function psRanksFromMinimum($minimum=0){
+    $out=array(); foreach(psAvailableRanks() as $rank) if($rank >= (int)$minimum) $out[]=$rank; return $out;
+}
+function psCleanRanks($values){
+    if(is_string($values)) $values=json_decode($values,true);
+    if(!is_array($values)) return array();
+    $allowed=psAvailableRanks(); $out=array();
+    foreach($values as $rank){ $rank=(int)$rank; if(in_array($rank,$allowed,true) && !in_array($rank,$out,true)) $out[]=$rank; }
+    sort($out,SORT_NUMERIC); return $out;
+}
+function psRankAllowed($rank,$list){ return in_array((int)$rank,psCleanRanks($list),true); }
+function psCanDeletePrivate($rank=null){
+    global $data;
+    $settings=psGetSettings();
+    if(empty($settings['enabled'])) return null;
+    if($rank===null) $rank=isset($data['user_rank'])?(int)$data['user_rank']:-1;
+    if((int)$rank < (int)$settings['delete_min_rank']) return false;
+    return true;
+}
+function psCanUseMultiline($rank=null){
+    global $data;
+    $settings=psGetSettings();
+    if(empty($settings['enabled']) || empty($settings['multiline_enabled'])) return false;
+    if($rank===null) $rank=isset($data['user_rank'])?(int)$data['user_rank']:-1;
+    return psRankAllowed($rank,$settings['multiline_ranks']);
+}
+function psCanUseReactions($rank=null){
+    global $data;
+    $settings=psGetSettings();
+    if(empty($settings['enabled']) || empty($settings['reactions_enabled'])) return false;
+    if($rank===null) $rank=isset($data['user_rank'])?(int)$data['user_rank']:-1;
+    return psRankAllowed($rank,$settings['reaction_ranks']);
+}
+function psCanJumpToQuote($rank=null){
+    global $data;
+    $settings=psGetSettings();
+    if(empty($settings['enabled'])) return false;
+    if($rank===null) $rank=isset($data['user_rank'])?(int)$data['user_rank']:-1;
+    return psRankAllowed($rank,$settings['quote_jump_ranks']);
+}
+
 function psSettingsDefaults(){
     return array(
         'enabled'=>1,'typing_enabled'=>1,'online_enabled'=>1,'last_seen_enabled'=>1,
@@ -8,7 +60,8 @@ function psSettingsDefaults(){
         'reply_min_rank'=>0,'copy_min_rank'=>0,'edit_min_rank'=>0,'report_min_rank'=>0,'edit_minutes'=>15,
         'privacy_presence'=>1,'privacy_typing'=>1,'privacy_receipts'=>1,
         'privacy_presence_min_rank'=>0,'privacy_typing_min_rank'=>0,'privacy_receipts_min_rank'=>0,
-        'reactions_enabled'=>1,'reaction_min_rank'=>0
+        'reactions_enabled'=>1,'reaction_min_rank'=>0,'reaction_ranks'=>null,'quote_jump_ranks'=>null,
+        'delete_min_rank'=>0,'multiline_enabled'=>0,'multiline_ranks'=>null,'multiline_newlines'=>2
     );
 }
 function psEnsureSettingsTable(){
@@ -39,11 +92,17 @@ function psEnsureSettingsTable(){
         `privacy_receipts_min_rank` INT NOT NULL DEFAULT 0,
         `reactions_enabled` TINYINT(1) NOT NULL DEFAULT 1,
         `reaction_min_rank` INT NOT NULL DEFAULT 0,
+        `reaction_ranks` MEDIUMTEXT NULL,
+        `quote_jump_ranks` MEDIUMTEXT NULL,
+        `delete_min_rank` INT NOT NULL DEFAULT 0,
+        `multiline_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+        `multiline_ranks` MEDIUMTEXT NULL,
+        `multiline_newlines` TINYINT UNSIGNED NOT NULL DEFAULT 2,
         PRIMARY KEY (`setting_id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
     if(!$mysqli->query($sql)) return false;
     // Upgrade existing installations without requiring add-on uninstall/reinstall.
-    foreach(array('reactions_enabled'=>"TINYINT(1) NOT NULL DEFAULT 1",'reaction_min_rank'=>'INT NOT NULL DEFAULT 0') as $column=>$definition){
+    foreach(array('reactions_enabled'=>"TINYINT(1) NOT NULL DEFAULT 1",'reaction_min_rank'=>'INT NOT NULL DEFAULT 0','reaction_ranks'=>'MEDIUMTEXT NULL','quote_jump_ranks'=>'MEDIUMTEXT NULL','delete_min_rank'=>'INT NOT NULL DEFAULT 0','multiline_enabled'=>'TINYINT(1) NOT NULL DEFAULT 0','multiline_ranks'=>'MEDIUMTEXT NULL','multiline_newlines'=>'TINYINT UNSIGNED NOT NULL DEFAULT 2') as $column=>$definition){
         $exists=$mysqli->query("SHOW COLUMNS FROM `boom_private_status_settings` LIKE '".$mysqli->real_escape_string($column)."'");
         if(!$exists) return false;
         if($exists->num_rows===0 && !$mysqli->query("ALTER TABLE `boom_private_status_settings` ADD COLUMN `{$column}` {$definition}")) return false;
@@ -66,7 +125,17 @@ function psEnsureSettingsTable(){
     $cols=array('setting_id'); $vals=array('1');
     foreach($d as $k=>$v){ $cols[]='`'.$k.'`'; $vals[]="'".$mysqli->real_escape_string((string)$v)."'"; }
     $ready=(bool)$mysqli->query("INSERT IGNORE INTO `boom_private_status_settings` (".implode(',',$cols).") VALUES (".implode(',',$vals).")");
-    return $ready;
+    if(!$ready) return false;
+    $old=$mysqli->query("SELECT reaction_min_rank,reaction_ranks,quote_jump_ranks,multiline_ranks FROM boom_private_status_settings WHERE setting_id=1 LIMIT 1");
+    if($old && ($row=$old->fetch_assoc())){
+        $reactionRaw=$row['reaction_ranks']; $quoteRaw=$row['quote_jump_ranks']; $multiRaw=$row['multiline_ranks'];
+        $reactionJson=($reactionRaw===null || trim((string)$reactionRaw)==='')?json_encode(psRanksFromMinimum((int)$row['reaction_min_rank'])):(string)$reactionRaw;
+        $quoteJson=($quoteRaw===null || trim((string)$quoteRaw)==='')?json_encode(psRanksFromMinimum(0)):(string)$quoteRaw;
+        $multiJson=($multiRaw===null || trim((string)$multiRaw)==='')?'[]':(string)$multiRaw;
+        $up=$mysqli->prepare("UPDATE boom_private_status_settings SET reaction_ranks=?,quote_jump_ranks=?,multiline_ranks=? WHERE setting_id=1");
+        if(!$up) return false; $up->bind_param('sss',$reactionJson,$quoteJson,$multiJson); $ok=$up->execute(); $up->close(); if(!$ok) return false;
+    }
+    return true;
 }
 function psEnsureStyleTable(){
     static $ready=false;
@@ -101,6 +170,11 @@ function psEnsureStyleTable(){
         `receipt_font_size` SMALLINT NOT NULL DEFAULT 10,
         `receipt_delivered_color` CHAR(7) NOT NULL DEFAULT '#A0A0AA',
         `receipt_read_color` CHAR(7) NOT NULL DEFAULT '#2799EC',
+        `bubble_colors_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+        `bubble_out_color` CHAR(7) NOT NULL DEFAULT '#E7DDF5',
+        `bubble_in_color` CHAR(7) NOT NULL DEFAULT '#F0F1F4',
+        `quote_bubble_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+        `edited_text_color` CHAR(7) NOT NULL DEFAULT '#A0A0AA',
         PRIMARY KEY (`style_id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     if(!$ok) return false;
@@ -117,7 +191,10 @@ function psEnsureStyleTable(){
         'presence_online_color'=>"CHAR(7) NOT NULL DEFAULT '#26C987'",'presence_last_color'=>"CHAR(7) NOT NULL DEFAULT '#9A9AA0'",
         'receipt_align'=>"VARCHAR(6) NOT NULL DEFAULT 'right'",'receipt_offset_x'=>'SMALLINT NOT NULL DEFAULT 0',
         'receipt_offset_y'=>'SMALLINT NOT NULL DEFAULT 0','receipt_font_size'=>'SMALLINT NOT NULL DEFAULT 10',
-        'receipt_delivered_color'=>"CHAR(7) NOT NULL DEFAULT '#A0A0AA'",'receipt_read_color'=>"CHAR(7) NOT NULL DEFAULT '#2799EC'"
+        'receipt_delivered_color'=>"CHAR(7) NOT NULL DEFAULT '#A0A0AA'",'receipt_read_color'=>"CHAR(7) NOT NULL DEFAULT '#2799EC'",
+        'bubble_colors_enabled'=>'TINYINT(1) NOT NULL DEFAULT 0','bubble_out_color'=>"CHAR(7) NOT NULL DEFAULT '#E7DDF5'",
+        'bubble_in_color'=>"CHAR(7) NOT NULL DEFAULT '#F0F1F4'",'quote_bubble_enabled'=>'TINYINT(1) NOT NULL DEFAULT 0',
+        'edited_text_color'=>"CHAR(7) NOT NULL DEFAULT '#A0A0AA'"
     );
     foreach($columns as $column=>$definition){
         $exists=$mysqli->query("SHOW COLUMNS FROM `boom_private_status_style` LIKE '".$mysqli->real_escape_string($column)."'");
@@ -182,6 +259,7 @@ function psEnsureTables(){
         );
         $seed=$mysqli->prepare("INSERT IGNORE INTO boom_private_status_reaction_options (reaction_key,label,emoji,image_path,source,sort_order,enabled) VALUES (?,?,?,'','builtin',?,1)");
         if($seed){ foreach($builtins as $item){ $seed->bind_param('sssi',$item[0],$item[1],$item[2],$item[3]); $seed->execute(); } $seed->close(); }
+        $mysqli->query("UPDATE boom_private_status_reaction_options SET enabled=0 WHERE source='builtin'");
     }
     $ready=(bool)($ok1 && $ok2 && $ok3 && $ok4 && $ok5 && psEnsureSettingsTable() && psEnsureStyleTable());
     return $ready;
@@ -189,13 +267,17 @@ function psEnsureTables(){
 function psGetSettings(){
     global $mysqli;
     $defaults=psSettingsDefaults();
-    if(!psEnsureSettingsTable()) return $defaults;
+    if(!isset($mysqli) || !($mysqli instanceof mysqli)) return $defaults;
     $result=$mysqli->query("SELECT * FROM `boom_private_status_settings` WHERE `setting_id`=1 LIMIT 1");
     if(!$result || !$result->num_rows) return $defaults;
     $row=$result->fetch_assoc();
     foreach($defaults as $key=>$value){ if(array_key_exists($key,$row)) $defaults[$key]=$row[$key]; }
-    foreach(array('enabled','typing_enabled','online_enabled','last_seen_enabled','receipts_enabled','read_label_enabled','privacy_presence','privacy_typing','privacy_receipts','reactions_enabled') as $key){ $defaults[$key]=(int)$defaults[$key] ? 1 : 0; }
-    foreach(array('presence_min_rank','reply_min_rank','copy_min_rank','edit_min_rank','report_min_rank','edit_minutes','privacy_presence_min_rank','privacy_typing_min_rank','privacy_receipts_min_rank','reaction_min_rank') as $key){ $defaults[$key]=(int)$defaults[$key]; }
+    foreach(array('enabled','typing_enabled','online_enabled','last_seen_enabled','receipts_enabled','read_label_enabled','privacy_presence','privacy_typing','privacy_receipts','reactions_enabled','multiline_enabled') as $key){ $defaults[$key]=(int)$defaults[$key] ? 1 : 0; }
+    foreach(array('presence_min_rank','reply_min_rank','copy_min_rank','edit_min_rank','report_min_rank','edit_minutes','privacy_presence_min_rank','privacy_typing_min_rank','privacy_receipts_min_rank','reaction_min_rank','delete_min_rank','multiline_newlines') as $key){ $defaults[$key]=(int)$defaults[$key]; }
+    $defaults['reaction_ranks']=psCleanRanks($row['reaction_ranks']??psRanksFromMinimum($defaults['reaction_min_rank']));
+    $defaults['quote_jump_ranks']=psCleanRanks($row['quote_jump_ranks']??psRanksFromMinimum(0));
+    $defaults['multiline_ranks']=psCleanRanks($row['multiline_ranks']??array());
+    $defaults['multiline_newlines']=max(1,min(5,$defaults['multiline_newlines']));
     $defaults['presence_scope']=in_array($defaults['presence_scope'],array('all','friends'),true)?$defaults['presence_scope']:'all';
     $defaults['edit_minutes']=max(0,min(10080,$defaults['edit_minutes']));
     return $defaults;
@@ -218,7 +300,7 @@ function psPrivacyDefaults(){ return array('hide_presence'=>0,'hide_typing'=>0,'
 function psGetPrivacy($userId){
     global $mysqli;
     $privacy=psPrivacyDefaults(); $userId=(int)$userId;
-    if($userId<1 || !psEnsureTables()) return $privacy;
+    if($userId<1 || !isset($mysqli) || !($mysqli instanceof mysqli)) return $privacy;
     $result=$mysqli->query("SELECT hide_presence, hide_typing, hide_receipts, updated_at FROM `boom_private_status_privacy` WHERE user_id='{$userId}' LIMIT 1");
     if($result && $result->num_rows){ $row=$result->fetch_assoc(); foreach(array('hide_presence','hide_typing','hide_receipts') as $k) $privacy[$k]=(int)$row[$k] ? 1 : 0; $privacy['updated_at']=(int)$row['updated_at']; }
     return $privacy;
@@ -232,13 +314,15 @@ function psStyleDefaults(){
         'presence_align'=>'right','presence_font_size'=>11,'presence_margin_top'=>1,
         'presence_online_color'=>'#26C987','presence_last_color'=>'#9A9AA0',
         'receipt_align'=>'right','receipt_offset_x'=>0,'receipt_offset_y'=>0,
-        'receipt_font_size'=>10,'receipt_delivered_color'=>'#A0A0AA','receipt_read_color'=>'#2799EC'
+        'receipt_font_size'=>10,'receipt_delivered_color'=>'#A0A0AA','receipt_read_color'=>'#2799EC',
+        'bubble_colors_enabled'=>0,'bubble_out_color'=>'#E7DDF5','bubble_in_color'=>'#F0F1F4','quote_bubble_enabled'=>0,
+        'edited_text_color'=>'#A0A0AA'
     );
 }
 function psGetStyle(){
     global $mysqli;
     $style=psStyleDefaults();
-    if(!psEnsureStyleTable()) return $style;
+    if(!isset($mysqli) || !($mysqli instanceof mysqli)) return $style;
     $result=$mysqli->query("SELECT * FROM `boom_private_status_style` WHERE style_id=1 LIMIT 1");
     if(!$result || !$result->num_rows) return $style;
     $row=$result->fetch_assoc();
@@ -251,6 +335,8 @@ function psGetStyle(){
             if(in_array($row[$key],$allowed,true)) $style[$key]=$row[$key];
         } else { $style[$key]=(int)$row[$key]; }
     }
+    $style['bubble_colors_enabled']=(int)$style['bubble_colors_enabled']?1:0;
+    $style['quote_bubble_enabled']=(int)$style['quote_bubble_enabled']?1:0;
     $ranges=array(
         'typing_offset_x'=>array(-100,100),'typing_offset_y'=>array(-80,80),'typing_max_width'=>array(100,420),
         'typing_font_size'=>array(8,22),'typing_scale'=>array(70,160),'typing_radius'=>array(0,40),
@@ -335,10 +421,10 @@ function psSaveReactionGallery($paths){
 }
 function psGetReactionOptions(){
     global $mysqli; $out=array();
-    $q=$mysqli->query("SELECT reaction_key,label,emoji,image_path FROM boom_private_status_reaction_options WHERE enabled=1 ORDER BY sort_order ASC, label ASC");
+    $q=$mysqli->query("SELECT reaction_key,label,image_path FROM boom_private_status_reaction_options WHERE enabled=1 AND source='gallery' AND image_path<>'' ORDER BY sort_order ASC, label ASC");
     if($q){ while($r=$q->fetch_assoc()){
         if($r['image_path']!=='' && !psGalleryFile($r['image_path'])) continue;
-        $out[]=array('key'=>$r['reaction_key'],'label'=>$r['label'],'emoji'=>$r['emoji'],'src'=>$r['image_path']!==''?psReactionOptionUrl($r['image_path']):'');
+        $out[]=array('key'=>$r['reaction_key'],'label'=>$r['label'],'emoji'=>'','src'=>psReactionOptionUrl($r['image_path']));
     }}
     return $out;
 }

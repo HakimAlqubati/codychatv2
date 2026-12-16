@@ -5,26 +5,6 @@ if(!canManageUser()){
 	die();
 }
 start();
-$member_rows = array();
-$member_query = $mysqli->query("SELECT * FROM boom_users WHERE user_rank != 0 AND user_bot = 0 ORDER BY user_id DESC LIMIT 51");
-if ($member_query) {
-    while ($member_row = $member_query->fetch_assoc()) {
-        $member_rows[] = $member_row;
-    }
-}
-$member_has_more = count($member_rows) > 50;
-if ($member_has_more) {
-    $member_rows = array_slice($member_rows, 0, 50);
-}
-$member_last_id = 0;
-$member_list_html = '';
-foreach ($member_rows as $member_row) {
-    $member_list_html .= boomTemplate('element/admin_user', $member_row);
-    $member_last_id = (int)$member_row['user_id'];
-}
-if ($member_list_html === '') {
-    $member_list_html = emptyZone($lang['empty']);
-}
 ?>
 <?php echo elementTitle($lang['manage_member']); ?>
 <div class="page_full">
@@ -56,10 +36,10 @@ if ($member_list_html === '') {
 	<div class="page_full">
 		<div class="page_element">
 			<div id="member_list">
-					<?php echo $member_list_html; ?>
+					<?php echo listLastMembers(); ?>
 			</div>
-			<div id="more_admin_container" class="vpad15 centered_element<?php echo $member_has_more ? '' : ' hidden'; ?>">
-				<button id="more_admin" class="reg_button default_btn boom_load_request" data-boom="action/action_search" name="acs_search_more" data-mode="latest" data-last="<?php echo $member_last_id; ?>" data-criteria="" data-query=""><?php echo $lang['load_more']; ?></button>
+			<div id="more_admin_container" class="vpad15 centered_element hidden">
+				<button id="more_admin" class="reg_button default_btn boom_load_request" data-boom="action/action_search" name="acs_search_more" data-last="" data-critera=""><?php echo $lang['load_more']; ?></button>
 			</div>
 		</div>
 	</div>

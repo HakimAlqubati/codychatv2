@@ -19,7 +19,7 @@ function addGroupCall(){
 	if ($name == ''){
 		return boomError('error');
 	}
-	$call_room = random_int(100000, 999999);
+	$call_room = rand(100000, 999999);
 	$mysqli->query("INSERT INTO boom_group_call (call_name, call_creator, call_type, call_room, call_password, call_access, call_date) VALUES ('$name', '{$data['user_id']}', '$call_type', '$call_room', '$password', '$access', '" . time() . "')");
 	$last_id = $mysqli->insert_id;
 	$mysqli->query("INSERT INTO boom_call_user (croom, cuser, cdate) VALUES ('$last_id', '{$data['user_id']}', '" . time() . "')");

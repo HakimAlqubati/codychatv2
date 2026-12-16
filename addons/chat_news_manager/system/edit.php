@@ -24,7 +24,7 @@ start();
     </div>
     <div class="main_post_control">
         <div class="main_post_item" onclick="showPostEmoticon();"><i class="fa-regular fa-face-smile"></i></div>
-        <div class="main_post_item"><p id="news_trigger"><i class="fa fa-paperclip"></i></p><input id="news_file" class="boom_file_request" data-boom="action/file_news" name="acs_news_upload" data-trigger="news_trigger" data-max="fileMax" type="file" /></div>
+        <div class="main_post_item"><p id="news_trigger"><i class="fa fa-paperclip"></i></p><input id="news_file" class="boom_file_request" data-boom="action/file_news" name="acs_news_upload" data-trigger="news_trigger" data-max="fileMax" data-edit="1" data-newsid="<?php echo (int)$id; ?>" accept=".gif,.jpeg,.jpg,.png,.webp,.mp4,.webm" type="file" /></div>
         <div class="bcell_mid"></div>
         <div class="main_post_item boom_form_request" data-form="cnm_edit_news_form"><i class="fa fa-floppy-o default_color"></i> حفظ</div>
     </div>

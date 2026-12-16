@@ -1,7 +1,7 @@
 <?php
 if (!defined('BOOM')) { die(); }
 require_once __DIR__ . '/functions.php';
-if (!cnmEnsureSchema()) { die('تعذر تجهيز جداول إدارة الأخبار.'); }
+if (!cnmUpgradeSchema() || !cnmEnsureSchema()) { die('تعذر تجهيز أو ترقية جداول إدارة الأخبار.'); }
 $ad = array(
     'name' => 'chat_news_manager',
     'access' => 70,

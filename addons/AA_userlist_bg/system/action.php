@@ -84,7 +84,7 @@ if(isset($_POST['upload_asset'])){
     aaListBgResponse(array('code'=>1, 'bg_id'=>(int)$id));
 }
 
-/* Save an asset's distribution: one rank OR a gold price. */
+/* Save an asset: keep rank assignment and library visibility atomic. */
 if(isset($_POST['save_asset'])){
     aaListBgAdminOnly();
     $bgId = (int)($_POST['bg_id'] ?? 0);
@@ -92,71 +92,113 @@ if(isset($_POST['save_asset'])){
     $title = trim(strip_tags((string)($_POST['title'] ?? '')));
     $active = isset($_POST['active']) && (int)$_POST['active'] === 1 ? 1 : 0;
     $mode = (string)($_POST['mode'] ?? 'gold');
-    /* A rank assignment is a direct entitlement, not a shop listing. It must
-       stay enabled so every account with that rank receives the background. */
-    if($mode === 'rank'){ $active = 1; }
     $rankKey = (string)($_POST['rank_key'] ?? 'none');
-    if($bgId <= 0 || $price < 0 || $price > 100000000 || !in_array($mode, array('gold','rank'), true)){ aaListBgResponse(array('code'=>0)); }
-    if(function_exists('mb_substr')){ $title = mb_substr($title, 0, 120, 'UTF-8'); } else { $title = substr($title, 0, 120); }
+
+    if($bgId <= 0 || $price < 0 || $price > 100000000 || !in_array($mode, array('gold','rank'), true)){
+        aaListBgResponse(array('code'=>0));
+    }
+    if(function_exists('mb_substr')){ $title = mb_substr($title, 0, 120, 'UTF-8'); }
+    else { $title = substr($title, 0, 120); }
     if($title === ''){ $title = 'خلفية'; }
 
-    $check = $mysqli->prepare("SELECT bg_id FROM userlist_bg_assets WHERE bg_id = ? LIMIT 1");
-    if(!$check){ aaListBgResponse(array('code'=>0)); }
-    $check->bind_param('i', $bgId); $check->execute(); $check->store_result();
-    $exists = $check->num_rows > 0; $check->close();
-    if(!$exists){ aaListBgResponse(array('code'=>0)); }
-
-    $rankType = ''; $rankValue = 0;
+    $rankType = '';
+    $rankValue = 0;
     if($mode === 'rank'){
         $parts = explode(':', $rankKey, 2);
-        if(count($parts) !== 2 || !aaListBgValidRank($parts[0], $parts[1])){ aaListBgResponse(array('code'=>0)); }
-        $rankType = $parts[0]; $rankValue = (int)$parts[1];
+        if(count($parts) !== 2 || !aaListBgValidRank($parts[0], $parts[1])){
+            aaListBgResponse(array('code'=>0));
+        }
+        $rankType = $parts[0];
+        $rankValue = (int)$parts[1];
+        $active = 1;
     }
 
-    $mysqli->begin_transaction();
-    $stmt = $mysqli->prepare("UPDATE userlist_bg_assets SET bg_title = ?, bg_price = ?, bg_active = ? WHERE bg_id = ?");
+    if(!$mysqli->begin_transaction()){
+        aaListBgResponse(array('code'=>0));
+    }
+
+    /* Lock the target row and verify it still exists before changing anything. */
+    $stmt = $mysqli->prepare("SELECT bg_id FROM userlist_bg_assets WHERE bg_id = ? LIMIT 1 FOR UPDATE");
     if(!$stmt){ $mysqli->rollback(); aaListBgResponse(array('code'=>0)); }
-    $finalPrice = ($rankType !== '') ? 0 : $price;
-    $stmt->bind_param('siii', $title, $finalPrice, $active, $bgId);
-    $ok = $stmt->execute(); $stmt->close();
+    $stmt->bind_param('i', $bgId);
+    $stmt->execute();
+    $stmt->store_result();
+    $exists = $stmt->num_rows > 0;
+    $stmt->close();
+    if(!$exists){ $mysqli->rollback(); aaListBgResponse(array('code'=>0)); }
+
+    /* If this image already belongs to a rank, remove only that mapping.
+       A member's separately selected background remains saved underneath it. */
+    $stmt = $mysqli->prepare("DELETE FROM userlist_bg_rank WHERE bg_id = ?");
+    if(!$stmt){ $mysqli->rollback(); aaListBgResponse(array('code'=>0)); }
+    $stmt->bind_param('i', $bgId);
+    $ok = $stmt->execute();
+    $stmt->close();
+
+    $oldRankBgId = 0;
     if($ok && $rankType !== ''){
-        $stmt = $mysqli->prepare("DELETE FROM userlist_bg_active WHERE bg_id = ? AND user_id NOT IN (SELECT user_id FROM userlist_bg_owned WHERE bg_id = ?)");
-        if($stmt){ $stmt->bind_param('ii', $bgId, $bgId); $ok = $stmt->execute(); $stmt->close(); }
-        else { $ok = false; }
+        $stmt = $mysqli->prepare("SELECT bg_id FROM userlist_bg_rank WHERE rank_type = ? AND rank_value = ? LIMIT 1 FOR UPDATE");
+        if(!$stmt){ $ok = false; }
+        else {
+            $stmt->bind_param('si', $rankType, $rankValue);
+            $stmt->execute();
+            $stmt->bind_result($oldRankBgId);
+            $stmt->fetch();
+            $stmt->close();
+            $oldRankBgId = (int)$oldRankBgId;
+        }
     }
+
     if($ok){
-        $stmt = $mysqli->prepare("DELETE FROM userlist_bg_rank WHERE bg_id = ?");
-        if($stmt){ $stmt->bind_param('i', $bgId); $ok = $stmt->execute(); $stmt->close(); }
+        $finalPrice = ($rankType !== '') ? 0 : $price;
+        $stmt = $mysqli->prepare("UPDATE userlist_bg_assets SET bg_title = ?, bg_price = ?, bg_active = ? WHERE bg_id = ?");
+        if($stmt){
+            $stmt->bind_param('siii', $title, $finalPrice, $active, $bgId);
+            $ok = $stmt->execute();
+            $stmt->close();
+        }
         else { $ok = false; }
     }
+
+    /* One image per rank. Replace the previous rank image without deleting
+       purchases or member selections tied to that previous image. */
     if($ok && $rankType !== ''){
-        /* A rank can have one active background. Hide the previous assignment
-           from the public store before replacing it; its existing owners keep it. */
-        $stmt = $mysqli->prepare("SELECT bg_id FROM userlist_bg_rank WHERE rank_type = ? AND rank_value = ? LIMIT 1");
-        $oldRankBgId = 0;
-        if($stmt){
-            $stmt->bind_param('si', $rankType, $rankValue); $stmt->execute();
-            $stmt->bind_result($oldRankBgId); $stmt->fetch(); $stmt->close();
-        } else { $ok = false; }
-        if($ok && (int)$oldRankBgId > 0 && (int)$oldRankBgId !== $bgId){
+        if($oldRankBgId > 0 && $oldRankBgId !== $bgId){
             $stmt = $mysqli->prepare("UPDATE userlist_bg_assets SET bg_active = 0 WHERE bg_id = ?");
-            if($stmt){ $stmt->bind_param('i', $oldRankBgId); $ok = $stmt->execute(); $stmt->close(); }
+            if($stmt){
+                $stmt->bind_param('i', $oldRankBgId);
+                $ok = $stmt->execute();
+                $stmt->close();
+            }
             else { $ok = false; }
         }
         if($ok){
             $stmt = $mysqli->prepare("DELETE FROM userlist_bg_rank WHERE rank_type = ? AND rank_value = ?");
-            if($stmt){ $stmt->bind_param('si', $rankType, $rankValue); $ok = $stmt->execute(); $stmt->close(); }
+            if($stmt){
+                $stmt->bind_param('si', $rankType, $rankValue);
+                $ok = $stmt->execute();
+                $stmt->close();
+            }
             else { $ok = false; }
         }
         if($ok){
             $now = time();
             $stmt = $mysqli->prepare("INSERT INTO userlist_bg_rank (bg_id, rank_type, rank_value, rank_date) VALUES (?, ?, ?, ?)");
-            if($stmt){ $stmt->bind_param('isii', $bgId, $rankType, $rankValue, $now); $ok = $stmt->execute(); $stmt->close(); }
+            if($stmt){
+                $stmt->bind_param('isii', $bgId, $rankType, $rankValue, $now);
+                $ok = $stmt->execute();
+                $stmt->close();
+            }
             else { $ok = false; }
         }
     }
-    if($ok){ $mysqli->commit(); }
-    else { $mysqli->rollback(); }
+
+    if($ok){
+        $ok = $mysqli->commit();
+    }
+    if(!$ok){
+        $mysqli->rollback();
+    }
     aaListBgResponse(array('code'=>$ok ? 1 : 0, 'mode'=>$mode));
 }
 

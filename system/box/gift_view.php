@@ -29,7 +29,6 @@ else {
 if(empty($user)){
 	die();
 }
-if(!mySelf($target) && function_exists('megaStoreProfileLocked') && megaStoreProfileLocked($target)){ die(); }
 if(!userShareGift($user)){
 	die();
 }

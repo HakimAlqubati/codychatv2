@@ -1,6 +1,5 @@
 <?php
-$load_addons = 'royal_throne';
-require __DIR__ . '/../../../system/config_addons.php';
+require '../../../system/config_admin.php';
 require_once __DIR__ . '/addons_function.php';
 if (!canManageAddons()) { die('غير مصرح'); }
 $s = rt_settings();
@@ -12,7 +11,7 @@ $roles = array(
 );
 $rankChoices = array();
 foreach (rt_valid_chat_ranks() as $rankId) {
-    $rankChoices[(int)$rankId] = function_exists('rankTitle') ? rankTitle((int)$rankId) : (string)$rankId;
+    $rankChoices[(int)$rankId] = function_exists('rankTitle') ? rankTitle((int)$rankId) : ('رتبة ' . (int)$rankId);
 }
 $participateRanks = rt_parse_rank_ids(isset($s['participate_ranks']) ? $s['participate_ranks'] : '1,50,70,80,90,100');
 $viewRanks = rt_parse_rank_ids(isset($s['view_ranks']) ? $s['view_ranks'] : '1,50,70,80,90,100');
@@ -25,15 +24,27 @@ $styles = array(
     17 => 'حدائق الزمرد', 18 => 'المخمل القرمزي', 19 => 'التاج الشمسي', 20 => 'المجرة الإمبراطورية'
 );
 ?>
-<link rel="stylesheet" href="addons/royal_throne/files/royal_throne.css?v=1.2.0" />
+<link rel="stylesheet" href="addons/royal_throne/files/royal_throne.css?v=1.3.0" />
 <div class="rt-admin" dir="rtl">
     <div class="rt-admin-head">
         <div class="rt-admin-emblem">♛</div>
         <div><h2>إدارة العرش الملكي</h2><p>تحكم كامل بالمنافسة والتتويج والخزينة والهوية البصرية</p></div>
-        <span class="rt-admin-version">الإصدار 1.2.0 · CodyChat 11</span>
+        <span class="rt-admin-version">الإصدار 1.3.0</span>
     </div>
+    <nav class="rt-admin-tabs" aria-label="أقسام إدارة العرش">
+        <button type="button" class="rt-admin-tab is-active" data-rt-tab="contest">المنافسة والرتب</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="access">الصلاحيات</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="economy">الخزينة</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="appearance">الظهور والتصميم</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="entry">رسائل الدخول</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="storm">تأثير الدخول</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="assets">الأيقونات والإطارات</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="awards">الجوائز</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="appointment">التعيين الملكي</button>
+        <button type="button" class="rt-admin-tab" data-rt-tab="logs">السجل</button>
+    </nav>
     <form id="rtAdminForm" class="rt-admin-form">
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="contest">
             <h3>إعدادات المنافسة والتتويج</h3>
             <div class="rt-admin-grid">
                 <label>مدة المسابقة بالأيام<input type="number" name="contest_days" min="1" max="30" value="<?php echo (int)$s['contest_days']; ?>"></label>
@@ -44,10 +55,10 @@ $styles = array(
                 <label>قوة الوزير المالي (1–100)<input type="number" name="minister_power" min="1" max="100" value="<?php echo (int)$s['minister_power']; ?>"></label>
                 <label>قوة الأمير الملكي (1–100)<input type="number" name="prince_power" min="1" max="100" value="<?php echo (int)$s['prince_power']; ?>"></label>
             </div>
-            <p class="rt-admin-note">قوة العرش قيمة عرض وترتيب خاصة بالإضافة؛ لا تغيّر رتبة العضو الإدارية أو صلاحيات الإشراف الأصلية في كودي تشات. الرتب الأصلية في الإصدار المرفق هي 0 و1 و50 و69 و70 و80 و90 و100 و999.</p>
-        </section>
+            <p class="rt-admin-note">قوة العرش قيمة عرض وترتيب خاصة بالإضافة؛ لا تغيّر رتبة العضو الإدارية أو صلاحيات الإشراف الأصلية في كودي تشات. تتزامن القائمة تلقائياً مع الرتب الموجودة في الشات، وتُستثنى رتب النظام المحجوزة.</p>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="contest">حفظ إعدادات المنافسة</button><span class="rt-section-status" aria-live="polite"></span></div></section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="access">
             <h3>صلاحيات الوصول إلى العرش</h3>
             <p class="rt-admin-note">هذه القوائم مستقلة: الأولى تحدد من تُحسب رسائله وتحويلاته في المنافسة، والثانية تحدد من يستطيع فتح صفحة العرش. اترك كل الرتب غير محددة لتعطيل المشاركة أو مشاهدة الصفحة للفئات العادية. لا تغيّر هذه الإعدادات رتبة الشات أو صلاحيات الإشراف.</p>
             <div class="rt-access-columns">
@@ -69,9 +80,9 @@ $styles = array(
                 </div>
             </div>
             <p class="rt-admin-note">حاملو إحدى رتب العرش الثلاث وإدارة الإضافات يستطيعون فتح الصفحة لإدارة مهام العرش، حتى لو لم تكن رتبة الشات الخاصة بهم ضمن قائمة المشاهدة. لا يحصل أي منهم على صلاحيات إشراف الشات بسبب التتويج.</p>
-        </section>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="access">حفظ الصلاحيات</button><span class="rt-section-status" aria-live="polite"></span></div></section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="economy">
             <h3>اقتصاد خزينة العرش</h3>
             <div class="rt-admin-grid">
                 <label>ذهب الخزينة<input type="number" name="vault_gold" min="0" value="<?php echo (int)$s['vault_gold']; ?>"></label>
@@ -82,9 +93,9 @@ $styles = array(
                 <label>زيادة المستوى كل ساعة<input type="number" name="hour_level" min="0" value="<?php echo (int)$s['hour_level']; ?>"></label>
             </div>
             <p class="rt-admin-note">القيم هنا قابلة للتعديل وليست أرقاماً مفروضة. تتم إضافة الزيادة تلقائياً بحسب عدد الساعات المنقضية عند تحديث الإضافة.</p>
-        </section>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="economy">حفظ إعدادات الخزينة</button><span class="rt-section-status" aria-live="polite"></span></div></section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="appearance">
             <h3>الظهور والتصميم</h3>
             <div class="rt-admin-grid">
                 <label class="rt-check-label"><input type="checkbox" name="enabled" value="1" <?php echo !empty($s['enabled']) ? 'checked' : ''; ?>> تفعيل نظام العرش بالكامل</label>
@@ -95,25 +106,25 @@ $styles = array(
                     </select>
                 </label>
                 <label>استايل صفحة العرش
-                    <select name="page_style"><?php foreach ($styles as $v=>$t) echo '<option value="'.$v.'" '.((int)$s['page_style']===$v?'selected':'').'>'.$v.' — '.$t.'</option>'; ?></select>
+                    <select name="page_style"><option value="0" <?php echo (int)$s['page_style']===0?'selected':''; ?>>0 — التصميم العادي</option><?php foreach ($styles as $v=>$t) echo '<option value="'.$v.'" '.((int)$s['page_style']===$v?'selected':'').'>'.$v.' — '.$t.'</option>'; ?></select>
                 </label>
                 <label>تصميم بطاقات التتويج
-                    <select name="card_style"><?php foreach ($styles as $v=>$t) echo '<option value="'.$v.'" '.((int)$s['card_style']===$v?'selected':'').'>'.$v.' — '.$t.'</option>'; ?></select>
+                    <select name="card_style"><option value="0" <?php echo (int)$s['card_style']===0?'selected':''; ?>>0 — البطاقات العادية</option><?php foreach ($styles as $v=>$t) echo '<option value="'.$v.'" '.((int)$s['card_style']===$v?'selected':'').'>'.$v.' — '.$t.'</option>'; ?></select>
                 </label>
             </div>
             <div class="rt-style-preview"><span>معاينة الأنماط العشرين</span><?php for ($styleNo = 1; $styleNo <= 20; $styleNo++) { ?><div class="rt-style-swatch" data-style="<?php echo $styleNo; ?>" title="<?php echo htmlspecialchars($styles[$styleNo], ENT_QUOTES, 'UTF-8'); ?>"></div><?php } ?></div>
-        </section>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="appearance">حفظ الظهور والتصميم</button><span class="rt-section-status" aria-live="polite"></span></div></section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="entry">
             <h3>نصوص دخول أصحاب الرتب</h3>
             <div class="rt-admin-grid">
                 <label class="rt-wide">دخول ملك / ملكة العرش<textarea name="king_entry_text" maxlength="240"><?php echo htmlspecialchars($s['king_entry_text'], ENT_QUOTES, 'UTF-8'); ?></textarea></label>
                 <label class="rt-wide">دخول الوزير المالي<textarea name="minister_entry_text" maxlength="240"><?php echo htmlspecialchars($s['minister_entry_text'], ENT_QUOTES, 'UTF-8'); ?></textarea></label>
                 <label class="rt-wide">دخول الأمير الملكي<textarea name="prince_entry_text" maxlength="240"><?php echo htmlspecialchars($s['prince_entry_text'], ENT_QUOTES, 'UTF-8'); ?></textarea></label>
             </div>
-        </section>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="entry">حفظ رسائل الدخول</button><span class="rt-section-status" aria-live="polite"></span></div></section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="storm">
             <h3>إعصار الدخول الناري والذهبي</h3>
             <div class="rt-admin-grid">
                 <label class="rt-check-label"><input type="checkbox" name="storm_enabled" value="1" <?php echo !empty($s['storm_enabled']) ? 'checked' : ''; ?>> تفعيل التأثير لملك / ملكة العرش</label>
@@ -128,9 +139,9 @@ $styles = array(
                 <label>الفترة بالدقائق<input type="number" name="storm_interval" min="1" max="1440" value="<?php echo (int)$s['storm_interval']; ?>"></label>
                 <label>كل كم انتقال<input type="number" name="storm_every" min="2" max="100" value="<?php echo (int)$s['storm_every']; ?>"></label>
             </div>
-        </section>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="storm">حفظ تأثير الدخول</button><span class="rt-section-status" aria-live="polite"></span></div></section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="assets">
             <h3>أيقونات وإطارات الرتب</h3>
             <div class="rt-upload-grid">
                 <?php foreach ($roles as $role=>$title) { ?>
@@ -144,17 +155,30 @@ $styles = array(
             </div>
         </section>
 
-        <section class="rt-admin-section">
+        <section class="rt-admin-section" data-rt-panel="awards">
             <h3>جوائز المراكز من الرابع إلى الخامس عشر</h3>
             <div class="rt-award-table-wrap"><table class="rt-award-table"><thead><tr><th>المركز</th><th>نوع الجائزة</th><th>الكمية</th><th>تفعيل</th></tr></thead><tbody>
             <?php for ($n=4; $n<=15; $n++) { $a=isset($awards[$n])?$awards[$n]:array('reward_type'=>'none','reward_amount'=>0,'enabled'=>0); ?>
             <tr><td><?php echo $n; ?></td><td><select name="award_type[<?php echo $n; ?>]"><option value="none" <?php echo $a['reward_type']==='none'?'selected':''; ?>>بدون</option><option value="gold" <?php echo $a['reward_type']==='gold'?'selected':''; ?>>ذهب</option><option value="ruby" <?php echo $a['reward_type']==='ruby'?'selected':''; ?>>ياقوت</option><option value="level" <?php echo $a['reward_type']==='level'?'selected':''; ?>>مستوى</option></select></td><td><input type="number" name="award_amount[<?php echo $n; ?>]" min="0" value="<?php echo (int)$a['reward_amount']; ?>"></td><td><input type="checkbox" name="award_enabled[<?php echo $n; ?>]" value="1" <?php echo !empty($a['enabled'])?'checked':''; ?>></td></tr>
             <?php } ?>
             </tbody></table></div>
-        </section>
-        <div class="rt-admin-actions"><button type="submit" class="rt-btn rt-btn-gold">حفظ جميع الإعدادات</button><button type="button" id="rtStartContest" class="rt-btn rt-btn-dark">بدء منافسة العرش الآن</button><span id="rtAdminStatus" role="status"></span></div>
+        <div class="rt-section-save"><button type="button" class="rt-btn rt-admin-save" data-save-section="awards">حفظ الجوائز</button><span class="rt-section-status" aria-live="polite"></span></div></section>
     </form>
-    <section class="rt-admin-section rt-admin-log-section">
+    <section class="rt-admin-section rt-admin-appointment" data-rt-panel="appointment" hidden>
+        <h3>رفع ملك / ملكة العرش أو تعيين أحد المناصب</h3>
+        <p class="rt-admin-note">اكتب البريد الإلكتروني المسجل للعضو، ثم اختر نوع المنصب والمدة. القيمة 0 تعني أن التتويج لا ينتهي تلقائياً. لا تتغير رتبة الشات الإدارية أو صلاحيات الحساب الأصلية.</p>
+        <form id="rtAdminAppointment" class="rt-appoint-form">
+            <label>البريد الإلكتروني للعضو<input type="email" name="member_email" maxlength="80" autocomplete="off" spellcheck="false" required placeholder="البريد الإلكتروني المسجل في الشات"></label>
+            <div class="rt-appoint-fields">
+                <label>نوع الرتبة<select name="role" required><option value="king">ملك / ملكة العرش</option><option value="minister">الوزير المالي</option><option value="prince">الأمير الملكي</option></select></label>
+                <label>مدة التتويج بالأيام<input type="number" name="days" min="0" max="3650" value="7" required><small>0 = دون تاريخ انتهاء</small></label>
+                <button type="submit" class="rt-btn rt-admin-save">حفظ التتويج</button>
+            </div>
+            <p id="rtAdminAppointmentStatus" role="status" class="rt-section-status"></p>
+        </form>
+        <div class="rt-admin-actions"><button type="button" id="rtStartContest" class="rt-btn rt-admin-save">بدء منافسة العرش الآن</button><span id="rtAdminStatus" role="status"></span></div>
+    </section>
+    <section class="rt-admin-section rt-admin-log-section" data-rt-panel="logs" hidden>
         <div class="rt-log-head"><div><h3>سجل عمليات إدارة العرش</h3><p>تُسجل التعديلات وبدء المسابقات ونتائج التتويج والجوائز والهدايا ورفع الصور وتجدد الخزينة وانتهاء المدد، ويمكنك استعراض السجلات الأقدم على دفعات.</p></div><div class="rt-log-actions"><button type="button" id="rtReloadLogs" class="rt-btn rt-btn-dark">تحديث السجل</button><button type="button" id="rtClearLogs" class="rt-btn rt-btn-danger">حذف جميع السجلات</button></div></div>
         <div class="rt-admin-log-wrap"><table class="rt-admin-log-table"><thead><tr><th>التاريخ</th><th>المنفذ</th><th>نوع العملية</th><th>التفاصيل</th></tr></thead><tbody id="rtAdminLogsBody"><tr><td colspan="4">جارٍ تحميل السجلات...</td></tr></tbody></table></div>
         <div class="rt-log-more-wrap"><button type="button" id="rtMoreLogs" class="rt-btn rt-btn-dark" disabled>تحميل سجلات أقدم</button></div>
@@ -175,6 +199,14 @@ $styles = array(
     function say(t, good){ status.textContent=t; status.className=good?'rt-good':'rt-bad'; }
     function logSay(t, good){ logStatus.textContent=t; logStatus.className=good?'rt-good':'rt-bad'; }
     function post(data){ if(!data.get('rt_action')) data.append('rt_action','save'); data.append('token', token); return fetch(api,{method:'POST',body:data,credentials:'same-origin'}).then(function(r){return r.json();}); }
+    var logsLoaded = false;
+    function activateTab(name){
+        document.querySelectorAll('[data-rt-panel]').forEach(function(panel){panel.hidden = panel.getAttribute('data-rt-panel') !== name;});
+        document.querySelectorAll('[data-rt-tab]').forEach(function(tab){tab.classList.toggle('is-active', tab.getAttribute('data-rt-tab') === name);});
+        if(name === 'logs' && !logsLoaded){ logsLoaded = true; loadLogs(true); }
+    }
+    document.querySelectorAll('[data-rt-tab]').forEach(function(tab){tab.addEventListener('click',function(){activateTab(tab.getAttribute('data-rt-tab'));});});
+    activateTab('contest');
     function logDetails(raw){
         if(!raw) return '';
         try {
@@ -234,14 +266,47 @@ $styles = array(
         }).finally(function(){logLoading=false; if(logHasMore) moreLogsButton.disabled=false;});
     }
     function numLog(v){return Number(v||0).toLocaleString('en-US');}
-    form.addEventListener('submit',function(e){
-        e.preventDefault(); var d=new FormData(form); d.append('rt_action','save');
-        post(d).then(function(r){say(r.message || 'تم',!!r.ok); if(r.ok) loadLogs(true);}).catch(function(){say('تعذر الاتصال بالخادم.',false);});
+    document.querySelectorAll('[data-save-section]').forEach(function(button){
+        button.addEventListener('click',function(){
+            var panel = button.closest('[data-rt-panel]');
+            if(!panel) return;
+            var section = panel.getAttribute('data-rt-panel');
+            var d = new FormData();
+            d.append('rt_action','save_section');
+            d.append('section',section);
+            panel.querySelectorAll('input[name],select[name],textarea[name]').forEach(function(field){
+                if(field.type === 'file' || field.disabled) return;
+                if(field.type === 'checkbox' || field.type === 'radio'){
+                    if(field.checked) d.append(field.name, field.value || '1');
+                }
+                else d.append(field.name, field.value);
+            });
+            var feedback = panel.querySelector('.rt-section-status');
+            button.disabled = true;
+            if(feedback){feedback.textContent='جارٍ الحفظ...';feedback.className='rt-section-status';}
+            post(d).then(function(r){
+                if(feedback){feedback.textContent=r.message || (r.ok?'تم الحفظ.':'تعذر الحفظ.');feedback.className='rt-section-status '+(r.ok?'rt-good':'rt-bad');}
+                if(r.ok){ if(logsLoaded) loadLogs(true); }
+            }).catch(function(){if(feedback){feedback.textContent='تعذر الاتصال بالخادم.';feedback.className='rt-section-status rt-bad';}}).finally(function(){button.disabled=false;});
+        });
+    });
+    var appointmentForm = document.getElementById('rtAdminAppointment');
+    appointmentForm.addEventListener('submit',function(e){
+        e.preventDefault();
+        var feedback = document.getElementById('rtAdminAppointmentStatus');
+        var button = appointmentForm.querySelector('button[type="submit"]');
+        var d = new FormData(appointmentForm); d.append('rt_action','manual_assign');
+        button.disabled = true; feedback.textContent='جارٍ التحقق من البريد واعتماد التتويج...'; feedback.className='rt-section-status';
+        post(d).then(function(r){
+            feedback.textContent=r.message || (r.ok?'تم التتويج.':'تعذر التعيين.');
+            feedback.className='rt-section-status '+(r.ok?'rt-good':'rt-bad');
+            if(r.ok){appointmentForm.querySelector('[name="member_email"]').value='';if(logsLoaded)loadLogs(true);}
+        }).catch(function(){feedback.textContent='تعذر الاتصال بالخادم.';feedback.className='rt-section-status rt-bad';}).finally(function(){button.disabled=false;});
     });
     document.getElementById('rtStartContest').addEventListener('click',function(){
         if(!window.confirm('هل تريد بدء منافسة العرش بالمدة المحددة؟')) return;
         var d=new FormData(); d.append('rt_action','start'); d.append('days',form.querySelector('[name="contest_days"]').value);
-        post(d).then(function(r){say(r.message || 'تم',!!r.ok); if(r.ok) loadLogs(true);}).catch(function(){say('تعذر الاتصال بالخادم.',false);});
+        post(d).then(function(r){say(r.message || 'تم',!!r.ok); if(r.ok && logsLoaded) loadLogs(true);}).catch(function(){say('تعذر الاتصال بالخادم.',false);});
     });
     document.getElementById('rtReloadLogs').addEventListener('click',function(){loadLogs(true);});
     moreLogsButton.addEventListener('click',function(){loadLogs(false);});
@@ -251,8 +316,20 @@ $styles = array(
         post(d).then(function(r){logSay(r.message || 'تم',!!r.ok); if(r.ok) loadLogs(true);}).catch(function(){logSay('تعذر حذف السجلات.',false);});
     });
     Array.prototype.forEach.call(document.querySelectorAll('.rt-upload-input'),function(input){
-        input.addEventListener('change',function(){ if(!input.files || !input.files[0]) return; var d=new FormData(); d.append('rt_action','upload'); d.append('role',input.dataset.role); d.append('kind',input.dataset.kind); d.append('asset_file',input.files[0]); post(d).then(function(r){say(r.message || 'تم',!!r.ok); if(r.ok) loadLogs(true);}).catch(function(){say('فشل رفع الصورة.',false);}); });
+        input.addEventListener('change',function(){
+            if(!input.files || !input.files[0]) return;
+            var card = input.closest('.rt-upload-card');
+            var feedback = card ? card.querySelector('.rt-upload-status') : null;
+            if(card && !feedback){feedback=document.createElement('small');feedback.className='rt-upload-status';card.appendChild(feedback);}
+            var d=new FormData(); d.append('rt_action','upload'); d.append('role',input.dataset.role); d.append('kind',input.dataset.kind); d.append('asset_file',input.files[0]);
+            if(feedback){feedback.textContent='جارٍ الرفع والحفظ...';feedback.className='rt-upload-status';}
+            input.disabled=true;
+            post(d).then(function(r){
+                if(feedback){feedback.textContent=r.message || (r.ok?'تم الحفظ.':'تعذر الحفظ.');feedback.className='rt-upload-status '+(r.ok?'rt-good':'rt-bad');}
+                if(r.ok && logsLoaded) loadLogs(true);
+                if(!r.ok) input.value='';
+            }).catch(function(){if(feedback){feedback.textContent='فشل الرفع أو الاتصال بالخادم.';feedback.className='rt-upload-status rt-bad';}}).finally(function(){input.disabled=false;});
+        });
     });
-    loadLogs(true);
 })();
 </script>

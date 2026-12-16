@@ -2,9 +2,9 @@
 $load_addons = 'finger_print';
 require_once('../../../system/config_addons.php');
 require_once(__DIR__ . '/runtime.php');
-if (!boomAllow((int) $addons['addons_access'])) { die(); }
+if (!fpCanManageAction('cemetery_ban') && !fpCanManageAction('cemetery_unban')) { http_response_code(403); die(); }
 $list = '';
-$get = $mysqli->query("SELECT p.*, (SELECT COUNT(*) FROM boom_users u WHERE u.parmakizi = p.parmakizleri) AS linked_accounts FROM boom_permabanned p ORDER BY p.ban_date DESC, p.id DESC LIMIT 300");
+$get = $mysqli->query("SELECT p.*, (SELECT COUNT(*) FROM boom_users u WHERE (u.parmakizi_device = p.parmakizleri OR u.parmakizi = p.parmakizleri OR u.parmakizi_legacy = p.parmakizleri)) AS linked_accounts FROM boom_permabanned p ORDER BY p.ban_date DESC, p.id DESC LIMIT 300");
 if ($get && $get->num_rows > 0) {
     while ($ban = $get->fetch_assoc()) {
         $name = htmlspecialchars($ban['user_name'], ENT_QUOTES, 'UTF-8');
@@ -17,7 +17,7 @@ if ($get && $get->num_rows > 0) {
         $isActive = ($expiresAt === 0 || $expiresAt > time());
         $state = $isActive ? '<span class="success">حظر نشط</span>' : '<span class="sub_text">انتهت المدة</span>';
         $expiresText = $expiresAt === 0 ? 'دائم' : date('Y-m-d H:i', $expiresAt);
-        $action = $isActive ? '<span class="fp_remove" onclick="delFingerUser(' . (int)$ban['id'] . ')"><i class="fa fa-times error"></i> فك الحظر</span>' : '<span class="sub_text">لا يوجد حظر نشط</span>';
+        $action = ($isActive && fpCanManageAction('cemetery_unban')) ? '<span class="fp_remove" onclick="delFingerUser(' . (int)$ban['id'] . ')"><i class="fa fa-times error"></i> فك حجب المقبرة</span>' : ($isActive ? '<span class="sub_text">حجب نشط</span>' : '<span class="sub_text">لا يوجد حظر نشط</span>');
         $list .= '<div class="sub_list_item fp_item finger' . (int)$ban['id'] . '"><div class="sub_list_cell"><div class="btable"><div class="bcell bold">' . $name . ' <span class="text_xsmall sub_text">(#' . (int)$ban['ban_user'] . ')</span></div><div class="bcell text_right">' . $action . '</div></div><div class="text_xsmall tpad3">' . $state . '　<b>المراقب:</b> ' . $hunter . '　 <b>التاريخ:</b> ' . htmlspecialchars($date, ENT_QUOTES, 'UTF-8') . '　<b>الانتهاء:</b> ' . htmlspecialchars($expiresText, ENT_QUOTES, 'UTF-8') . '</div><div class="text_xsmall tpad3"><b>الحسابات المرتبطة:</b> ' . (int)$ban['linked_accounts'] . '</div><div class="text_xsmall tpad3"><b>IP:</b> ' . $ip . '</div><div class="text_xsmall tpad3"><b>البصمة:</b> <code>' . $fp . '</code></div><div class="text_xsmall tpad3"><b>السبب:</b> ' . ($reason !== '' ? $reason : 'غير مسجل') . '</div></div></div>';
     }
 } else { $list = emptyZone($lang['no_data']); }

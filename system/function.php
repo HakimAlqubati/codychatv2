@@ -573,20 +573,10 @@ function loadIgnore($id){
 	return $list;
 }
 function processQuoteMessage($message) {
-	$message = (string) $message;
-	$legacy_marker = '[cody_html_code_v1]';
-	if(strpos($message, $legacy_marker) === 0){
-		$message = substr($message, strlen($legacy_marker));
-	}
 	return mb_convert_encoding(systemReplace($message), 'UTF-8', 'auto');
 }
 function processChatMessage($post) {
-	$message = (string) ($post['post_message'] ?? '');
-	$legacy_marker = '[cody_html_code_v1]';
-	if(strpos($message, $legacy_marker) === 0){
-		$message = substr($message, strlen($legacy_marker));
-	}
-	return mb_convert_encoding(systemReplace($message), 'UTF-8', 'auto');
+	return mb_convert_encoding(systemReplace($post['post_message']), 'UTF-8', 'auto');
 }
 function processPrivateMessage($post) {
 	return mb_convert_encoding(systemReplace($post['message']), 'UTF-8', 'auto');
@@ -961,14 +951,9 @@ function genCode(){
 	return random_int(111111,999999);
 }
 function randomKey($v){
-	$v = max(0, min(4096, (int)$v));
-	$chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-	$last = strlen($chars) - 1;
-	$key = '';
-	for($i = 0; $i < $v; $i++){
-		$key .= $chars[random_int(0, $last)];
-	}
-	return $key;
+	$text = 'abcdefghijklmnopqrstuvwxyz01234567890';
+	$text = substr(str_shuffle($text), 0, $v);
+	return $text;
 }
 function boomUnderClear($t){
 	return str_replace('_', ' ', $t);
@@ -1148,9 +1133,7 @@ function jsonNotificationMessage(){
  
 
 function systemRank($rank, $type){
-    $icon = function_exists('rankControlRankIconUrl') ? rankControlRankIconUrl((int)$rank) : '';
-    if ($icon === '') $icon = 'default_images/rank/' . basename(rankIcon($rank));
-    return '<img src="' . htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') . '" data-r="' . (int)$rank . '" class="' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '"/>';
+	return '<img src="default_images/rank/' . rankIcon($rank) . '" data-r="' . $rank . '" class="' . $type . '"/>';
 }
 function roomRank($rank, $type){
 	if($rank > 0){
@@ -1171,12 +1154,11 @@ function jsonRankTitle(){
 	return boomJson($s);
 }
 function jsonRankIcon(){
-    $s = [];
-    foreach(rankList() as $r){
-        $custom = function_exists('rankControlRankIconUrl') ? rankControlRankIconUrl((int)$r) : '';
-        $s[$r] = ($custom !== '') ? $custom : rankIcon($r);
-    }
-    return boomJson($s);
+	$s = [];
+	foreach(rankList() as $r){
+		$s[$r] =  rankIcon($r);
+	}
+	return boomJson($s);
 }
 function jsonRoomRankIcon(){
 	$s = [];
@@ -2031,12 +2013,6 @@ function createLog($log, $quote = []){
 	if($log['qpost'] > 0 && empty($quote)){
 		$quote = quoteDetails($log['qpost']);
 	}
-	$verified_badge = '';
-	$verification_helper = BOOM_PATH . '/addons/verification_badge/system/functions.php';
-	if(is_file($verification_helper)){
-		require_once $verification_helper;
-		if(function_exists('verificationBadgeHtml')) $verified_badge = verificationBadgeHtml($log, 'room_user');
-	}
 	if(empty($quote)){
 		$quote_data = null;
 	}
@@ -2052,7 +2028,6 @@ function createLog($log, $quote = []){
 	return [
 		'user_id'=> (int) $log['user_id'],
 		'user_name'=> $log['user_name'] ?? '',
-		'verified_badge'=> $verified_badge,
 		'user_rank'=> (int) ($log['user_rank'] ?? 0),
 		'user_level'=> (int) ($log['user_level'] ?? 0),
 		'user_tumb'=> $log['user_tumb'] ?? '',
@@ -2212,7 +2187,6 @@ function getPrivateLog($id){
 }
 function getPrivateLogs($p, $l){
 	global $mysqli, $data;
-	if(function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$p,(int)$data['user_id'])) return array();
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_id, boom_users.user_name, boom_users.user_color, boom_users.bccolor, boom_users.user_tumb, boom_users.user_bot
@@ -2227,7 +2201,6 @@ function getPrivateLogs($p, $l){
 }
 function getPrivateHistory($p){
 	global $mysqli, $data;
-	if(function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$p,(int)$data['user_id'])) return array();
 	$log = $mysqli->query("
 	SELECT log.*, 	
 	boom_users.user_id, boom_users.user_name, boom_users.user_color, boom_users.bccolor, boom_users.user_tumb, boom_users.user_bot
@@ -2240,7 +2213,6 @@ function getPrivateHistory($p){
 }
 function getMorePrivateHistory($p, $l){
 	global $mysqli, $data;
-	if(function_exists('megaStorePrivateNeedsApproval') && megaStorePrivateNeedsApproval((int)$p,(int)$data['user_id'])) return array();
 	$log = $mysqli->query("
 	SELECT log.*, 	
 	boom_users.user_id, boom_users.user_name, boom_users.user_color, boom_users.bccolor, boom_users.user_tumb, boom_users.user_bot
@@ -2261,7 +2233,7 @@ function countryFlag($country){
 }
 function checkRateLimit(){
 	global $setting;
-	if(isset($setting['use_rate']) && $setting['use_rate'] == 1){
+	if($setting['use_rate'] == 1){
 		if(isset($_SESSION[BOOM_PREFIX . 'fignore']) && $_SESSION[BOOM_PREFIX . 'fignore'] > time()){
 			return true;
 		}

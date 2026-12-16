@@ -2,10 +2,10 @@
 $load_addons = 'finger_print';
 require_once('../../../system/config_addons.php');
 require_once(__DIR__ . '/runtime.php');
-if (!boomAllow((int) $addons['addons_access'])) { die(); }
+if (!boomAllow(100)) { die(); }
 $list = '';
 $get = $mysqli->query("SELECT * FROM boom_fp_history ORDER BY event_date DESC LIMIT 300");
-$labels = array('cemetery_add'=>'إضافة إلى المقبرة','cemetery_remove'=>'فك حظر المقبرة','jail_add'=>'إدخال السجن','jail_release'=>'فك السجن','jail_expired'=>'انتهاء السجن تلقائياً','vpn_proxy_detected'=>'رصد VPN/Proxy','fingerprint_seen'=>'تحديث البصمة','cemetery_exception_add'=>'استثناء حساب من المقبرة','cemetery_exception_remove'=>'إلغاء استثناء المقبرة');
+$labels = array('cemetery_add'=>'إضافة إلى المقبرة','cemetery_remove'=>'فك حجب المقبرة','jail_add'=>'إرسال إلى السجن','jail_release'=>'فك سجن العضو','jail_expired'=>'انتهاء السجن تلقائياً','vpn_proxy_detected'=>'رصد VPN/Proxy','fingerprint_seen'=>'تحديث البصمة','cemetery_exception_add'=>'استثناء حساب من المقبرة','cemetery_exception_remove'=>'إلغاء استثناء المقبرة');
 if ($get && $get->num_rows > 0) {
     while ($row = $get->fetch_assoc()) {
         $event = isset($labels[$row['event_type']]) ? $labels[$row['event_type']] : $row['event_type'];

@@ -2,7 +2,7 @@
 $load_addons = 'finger_print';
 require_once('../../../system/config_addons.php');
 require_once(__DIR__ . '/runtime.php');
-if (!boomAllow((int) $addons['addons_access'])) { die(); }
+if (!fpCanManageAction('exception_manage')) { http_response_code(403); die(); }
 $list = '';
 $get = $mysqli->query("SELECT * FROM boom_fp_exceptions WHERE active = 1 ORDER BY created_at DESC LIMIT 300");
 if ($get && $get->num_rows > 0) {

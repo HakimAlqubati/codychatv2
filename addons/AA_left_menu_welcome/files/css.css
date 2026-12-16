@@ -1,0 +1,476 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+.time-morning {
+    background: url(icons/time-morning.png) 0 0 repeat-x;
+}
+
+.time-afternoon {
+    background: url(icons/time-afternoon.png) 0 0 repeat-x;
+}
+
+.time-night {
+    background: url(icons/time-night.png) 0 0 repeat-x;
+}
+
+.peep_avatar_field_preview {
+    width: 100px;
+    height: 100px;
+    position: relative;
+    cursor: pointer;
+    float: left
+}
+
+.peep_avatar_field_preview span {
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    background: url(images/chat_btn_close.png) no-repeat center top;
+    cursor: pointer
+}
+
+.peep_avatar_field_preview img {
+    width: 100px;
+    height: 100px
+}
+
+.side_block_avatar {
+    float: left;
+    margin: 0 15px 5px 5px;
+    position: relative;
+    background-size: 100%
+}
+
+.side_block_avatar .peep_avatar {
+    width: 42px!important;
+    height: 42px!important;
+    background: #ddd;
+    padding: 4px
+}
+
+.side_block_avatar .peep_avatar img {
+    width: 42px!important;
+    height: 42px!important
+}
+
+.peep_greeting {
+    position: relative;
+    top: 20px;
+    left: 0;
+    font-size: 11px
+}
+
+.quick-report-side {
+    float: left;
+    padding: 10px 0;
+    width: 100%
+}
+
+.quick-report-side>span {
+    color: #a6a8b0;
+    float: left;
+    font-size: 12px;
+    width: 100%
+}
+
+.quick-report-side>ul {
+    display: inline;
+    list-style: outside none none;
+    margin: 0 -1px;
+    padding: 0
+}
+
+.quick-report-side>ul>li {
+    float: left;
+    padding: 0 1px;
+    width: 33.334%
+}
+
+.quick-report-side>ul>li>div {
+    background: #30313e none repeat scroll 0 0;
+    float: left;
+    margin-top: 16px;
+    padding: 11px 0 16px;
+    text-align: center;
+    width: 100%
+}
+
+.quick-report-side div>strong {
+    color: #fff;
+    float: left;
+    font-size: 17px;
+    font-weight: 500;
+    width: 100%
+}
+
+.user-info-wrapper {
+    display: block;
+    margin: 0 32px;
+    margin-bottom: 0;
+    margin-left: 17px
+}
+
+.user-info-wrapper.sm {
+    margin-left: 0;
+    background: linear-gradient(rgb(0 91 115), rgb(0 243 255 / 33%)), url(https://img.freepik.com/free-vector/abstract-halftone-wallpaper_23-2148600733.jpg?size=626&ext=jpg) no-repeat center;
+    background-size: cover;
+    outline: 1px dashed #ffffff;
+    outline-offset: -5px;
+}
+
+.user-overlay {
+    background: rgba(93, 83, 134, .8)
+}
+
+.user-info-wrapper .profile-wrapper {
+    border-radius: 100px;
+    position: relative
+}
+
+.user-info-wrapper .profile-wrapper.sm {
+    overflow: visible;
+    top: 10px;
+    margin-bottom: 10px
+}
+
+.user-info-wrapper .profile-wrapper.sm img {
+    width: 80px;
+    height: 80px;
+    border-radius: 5px;
+    border-color: #fff;
+    margin: 0;
+}
+
+.user-info-wrapper .profile-wrapper .availability-bubble {
+    height: 16px;
+    width: 16px;
+    border: 2px solid #30313e;
+    position: absolute;
+    bottom: 25px;
+    right: -15px;
+    border-radius: 100px
+}
+
+.user-info-wrapper .profile-wrapper .availability-bubble.online {
+    background-color: #0aa699
+}
+
+.user-info-wrapper .profile-wrapper .availability-bubble.away {
+    background-color: #fbb05e
+}
+
+.user-info-wrapper .profile-wrapper .availability-bubble.busy {
+    background-color: #f35958
+}
+
+.user-info-wrapper .profile-wrapper .availability-bubble.offline {
+    background-color: #8b91a0
+}
+
+.user-info-wrapper .user-info {
+    color: #fff;
+    display: inline-block;
+    margin-bottom: 10px;
+    width: 100%;
+    z-index: 99;
+    position: relative;
+}
+
+.user-info-wrapper .user-info.sm .status {
+    margin-bottom: 20px;
+    margin-top: 0
+}
+
+.user-info-wrapper .user-info .status {
+    color: #929fa5;
+    font-size: 13px;
+    margin-bottom: 10px;
+    margin-top: 2px;
+    font-weight: 400
+}
+
+.user-info-wrapper .user-info .profile {
+    float: right;
+    display: inline
+}
+
+.user-info-wrapper .user-info .btn-set {
+    margin-top: 10px
+}
+
+.user-info-wrapper .user-info {
+    font-size: 18px;
+    float: left
+}
+
+.user-info-wrapper .user-info .greeting {
+    font-size: 19px;
+    font-weight: 600;
+    position: relative;
+    top: 1.5px
+}
+
+.user-info-wrapper .user-info a {
+    color: #fff
+}
+
+.user-info-wrapper .user-info a:hover {
+    text-decoration: none
+}
+
+.user-info-wrapper .user-info .status-icon {
+    margin: 0 5px
+}
+
+.user-info-wrapper .user-info .collapse {
+    width: 18px;
+    height: 18px;
+    background-color: #50545c;
+    position: absolute;
+    right: 15px;
+    margin-top: 10px
+}
+
+.user-info-wrapper .user-info .collapse i {
+    position: relative;
+    margin-top: -8px;
+    top: -2px;
+    left: 3px
+}
+
+.user-info-wrapper .user-info .collapse:hover {
+    background-color: #000
+}
+
+.username2 {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 4px 0
+}
+
+.welcome-text {
+    margin-top: 10px;
+    text-align: center;
+    padding: 0 10px;
+    width: 100%;
+    border-radius: 10px 10px 30px 30px;
+    box-shadow: inset 0 0 36px #00fff9;
+    border-right: 4px solid #00fff9;
+    border-left: 4px solid #00fff9;
+}
+
+.greeting_time {
+    color: #fff;
+    font-size: 12px;
+    font-family: 'Fredoka One', cursive;
+}
+
+.greeting_message {
+    color: #fff;
+    font-size: 12px;
+    font-family: 'Fredoka One', cursive;
+}
+
+.user_profile_header {
+    background: linear-gradient(rgba(38, 1, 50, .7), rgba(38, 1, 50, .9)), rgba(38, 1, 50, .99) url(icons/user-info-background.jpg) no-repeat center;
+    background-size: cover;
+    position: relative
+}
+
+.side_mehtap {
+    padding: 5px;
+    width: 97%;
+    background: #abbaab;
+    background: -webkit-linear-gradient(to bottom, #ffffff, #fff0d9);
+    background: linear-gradient(to bottom, #ffffff, #fff0d9);
+    border-radius: 4px;
+    font-size: 14px;
+    color: #4d4d4d;
+    text-decoration: none;
+    margin: 0px auto;
+    direction: rtl;
+}
+
+.varto_points {
+    position: relative;
+    top: 10px;
+    left: 10px;
+    color: #000000;
+}
+
+.varto_greeting {
+    position: relative;
+    top: 10px;
+    left: 5px;
+    color: #000000;
+}
+
+.side_block_avatar4 .varto_avatar4 {
+    width: 52px !important;
+    height: 52px !important;
+    background: #ED213A;
+    background: -webkit-linear-gradient(to bottom, #93291E, #ED213A);
+    background: linear-gradient(to bottom, #93291E, #ED213A);
+    padding: 4px;
+    border-radius: 100% 100% 100% 0%;
+}
+
+.side_block_avatar4 {
+    float: left;
+    margin: 0px 15px 5px 5px;
+    position: relative;
+    background-size: 100%;
+}
+
+.side_block_avatar5 {
+    width: 43px !important;
+    height: 43px !important;
+    background: #abbaab;
+    background: -webkit-linear-gradient(to bottom, #ffffff, #abbaab);
+    background: linear-gradient(to bottom, #ffffff, #abbaab);
+    padding: 4px;
+    border-radius: 100%;
+    font-size: 10px;
+}
+
+.varto_greeting {
+    color: #000000;
+}
+
+.side_block_avatar2 {
+    float: left;
+    margin: 0px 15px 5px 5px;
+    position: relative;
+    background-size: 100%;
+}
+
+.side_block_avatar2 .varto_avatar2 {
+    width: 52px !important;
+    height: 52px !important;
+    background: #ccc;
+    padding: 4px;
+    border-radius: 100%;
+}
+
+.side_block_avatar6 {
+    float: left;
+    margin: 0px 15px 5px 5px;
+    position: relative;
+    background-size: 100%;
+}
+
+.side_block_avatar6 .varto_avatar6 {
+    width: 52px !important;
+    height: 52px !important;
+    background: #1D976C;
+    background: -webkit-linear-gradient(to bottom, #93F9B9, #1D976C);
+    background: linear-gradient(to bottom, #93F9B9, #1D976C);
+    padding: 4px;
+    border-radius: 100% 100% 0% 100%;
+}
+
+.side_block_avatar7 {
+    width: 43px !important;
+    height: 43px !important;
+    background: #abbaab;
+    background: -webkit-linear-gradient(to bottom, #ffffff, #abbaab);
+    background: linear-gradient(to bottom, #ffffff, #abbaab);
+    padding: 4px;
+    border-radius: 100%;
+    font-size: 10px;
+}
+
+#greeting_ico {
+    width: 40px;
+    border-radius: 0 0 50% 50%;
+    height: 40px;
+    z-index: 9;
+    background-size: 100% !important;
+    -webkit-background-size: 100% !important;
+    -moz-background-size: 100% !important;
+    -o-background-size: 100% !important;
+    -ms-background-size: 100% !important;
+    display: block;
+    position: absolute;
+    left: 12px;
+    top: 0;
+    right: 0;
+    padding: 0;
+}
+
+.left-avatar {
+    border-radius: 50px !important;
+}
+
+.left_rank {
+    display: inline-block;
+    width: auto !important;
+    height: 15px !important;
+    margin: 0 3px 0 0;
+}
+
+#greeting_ico2 {
+    width: 70px;
+    background: #1a90ae69;
+    border-radius: 0 0 50% 50%;
+    height: 18px;
+    z-index: 0;
+    background-size: 100% !important;
+    -webkit-background-size: 100% !important;
+    -moz-background-size: 100% !important;
+    -o-background-size: 100% !important;
+    -ms-background-size: 100% !important;
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    margin: 2px auto;
+    padding: 0;
+}
+
+.evening2 {
+    background: url('https://www.hi4best.com/chat/default_images/points.png') 0px 0px repeat-x;
+    background-size: auto;
+    width: 40px !important;
+    height: 40px !important;
+    margin: -10px 20px;
+}
+
+.level2 {
+    background: url('https://www.hi4best.com/chat/default_images/level.png') 0px 0px repeat-x;
+    background-size: auto;
+    width: 40px !important;
+    height: 40px !important;
+    margin: -10px 20px;
+}
+
+.evening {
+    background: url('https://www.hi4best.com/chat/default_images/evening.png') 0px 0px repeat-x;
+    background-size: auto;
+    width: 40px !important;
+    height: 40px !important;
+    margin: -10px 20px;
+}
+
+.morning {
+    background: url('https://www.hi4best.com/chat/default_images/sun_m.png') 0px 0px repeat-x;
+    background-size: auto;
+    width: 50px !important;
+    height: 50px !important;
+    margin: -15px 25px !important;
+}
+
+.noon {
+    background: url('https://www.hi4best.com/chat/default_images/sun_n.png') 0px 0px repeat-x;
+    background-size: auto;
+    width: 40px !important;
+    height: 40px !important;
+    margin: -10px 20px;
+}
+
+.side_block_avatar2 .varto_avatar2 img {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 100%;
+}

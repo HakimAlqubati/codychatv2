@@ -4,9 +4,6 @@ require(__DIR__ . '/gen.php');
 
 function leaveRoom(){
 	global $mysqli, $data;
-	if (function_exists('fpBlockLeaveRoom') && fpBlockLeaveRoom()) {
-		return boomError('room_block');
-	}
 	$mysqli->query("UPDATE boom_users SET user_roomid = '0', user_move = '" . time() . "' WHERE user_id = '{$data['user_id']}'");
 	redisUpdateUser($data['user_id']);
 	return boomReload();
@@ -19,9 +16,6 @@ function joinRoom(){
 	}
 	
 	$target = escape($_POST['room'], true);
-	if (function_exists('fpShouldBlockRoomChange') && fpShouldBlockRoomChange($target)) {
-		return boomError('room_block');
-	}
 	$page = escape($_POST['cp']);
 	if(myRoom($target)){
 		return;
@@ -68,9 +62,6 @@ function joinRoomPassword(){
 	
 	$pass = escape($_POST['pass']);
 	$target = escape($_POST['room'], true);
-	if (function_exists('fpShouldBlockRoomChange') && fpShouldBlockRoomChange($target)) {
-		return boomError('room_block');
-	}
 	$page = escape($_POST['cp']);
 	
 	if(myRoom($target)){
