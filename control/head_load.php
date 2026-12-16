@@ -93,7 +93,12 @@ document.addEventListener("DOMContentLoaded", function() {
 <?php if($brtl == 1){ ?>
 <link rel="stylesheet" type="text/css" href="css/rtl.css<?php echo $bbfv; ?>" />
 <?php } ?>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" type="text/css" href="css/custom.css<?php echo $bbfv; ?>" />
+<link rel="stylesheet" type="text/css" href="css/client_redesign.css<?php echo $bbfv; ?>" />
+<script data-cfasync="false" src="js/client_redesign.js<?php echo $bbfv; ?>"></script>
 <script data-cfasync="false">
 	var pageEmbed = <?php echo embedCode(); ?>;
 	var pageRoom = <?php echo $page['page_room']; ?>;

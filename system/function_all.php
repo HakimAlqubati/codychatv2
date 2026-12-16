@@ -4176,15 +4176,34 @@ function createUserlist($list, $lazy = false){
 	else {
 		$avatar = '<img class="avav acav ' . genderBorder($list) . '" src="' . myAvatar($list['user_tumb']) . '"/>';
 	}
-	return '<div data-i="u' . $list['user_id'] . '" data-av="'.myAvatar($list['user_tumb']).'" data-cover="' . $list['user_cover'] . '" data-id="'.$list['user_id'].'" data-name="'.$list['user_name'].'" data-rank="'.$list['user_rank'].'" data-level="'.$list['user_level'].'" data-bot="'.$list['user_bot'].'" data-country="' . uCountry($list) . '" data-gender="' . uGender($list) . '" data-age="' . uAge($list) . '" class="avtrig drop_user bhover user_item ' . $offline . '">
-				<div class="user_item_avatar">' . $avatar . ' ' . $status . '</div>
-				<div class="user_item_data">
-					<p class="username ' . myColorFont($list) . '">' . $list["user_name"] . '</p>
-					<p class="list_mood">' . $list['user_mood'] . '</p>
+	$lvl = isset($list['user_level']) ? (int)$list['user_level'] : 1;
+	$rankTitleTxt = rankTitle($list['user_rank']);
+	$genderIc = '<i class="fa-regular fa-circle" style="opacity:.5;"></i>';
+	if((int)($list['user_sex'] ?? 0) === 1){
+		$genderIc = '<i class="fa-solid fa-mars" style="color:#0284c7;"></i>';
+	} elseif((int)($list['user_sex'] ?? 0) === 2){
+		$genderIc = '<i class="fa-solid fa-venus" style="color:#db2777;"></i>';
+	}
+	$flagHtml = (!empty($list['country']) && $list['country'] != 'ZZ')
+		? '<img class="list_flag" style="width:18px;height:12px;border-radius:2px;" src="system/location/flag/' . htmlspecialchars($list['country'], ENT_QUOTES, 'UTF-8') . '.png"/>'
+		: '<i class="fa-solid fa-globe" style="opacity:.6;"></i>';
+	$rankIcHtml = userListRank($list);
+
+	return '<div data-i="u' . $list['user_id'] . '" data-av="'.myAvatar($list['user_tumb']).'" data-cover="' . $list['user_cover'] . '" data-id="'.$list['user_id'].'" data-name="'.$list['user_name'].'" data-rank="'.$list['user_rank'].'" data-level="'.$lvl.'" data-bot="'.$list['user_bot'].'" data-country="' . uCountry($list) . '" data-gender="' . uGender($list) . '" data-age="' . uAge($list) . '" class="avtrig drop_user bhover user_item cr_ucard ' . $offline . '">
+				<span class="cr_ucard_lvl">' . $lvl . '</span>
+				<div class="cr_ucard_top">
+					<div class="user_item_avatar cr_ucard_av">' . $avatar . ' ' . $status . '</div>
+					<div class="user_item_data cr_ucard_info">
+						<p class="username ' . myColorFont($list) . '">' . $list["user_name"] . '</p>
+						<p class="list_mood">' . $list['user_mood'] . '</p>
+					</div>
+					' . getListAction($list) . '
 				</div>
-				' . getListAction($list). '
-				<div class="user_item_icon icrank">' . userListRank($list) . '</div>
-				' . getListFlag($list) . '
+				<div class="cr_ucard_foot">
+					<span class="cr_ucard_rank_pill">' . $rankIcHtml . ' ' . $rankTitleTxt . '</span>
+					<span>' . $genderIc . '</span>
+					<span>' . $flagHtml . '</span>
+				</div>
 			</div>';
 }
 

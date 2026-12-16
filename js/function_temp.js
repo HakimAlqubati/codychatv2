@@ -91,77 +91,98 @@ const renderQuote = (t, m = false) => {
     </div>
   `;
 };
-bubbleLogTemplate = (t) => {
-	const quoted = renderQuote(t, false);
-	return 	`
-		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}"  class="chat_log ch_logs ch_blogs ${t.log_type} ${ghostLog(t.gpost)}">
-			<div class="avtrig avs_menu chat_avatar" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
-				<img class="cavatar avav ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>
+const crGenderClass = (t) => {
+	const sx = parseInt(t.user_sex, 10) || 0;
+	if (sx === 1) return 'cr_gender_male';
+	if (sx === 2) return 'cr_gender_female';
+	return 'cr_gender_other';
+};
+
+const crLevelClass = (lvl) => {
+	const n = parseInt(lvl, 10) || 1;
+	if (n >= 100) return 'lvl_high';
+	if (n >= 20) return 'lvl_mid';
+	return 'lvl_low';
+};
+
+const crRenderBadges = (t) => {
+	let html = `<span class="cr_pill_badge cr_pill_rank">${systemRankTitle(t.user_rank)}</span>`;
+	const sx = parseInt(t.user_sex, 10) || 0;
+	if (sx === 1) {
+		html += `<span class="cr_pill_badge cr_pill_male"><i class="fa-solid fa-mars"></i> ذكر</span>`;
+	} else if (sx === 2) {
+		html += `<span class="cr_pill_badge cr_pill_female"><i class="fa-solid fa-venus"></i> أنثى</span>`;
+	}
+	if (t.user_country && t.user_country !== 'ZZ' && t.user_country !== '') {
+		html += `<span class="cr_pill_badge cr_pill_flag"><img src="system/location/flag/${t.user_country}.png" alt=""/></span>`;
+	}
+	return html;
+};
+
+const crUnifiedChatCard = (t, isBubble) => {
+	const quoted = renderQuote(t, !isBubble);
+	const gClass = crGenderClass(t);
+	const lvl = parseInt(t.user_level, 10) || 1;
+	const verifiedHtml = (parseInt(t.user_verify, 10) === 1) ? `<i class="fa-solid fa-circle-check cr_verified_ic" title="حساب موثّق"></i>` : '';
+	const contentHtml = isBubble
+		? `<div class="chat_message tpad3"><div class="mbubble bubble ${bubbleColor(t)}">${t.log_content}</div></div>`
+		: `<div class="chat_message tpad3"><div class="chat_tmessage ${textColor(t)}">${t.log_content}</div></div>`;
+
+	return `
+		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}" class="chat_log ch_logs cr_msg_card ${gClass} ${t.log_type} ${ghostLog(t.gpost)}">
+			<div class="avtrig avs_menu chat_avatar cr_msg_av_wrap" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
+				<img class="cavatar avav cr_msg_av ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>
+				<span class="cr_level_pill ${crLevelClass(lvl)}">${lvl}</span>
 			</div>
-			<div class="my_text">
-				<div class="btable">
-					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}<span class="username ${t.user_color}">${t.user_name}</span></div>
-					<div class="cdate sub_chat">${chatLogDate(t)}</div>
-					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
+			<div class="cr_msg_main">
+				<div class="cr_msg_top">
+					${chatRank(t.user_rank, 'chat_rank')}
+					${verifiedHtml}
+					<span class="username ${t.user_color}">${t.user_name}</span>
+					<span class="cdate sub_chat" style="font-size:10.5px;margin-right:auto;">${chatLogDate(t)}</span>
 				</div>
-				<div class="log_content">
+				<div class="cr_msg_badges">
+					${crRenderBadges(t)}
+				</div>
+				<div class="log_content cr_msg_body">
 					${quoted}
-					<div class="chat_message tpad5">
-						<div class="mbubble bubble ${bubbleColor(t)}">${t.log_content}</div>
-					</div>
+					${contentHtml}
 				</div>
+			</div>
+			<div class="cr_msg_actions">
+				<button type="button" class="cr_act_btn" onclick="if(typeof initQuote==='function'){initQuote(${t.log_id});}" title="رد"><i class="fa-solid fa-reply"></i></button>
+				<div class="cr_act_btn cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}" title="خيارات"><i class="fa-solid fa-ellipsis-vertical"></i></div>
 			</div>
 		</li>
 	`;
-}
-textLogTemplate = (t) => {
-	const quoted = renderQuote(t, true);
-	return 	`
-		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}" class="chat_log ch_logs ch_tlogs ${t.log_type} ${ghostLog(t.gpost)}">
-			<div class="avtrig avs_menu chat_avatar" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
-				<img class="cavatar avav ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>
-			</div>
-			<div class="my_text">
-				<div class="btable">
-					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}<span class="username ${t.user_color}">${t.user_name}</span></div>
-					<div class="cdate sub_chat">${chatLogDate(t)}</div>
-					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
-				</div>
-				<div class="log_content">
-					${quoted}
-					<div class="chat_message tpad3">
-						<div class="chat_tmessage ${textColor(t)}">${t.log_content}</div>
-					</div>
-				</div>
-			</div>
-		</li>
-	`;
-}
-duoLogTemplate = (t) => {
-	const quoted = renderQuote(t, true);
-	return 	`
-		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}" class="chat_log ch_logs ch_dlogs ${t.log_type} ${ghostLog(t.gpost)}">
-			<div class="avtrig avs_menu chat_avatar" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
-				<img class="cavatar avav ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>
-			</div>
-			<div class="my_text">
-				<div class="btable">
-					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}<span class="username ${t.user_color}">${t.user_name}</span></div>
-					<div class="cdate sub_chat">${chatLogDate(t)}</div>
-					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
-				</div>
-				<div class="log_content">
-					${quoted}
-					<div class="chat_message tpad3">
-						<div class="chat_tmessage ${textColor(t)}">${t.log_content}</div>
-					</div>
-				</div>
-			</div>
-		</li>
-	`;
-}
+};
+
+bubbleLogTemplate = (t) => crUnifiedChatCard(t, true);
+textLogTemplate = (t) => crUnifiedChatCard(t, false);
+duoLogTemplate = (t) => crUnifiedChatCard(t, false);
+
 systemLogTemplate = t => {
-	return 	`
+	if (t.log_type === 'system__join') {
+		const safeName = String(t.tname || t.user_name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+		const displayName = t.tname || t.user_name || '';
+		const rankLabel = (typeof systemRankTitle === 'function') ? systemRankTitle(t.user_rank || t.log_rank || 1) : '';
+		return `
+			<li id="log${t.log_id}" class="chat_log sys_log cr_join_card">
+				<div data="${t.tid || t.user_id}" class="get_info cr_join_av">
+					<img class="savatar avav" src="${myAvatar(t.user_tumb)}"/>
+				</div>
+				<div class="cr_join_info">
+					<div class="cr_join_tag">✦ دخول عضو</div>
+					<div class="cr_join_line">
+						<span class="cr_join_name" onclick="crInsertJoinName('${safeName}');">${displayName}</span>
+						<span>إنضم للغرفة</span>
+						${rankLabel ? `<span class="cr_join_rank_pill">— ${rankLabel}</span>` : ''}
+					</div>
+				</div>
+			</li>
+		`;
+	}
+	return `
 		<li id="log${t.log_id}" class="chat_log sys_log">
 			<div data="${t.user_id}" class="get_info chat_savatar">
 				<img class="savatar avav" src="${myAvatar(t.user_tumb)}"/>

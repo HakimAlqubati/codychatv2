@@ -2035,6 +2035,8 @@ function createLog($log, $quote = []){
 		'user_color'=> myColorFont($log),
 		'user_tcolor'=> myBubbleColor($log),
 		'user_bot'=> (int) $log['user_bot'],
+		'user_sex'=> (int) ($log['user_sex'] ?? 0),
+		'user_verify'=> (int) ($log['user_verify'] ?? 0),
 		'user_gender'=> uGender($log),
 		'gborder'=> genderBorder($log),
 		'user_country'=> uCountry($log),
@@ -2068,7 +2070,7 @@ function getChatLog($id){
 	$get_log = $mysqli->query("
 		SELECT boom_chat.*,
 		boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-		boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.ashare, boom_users.sshare, boom_users.lshare
+		boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
 		FROM boom_chat
 		LEFT JOIN boom_users ON boom_users.user_id = boom_chat.user_id
 		WHERE boom_chat.post_id = '$id'
@@ -2088,7 +2090,7 @@ function getChatLogs($room, $last){
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.ashare, boom_users.sshare, boom_users.lshare
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '$room' AND post_id > '$last' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
 	ORDER BY `post_id` ASC
@@ -2106,7 +2108,7 @@ function getChatHistory($room){
 	$log = $mysqli->query("
 	SELECT log.*,
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.ashare, boom_users.sshare, boom_users.lshare
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '$room' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
 	ORDER BY `post_id` ASC
@@ -2124,7 +2126,7 @@ function getMoreChatHistory($last){
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.ashare, boom_users.sshare, boom_users.lshare
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '{$data['user_roomid']}' AND post_id < '$last' AND user_id != '{$setting['system_id']}' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
 	ORDER BY `post_id` ASC
@@ -2233,7 +2235,7 @@ function countryFlag($country){
 }
 function checkRateLimit(){
 	global $setting;
-	if($setting['use_rate'] == 1){
+	if(isset($setting['use_rate']) && $setting['use_rate'] == 1){
 		if(isset($_SESSION[BOOM_PREFIX . 'fignore']) && $_SESSION[BOOM_PREFIX . 'fignore'] > time()){
 			return true;
 		}
