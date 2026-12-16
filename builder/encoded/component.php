@@ -1,7 +1,7 @@
 <?php
 require_once('../config_install.php');
 
-if ($check_install != 0) {
+if (defined('BOOM_INSTALL') && BOOM_INSTALL != 0) {
     exit;
 }
 

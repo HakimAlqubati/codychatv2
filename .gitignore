@@ -1,6 +1,3 @@
-system/database.php
-system/settings.php
-
 avatar/*
 !avatar/.htaccess
 !avatar/index.php

@@ -62,17 +62,25 @@
 	};
 
 	window.crOpenSideDrawer = function () {
+		var sd = document.getElementById('cr_side_drawer');
+		if (sd && sd.classList.contains('is_open')) {
+			window.crCloseDrawers();
+			return;
+		}
 		window.crCloseDrawers();
 		var bd = document.getElementById('cr_drawer_backdrop');
-		var sd = document.getElementById('cr_side_drawer');
 		if (bd) bd.classList.add('is_open');
 		if (sd) sd.classList.add('is_open');
 	};
 
 	window.crOpenProfileDrawer = function () {
+		var pd = document.getElementById('cr_profile_drawer');
+		if (pd && pd.classList.contains('is_open')) {
+			window.crCloseDrawers();
+			return;
+		}
 		window.crCloseDrawers();
 		var bd = document.getElementById('cr_drawer_backdrop');
-		var pd = document.getElementById('cr_profile_drawer');
 		if (bd) bd.classList.add('is_open');
 		if (pd) pd.classList.add('is_open');
 		window.crMeasurePing();

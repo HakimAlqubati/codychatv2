@@ -20,7 +20,7 @@ function selectIt() {
 
 function validateSection(id) {
   var ok = true;
-  $('#' + id + ' .required').each(function() {
+  $('#' + id + ' .required').not('#install_db_password').each(function() {
     if (!$(this).val().trim()) {
       ok = false;
       $(this).css('border-color', 'red');

@@ -208,7 +208,7 @@ if (($_POST["check"] ?? null) !== "1") {
                 </div>
                 <div class="form-group">
                     <label class="form-label">Database Password</label>
-                    <input id="install_db_password" class="form-control required" type="password">
+                    <input id="install_db_password" class="form-control" type="password">
                 </div>
             </div>
             <div class="actions">

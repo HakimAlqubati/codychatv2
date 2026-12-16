@@ -165,7 +165,8 @@ systemLogTemplate = t => {
 	if (t.log_type === 'system__join') {
 		const safeName = String(t.tname || t.user_name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 		const displayName = t.tname || t.user_name || '';
-		const rankLabel = (typeof systemRankTitle === 'function') ? systemRankTitle(t.user_rank || t.log_rank || 1) : '';
+		const rawRank = parseInt(t.user_rank, 10) || 0;
+		const rankLabel = (rawRank > 0 && rawRank !== 69 && typeof systemRankTitle === 'function') ? systemRankTitle(rawRank) : 'عضو';
 		return `
 			<li id="log${t.log_id}" class="chat_log sys_log cr_join_card">
 				<div data="${t.tid || t.user_id}" class="get_info cr_join_av">

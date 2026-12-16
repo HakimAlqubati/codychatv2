@@ -1,17 +1,17 @@
 .cr_login_wrap {
 	min-height: 100vh;
-	background: #f4f3f8;
+	background: #f5f4f8;
 	display: flex;
 	flex-direction: column;
 	direction: rtl;
-	font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+	font-family: 'Almarai', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
 }
 
 .cr_login_hero {
-	background: linear-gradient(135deg, #6d3fd1 0%, #5b2fc2 55%, #4d25ad 100%);
+	background: linear-gradient(170deg, #7448c4 0%, #673ab7 60%, #5e35b1 100%);
 	color: #fff;
 	text-align: center;
-	padding: 36px 20px 88px;
+	padding: 34px 20px 88px;
 	position: relative;
 	overflow: hidden;
 }
@@ -110,9 +110,9 @@
 	box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
 }
 
-.cr_icon_purple { background: linear-gradient(135deg, #7c4dff 0%, #5e35b1 100%); }
-.cr_icon_blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
-.cr_icon_green { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+.cr_icon_purple { background: linear-gradient(135deg, #7e57c2 0%, #673ab7 100%); }
+.cr_icon_blue { background: linear-gradient(135deg, #4b94f5 0%, #2f80ed 100%); }
+.cr_icon_green { background: linear-gradient(135deg, #2ecc8f 0%, #1fb57a 100%); }
 
 .cr_opt_text {
 	flex: 1;

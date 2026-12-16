@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <?php } ?>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" type="text/css" href="css/custom.css<?php echo $bbfv; ?>" />
 <link rel="stylesheet" type="text/css" href="css/client_redesign.css<?php echo $bbfv; ?>" />
 <script data-cfasync="false" src="js/client_redesign.js<?php echo $bbfv; ?>"></script>
