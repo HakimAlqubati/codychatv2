@@ -318,25 +318,28 @@ body:has(#global_chat) {
 
 .cr_head_room_info,
 .cr_head_spacer {
-	display: none;
+	display: none !important;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
 	.cr_head_tiles {
 		max-width: 100% !important;
 		justify-content: flex-start !important;
 		gap: 6px !important;
 		padding: 0 6px;
+		flex-wrap: nowrap !important;
 	}
 
 	.cr_head_room_info {
 		display: flex !important;
 		flex-direction: column;
 		justify-content: center;
+		flex: 0 1 220px;
+		min-width: 0;
+		overflow: hidden;
 		margin: 0 8px 0 4px;
 		color: #ffffff;
 		text-align: right;
-		min-width: 0;
 	}
 
 	.cr_head_room_name {
@@ -347,7 +350,7 @@ body:has(#global_chat) {
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		max-width: 240px;
+		max-width: 100%;
 	}
 
 	.cr_head_room_sub {
@@ -358,6 +361,7 @@ body:has(#global_chat) {
 		font-weight: 700;
 		color: rgba(255, 255, 255, 0.86);
 		margin-top: 1px;
+		white-space: nowrap;
 	}
 
 	.cr_head_online_dot {
@@ -371,12 +375,15 @@ body:has(#global_chat) {
 
 	.cr_head_spacer {
 		display: block !important;
-		flex: 1 1 auto;
+		flex: 1 1 8px;
+		min-width: 8px;
 	}
 
 	.cr_htile {
 		flex: 0 0 48px !important;
+		flex-shrink: 0 !important;
 		width: 48px !important;
+		min-width: 48px !important;
 		max-width: 48px !important;
 	}
 }
