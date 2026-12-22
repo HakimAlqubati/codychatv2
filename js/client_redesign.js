@@ -51,26 +51,19 @@
 		});
 	};
 
-	// 3. Drawers (Side Menu & My Profile)
+	// 3. Drawers (My Profile Drawer; Side Menu uses native #chat_left_menu)
 	window.crCloseDrawers = function () {
 		var bd = document.getElementById('cr_drawer_backdrop');
-		var sd = document.getElementById('cr_side_drawer');
 		var pd = document.getElementById('cr_profile_drawer');
 		if (bd) bd.classList.remove('is_open');
-		if (sd) sd.classList.remove('is_open');
 		if (pd) pd.classList.remove('is_open');
 	};
 
 	window.crOpenSideDrawer = function () {
-		var sd = document.getElementById('cr_side_drawer');
-		if (sd && sd.classList.contains('is_open')) {
-			window.crCloseDrawers();
-			return;
-		}
 		window.crCloseDrawers();
-		var bd = document.getElementById('cr_drawer_backdrop');
-		if (bd) bd.classList.add('is_open');
-		if (sd) sd.classList.add('is_open');
+		if (typeof showMenu === 'function') {
+			showMenu('chat_left_menu');
+		}
 	};
 
 	window.crOpenProfileDrawer = function () {
@@ -83,7 +76,6 @@
 		var bd = document.getElementById('cr_drawer_backdrop');
 		if (bd) bd.classList.add('is_open');
 		if (pd) pd.classList.add('is_open');
-		window.crMeasurePing();
 	};
 
 	// 4. Collapsible Accordions inside Profile Drawer
@@ -138,14 +130,7 @@
 		input.focus();
 	};
 
-	// 8. Dismiss Welcome / UGC Card
-	window.crDismissWelcome = function () {
-		var card = document.getElementById('cr_welcome_card');
-		if (card) card.remove();
-		try { sessionStorage.setItem('cr_welcome_dismissed', '1'); } catch (e) {}
-	};
-
-	// 9. Bottom Navigation Active State & Actions
+	// 8. Bottom Navigation Active State & Actions
 	window.crSetBottomActive = function (el) {
 		document.querySelectorAll('.cr_bnav_item').forEach(function (item) {
 			item.classList.remove('cr_active');
@@ -198,15 +183,100 @@
 		});
 	};
 
+	var CR_SLIDE_MENUS = [
+		'chat_left_menu',
+		'game_menu',
+		'app_menu',
+		'tool_menu',
+		'store_menu',
+		'leaderboard_menu',
+		'help_menu'
+	];
+
+	function crIsSlideMenu(id) {
+		return CR_SLIDE_MENUS.indexOf(id) !== -1;
+	}
+
+	window.crCloseSlideMenus = function (exceptId) {
+		CR_SLIDE_MENUS.forEach(function (mid) {
+			if (mid !== exceptId) {
+				var el = document.getElementById(mid);
+				if (el) el.classList.remove('cr_slide_open');
+			}
+		});
+	};
+
+	function crWrapNativeMenus() {
+		if (typeof window.showMenu === 'function' && !window.showMenu._crWrapped) {
+			var origShowMenu = window.showMenu;
+			window.showMenu = function (id) {
+				if (crIsSlideMenu(id)) {
+					if (typeof window.vidaudOff === 'function') window.vidaudOff();
+					var el = document.getElementById(id);
+					if (!el) return;
+					var wasOpen = el.classList.contains('cr_slide_open');
+					window.crCloseSlideMenus(wasOpen ? null : id);
+					if (window.jQuery) {
+						window.jQuery('.sysmenu').each(function () {
+							var sid = this.id;
+							if (!crIsSlideMenu(sid)) {
+								window.jQuery(this).hide();
+							}
+						});
+					}
+					if (!wasOpen) {
+						el.classList.add('cr_slide_open');
+						var fc = el.querySelector('.float_content');
+						if (fc) fc.scrollTop = 0;
+						if (typeof window.selectIt === 'function') window.selectIt();
+					}
+					return;
+				}
+				window.crCloseSlideMenus(null);
+				return origShowMenu.apply(this, arguments);
+			};
+			window.showMenu._crWrapped = true;
+		}
+
+		if (typeof window.hideMenu === 'function' && !window.hideMenu._crWrapped) {
+			var origHideMenu = window.hideMenu;
+			window.hideMenu = function (id) {
+				if (crIsSlideMenu(id)) {
+					var el = document.getElementById(id);
+					if (el) el.classList.remove('cr_slide_open');
+					return;
+				}
+				return origHideMenu.apply(this, arguments);
+			};
+			window.hideMenu._crWrapped = true;
+		}
+
+		if (typeof window.hideAllMenu === 'function' && !window.hideAllMenu._crWrapped) {
+			var origHideAllMenu = window.hideAllMenu;
+			window.hideAllMenu = function () {
+				window.crCloseSlideMenus(null);
+				return origHideAllMenu.apply(this, arguments);
+			};
+			window.hideAllMenu._crWrapped = true;
+		}
+	}
+
 	// Initialize on DOM ready
 	document.addEventListener('DOMContentLoaded', function () {
 		window.crApplyTheme(null, false);
 		window.crSetChatStyle(null, false);
-		try {
-			if (sessionStorage.getItem('cr_welcome_dismissed') === '1') {
-				var wc = document.getElementById('cr_welcome_card');
-				if (wc) wc.remove();
-			}
-		} catch (e) {}
+		crWrapNativeMenus();
+		var burger = document.getElementById('head_burger');
+		if (burger) {
+			burger.addEventListener('click', function (e) {
+				e.stopPropagation();
+				crWrapNativeMenus();
+				window.crCloseDrawers();
+				if (typeof window.showMenu === 'function') {
+					window.showMenu('chat_left_menu');
+				}
+			});
+		}
 	});
+	window.addEventListener('load', crWrapNativeMenus);
 })();

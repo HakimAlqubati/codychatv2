@@ -63,7 +63,7 @@ function csLegacyValue($rows,$id,$key,$fallback=''){return htmlspecialchars((str
  </div>
  <div class="csla-card">
   <div class="bold"><i class="fa fa-shield"></i> صلاحية ظهور الإضافة الأصلية</div>
-  <div class="csla-grid tmargin10"><div class="csla-wide"><label class="label">أقل رتبة تستطيع رؤية المتجر</label><select id="set_addon_access" class="full_input"><?php echo listRank($data['addons_access']??1,1); ?></select></div></div>
+  <div class="csla-grid tmargin10"><div class="csla-wide"><label class="label">أقل رتبة تستطيع رؤية المتجر</label><select id="set_addon_access" class="full_input"><?php echo listRank($addons['addons_access'] ?? ($data['addons_access'] ?? 1),1); ?></select></div></div>
   <button type="button" class="reg_button theme_btn tmargin10" id="cslaSaveAccess">حفظ صلاحية الظهور</button>
  </div>
 </div>

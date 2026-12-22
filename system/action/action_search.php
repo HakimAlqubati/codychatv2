@@ -120,6 +120,8 @@ function handleSearchUser() {
     $username = escape($_POST['query']);
     $type = escape($_POST['type'], true);
     $order = escape($_POST['order'], true);
+    $online = isset($_POST['online']) ? (int) $_POST['online'] : 0;
+    $country = isset($_POST['country']) ? escape($_POST['country']) : '';
     $list = '';
     $user_filter = '';
 
@@ -137,11 +139,18 @@ function handleSearchUser() {
             $search_type = "user_rank >= 70 AND user_bot = 0";
             break;
         default:
-            $search_type = '';
+            $search_type = 'user_id > 0 AND user_bot = 0';
     }
 
     if ($username != '') {
-        $user_filter = "AND user_name LIKE '%$username%'";
+        $user_filter .= " AND user_name LIKE '%$username%'";
+    }
+    if ($online === 1) {
+        $online_cutoff = time() - 300;
+        $user_filter .= " AND last_action >= $online_cutoff AND user_status != 99";
+    }
+    if ($country !== '' && $country !== 'ZZ') {
+        $user_filter .= " AND country = '$country' AND lshare = 1";
     }
 
     $where = "WHERE user_rank >= 0 AND $search_type $user_filter";

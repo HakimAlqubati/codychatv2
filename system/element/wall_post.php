@@ -3,7 +3,7 @@ global $data;
 $isPinned = !empty($boom['post_pinned']) && (int)$boom['post_pinned'] === 1;
 $pid = (int)$boom['post_id'];
 ?>
-<div class="blist post_element cr_post_card <?php echo $isPinned ? 'is_pinned' : ''; ?>" id="boom_post<?php echo $pid; ?>">
+<div class="blist post_element cr_post_card <?php echo $isPinned ? 'is_pinned' : ''; ?>" id="boom_post<?php echo $pid; ?>" data-uid="<?php echo (int)$boom['post_user']; ?>">
 	<?php if($isPinned){ ?>
 	<div class="cr_pinned_badge"><i class="fa-solid fa-thumbtack"></i> مثبت</div>
 	<?php } ?>
@@ -14,8 +14,8 @@ $pid = (int)$boom['post_id'];
 		<div class="hpad5 post_info maxflow bcell_mid">
 			<p class="text_small username <?php echo myColor($boom); ?>"><?php echo $boom['user_name']; ?></p>
 			<p class="text_xsmall sub_date" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-				<span class="cr_pill_badge cr_pill_rank"><?php echo rankTitle($boom['user_rank']); ?></span>
-				<span><i class="fa-regular fa-clock"></i> <?php echo displayDate($boom['post_date']); ?></span>
+				<span class="cr_pill_badge cr_pill_rank"><?php echo systemRank($boom['user_rank'], 'rank_icon'); ?> <?php echo rankTitle($boom['user_rank']); ?></span>
+				<span><?php echo displayDate($boom['post_date']); ?></span>
 			</p>
 		</div>
 		<div onclick="openPostOptions(this);" class="post_edit bcell_mid_center">
@@ -42,7 +42,7 @@ $pid = (int)$boom['post_id'];
 			</div>
 		</div>
 	</div>
-	<div class="post_content" style="padding:10px 2px;">
+	<div class="post_content cr_post_media" style="padding:10px 2px;line-height:1.85;">
 		<?php echo boomPostIt($boom, $boom['post_content']); ?>
 		<?php echo boomPostFile($boom['post_file'], $boom['post_file_type']); ?>
 	</div>

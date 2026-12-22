@@ -1,7 +1,7 @@
 <?php
 $load_addons = 'chat_store';
 require_once('../../../system/config_addons.php');
-if (!boomAllow($data['addons_access'])) { die(); }
+if (!boomAllow($addons['addons_access'] ?? ($data['addons_access'] ?? 0))) { die(); }
 require_once __DIR__ . '/integrated_lib.php';
 csStoreEnsureSchema();
 csStoreEnsureExtensionSchema();

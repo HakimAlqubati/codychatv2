@@ -44,6 +44,9 @@ require("language/" . BOOM_LANG . "/response.php");
 
 date_default_timezone_set($data['user_timezone']);
 
+$fpRuntime = BOOM_PATH . '/addons/finger_print/system/runtime.php';
+if (is_file($fpRuntime)) { require_once $fpRuntime; if (function_exists('fpRuntimeGuard')) fpRuntimeGuard(); }
+
 $addons = addonsDetails(BOOM_ADDONS);
 if(empty($addons)){
 	die();

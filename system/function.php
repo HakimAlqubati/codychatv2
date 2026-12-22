@@ -2054,6 +2054,8 @@ function createLog($log, $quote = []){
 		'gpost'=> (int) $log['pghost'],
 		'tid'=> (int) $log['tid'],
 		'tname'=> $log['tname'],
+		'tavatar'=> $log['tavatar'] ?? '',
+		'trank'=> (int) ($log['trank'] ?? 0),
 		'custom'=> $log['custom'],
 	];
 }
@@ -2070,9 +2072,11 @@ function getChatLog($id){
 	$get_log = $mysqli->query("
 		SELECT boom_chat.*,
 		boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-		boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
+		boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
+		target_u.user_tumb AS tavatar, target_u.user_rank AS trank
 		FROM boom_chat
 		LEFT JOIN boom_users ON boom_users.user_id = boom_chat.user_id
+		LEFT JOIN boom_users AS target_u ON target_u.user_id = boom_chat.tid AND boom_chat.tid > 0
 		WHERE boom_chat.post_id = '$id'
 	");
 	if($get_log->num_rows == 1){
@@ -2090,9 +2094,11 @@ function getChatLogs($room, $last){
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
+	target_u.user_tumb AS tavatar, target_u.user_rank AS trank
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '$room' AND post_id > '$last' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
+	LEFT JOIN boom_users AS target_u ON target_u.user_id = log.tid AND log.tid > 0
 	ORDER BY `post_id` ASC
 	");
 	$logs = $log->fetch_all(MYSQLI_ASSOC);
@@ -2108,9 +2114,11 @@ function getChatHistory($room){
 	$log = $mysqli->query("
 	SELECT log.*,
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
+	target_u.user_tumb AS tavatar, target_u.user_rank AS trank
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '$room' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
+	LEFT JOIN boom_users AS target_u ON target_u.user_id = log.tid AND log.tid > 0
 	ORDER BY `post_id` ASC
 	");
 	$logs = $log->fetch_all(MYSQLI_ASSOC);
@@ -2126,9 +2134,11 @@ function getMoreChatHistory($last){
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
+	target_u.user_tumb AS tavatar, target_u.user_rank AS trank
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '{$data['user_roomid']}' AND post_id < '$last' AND user_id != '{$setting['system_id']}' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
+	LEFT JOIN boom_users AS target_u ON target_u.user_id = log.tid AND log.tid > 0
 	ORDER BY `post_id` ASC
 	");
 	$logs = $log->fetch_all(MYSQLI_ASSOC);

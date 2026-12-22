@@ -2,6 +2,7 @@
 <?php
 
 if(boomAllow($addons['addons_access'])){
+	require_once(BOOM_PATH . '/addons/Room_wall/system/addons_function.php');
 	require(addonsLang('Room_wall'));
 }
 ?>

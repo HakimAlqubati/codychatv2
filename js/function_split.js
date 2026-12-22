@@ -629,7 +629,62 @@ boomRequest = function(file, data){
 	}
 	$.post(file, data || {});
 }
+/* One shared page host for all add-ons. Opening a new add-on page replaces the old one. */
+var addonPageRequest = null;
+var addonPageSequence = 0;
+showAddonFullPage = function(content, width, size, title){
+    addonPageSequence++;
+    if(addonPageRequest && addonPageRequest.readyState !== 4){ addonPageRequest.abort(); }
+    addonPageRequest = null;
+    hideAllModal();
+    hideAll();
+    var host = $('#addon_page_host');
+    if(!host.length){ callError(system.error); return; }
+    host.find('.addon_page_heading').text(title || 'صفحة الإضافة');
+    $('#addon_page_content').html(content || '');
+    host.addClass('is_open').attr('aria-hidden','false');
+    offScroll();
+    selectIt();
+};
+closeAddonFullPage = function(){
+    addonPageSequence++;
+    if(addonPageRequest && addonPageRequest.readyState !== 4){ addonPageRequest.abort(); }
+    addonPageRequest = null;
+    var host = $('#addon_page_host');
+    host.removeClass('is_open').attr('aria-hidden','true');
+    $('#addon_page_content').empty();
+    if(!$('#small_modal:visible, #large_modal:visible, #over_modal:visible, #over_emodal:visible, #top_modal:visible').length){ onScroll(); }
+};
+loadLob = function(path, title){
+    if(!path){ return; }
+    var seq = ++addonPageSequence;
+    if(addonPageRequest && addonPageRequest.readyState !== 4){ addonPageRequest.abort(); }
+    hideAllModal();
+    hideAll();
+    var host = $('#addon_page_host');
+    if(!host.length){ callError(system.error); return; }
+    host.addClass('is_open').attr('aria-hidden','false');
+    host.find('.addon_page_heading').text(title || 'صفحة الإضافة');
+    $('#addon_page_content').html('<div class="addon_page_loading"><i class="fa fa-spinner fa-spin"></i> جاري فتح الصفحة...</div>');
+    offScroll();
+    addonPageRequest = $.post(path, {token:utk}, function(response){
+        if(seq !== addonPageSequence){ return; }
+        if(response === undefined || response === null || String(response).trim() === ''){
+            closeAddonFullPage();
+            callError(system.error);
+            return;
+        }
+        $('#addon_page_content').html(response);
+        selectIt();
+    }).fail(function(xhr, status){
+        if(status === 'abort' || seq !== addonPageSequence){ return; }
+        closeAddonFullPage();
+        callError(system.error);
+    });
+};
+
 loadPageContent = function(content){
+	if($('#addon_page_host.is_open').length){ closeAddonFullPage(); }
 	hideAll();
 	$('#page_wrapper').html(content);
 	selectIt();

@@ -12,6 +12,20 @@ $user = userProfileDetails($id);
 if(empty($user)){
 	die();
 }
+if(!mySelf($user['user_id']) && function_exists('megaStoreProfileLocked') && megaStoreProfileLocked($user['user_id'])){
+	start();
+	$lockedName = htmlspecialchars((string)$user['user_name'], ENT_QUOTES, 'UTF-8');
+	$lockedCover = getCover($user);
+	echo '<div class="profile_wrap mega-store-profile-locked"><div class="modal_wrap_top pro_top profile_background" style="min-height:210px;" '. $lockedCover .'><div class="btable bpad10"><div class="bcell"></div><div class="profile_avatar"><div class="avatar_spin"><img class="avatar_profile" src="'.htmlspecialchars(myAvatar($user['user_tumb']),ENT_QUOTES,'UTF-8').'" alt=""></div></div><div class="bcell"></div></div><div class="cover_text centered_element bpad15"><div class="pdetails"><div class="pdetails_text pro_name">'.$lockedName.'</div></div></div></div><div class="mega-store-profile-lock-card"><div class="mega-store-lock-icon"><i class="fa fa-lock"></i></div><strong>الملف الشخصي مقفل</strong><span>صاحب الحساب وحده يستطيع مشاهدة محتويات ملفه الشخصي.</span></div></div>';
+	echo boomEmptyModal(clean(),520);
+	die();
+}
+$verified_profile_badge = '';
+$verification_helper = BOOM_PATH . '/addons/verification_badge/system/functions.php';
+if(is_file($verification_helper)){
+	require_once $verification_helper;
+	if(function_exists('verificationBadgeHtml')) $verified_profile_badge = verificationBadgeHtml($user, 'profile');
+}
 start();
 $other = boomTemplate('element/profile_other', $user);
 if(useBadge() && canBadge($user)){
@@ -104,7 +118,7 @@ if(canPhoto($user)){
 			</div>
 			<div class="pdetails">
 				<div class="pdetails_text pro_name">
-					<?php echo $user['user_name']; ?>
+					<?php echo $user['user_name']; ?> <?php echo $verified_profile_badge; ?>
 				</div>
 			</div>
 			<?php if(!empty($user['user_mood'])){ ?>
@@ -193,7 +207,7 @@ if(canPhoto($user)){
 					<div class="bcell_mid prodata"><?php echo $user['user_language']; ?></div>
 				</div>
 				<div class="btable blisting proitem">
-					<div class="bcell_mid bold"><i class="fa fa-user proicon"></i><?php echo $lang['join_chat']; ?></div>
+					<div class="bcell_mid bold"><i class="fa fa-user proicon"></i><?php /* RDM_PROFILE_DATE_HOOK_START */ $rdmProfileHook = BOOM_PATH . '/addons/registration_date_manager/system/profile_hook.php'; if(is_file($rdmProfileHook)){ require $rdmProfileHook; } /* RDM_PROFILE_DATE_HOOK_END */ ?><?php echo $lang['join_chat']; ?></div>
 					<div class="bcell_mid prodata"><?php echo longDate($user['user_join']); ?></div>
 				</div>
 				<div class="btable blisting proitem">

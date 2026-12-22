@@ -4,6 +4,15 @@ if(!defined('BOOM')){
 }
 ?>
 <div id="top_notify"></div>
+<div id="addon_page_host" class="addon_page_host" aria-hidden="true">
+    <section class="addon_page_shell back_box" role="dialog" aria-modal="true" aria-label="صفحة الإضافة">
+        <header class="addon_page_header bborder">
+            <div id="addon_page_heading" class="addon_page_heading">صفحة الإضافة</div>
+            <button type="button" class="addon_page_close" onclick="closeAddonFullPage();" aria-label="إغلاق الصفحة"><i class="fa fa-times"></i></button>
+        </header>
+        <div id="addon_page_content" class="addon_page_content"></div>
+    </section>
+</div>
 <div id="small_modal" class="small_modal_out modal_back">
 	<div id="small_modal_in" class="small_modal_in modal_in back_modal modal_pad">
 		<div class="modal_close close_modal">

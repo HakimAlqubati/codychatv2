@@ -27,17 +27,39 @@ start();
 		<option value="4"><?php echo $lang['staff']; ?></option>
 	</select>
 
-	<div class="cr_menu_card" style="margin-bottom:12px;">
-		<div class="cr_menu_row" style="cursor:default;">
+	<div class="cr_menu_card cr_search_filters" style="margin-bottom:12px;">
+		<label class="cr_menu_row cr_sfilter_row" for="usearch_online">
+			<span class="cr_mrow_ic ic_green"><i class="fa-solid fa-wifi"></i></span>
+			<span class="cr_mrow_title">المتصلون الآن فقط</span>
+			<span class="cr_uswitch">
+				<input id="usearch_online" type="checkbox" value="1" />
+				<span class="cr_uswitch_track"></span>
+			</span>
+		</label>
+
+		<div class="cr_menu_row cr_sfilter_row" style="cursor:default;">
+			<span class="cr_mrow_ic ic_blue"><i class="fa-solid fa-earth-americas"></i></span>
+			<span class="cr_mrow_title">الدولة</span>
+			<div class="cr_sfilter_val">
+				<select id="usearch_country" class="cr_sfilter_select">
+					<option value="" selected>جميع الدول (العالم)</option>
+					<?php echo listCountry(''); ?>
+				</select>
+			</div>
+		</div>
+
+		<div class="cr_menu_row cr_sfilter_row" style="cursor:default;">
 			<span class="cr_mrow_ic ic_orange"><i class="fa-solid fa-arrow-down-wide-short"></i></span>
 			<span class="cr_mrow_title">ترتيب النتائج</span>
-			<select id="usearch_order" style="border:none;background:transparent;color:var(--cr-text-muted);font-weight:700;font-size:12.5px;outline:none;">
-				<option value="0">ترتيب عشوائي</option>
-				<option value="1">الأحدث</option>
-				<option value="2">آخر نشاط</option>
-				<option value="3">الاسم</option>
-				<option value="4">الرتبة</option>
-			</select>
+			<div class="cr_sfilter_val">
+				<select id="usearch_order" class="cr_sfilter_select">
+					<option value="0">ترتيب عشوائي</option>
+					<option value="1">الأحدث</option>
+					<option value="2">آخر نشاط</option>
+					<option value="3">الاسم</option>
+					<option value="4">الرتبة</option>
+				</select>
+			</div>
 		</div>
 	</div>
 

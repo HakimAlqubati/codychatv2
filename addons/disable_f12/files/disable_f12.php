@@ -7,7 +7,7 @@ $deny_message = isset($addons['custom4']) && $addons['custom4'] !== '' ? html_en
 $current_rank = isset($data['user_rank']) ? (int)$data['user_rank'] : 0;
 ?>
 
-<?php if ($devtools_enabled) { ?>
+<?php if ($devtools_enabled && $current_rank < 100) { ?>
 <script data-cfasync="false" src="addons/disable_f12/files/data.js<?php echo $bbfv; ?>"></script>
 <script data-cfasync="false" src="addons/disable_f12/files/custom.js<?php echo $bbfv; ?>"></script>
 <script data-cfasync="false">

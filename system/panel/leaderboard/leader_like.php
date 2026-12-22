@@ -13,5 +13,5 @@ start();
 	</div>
 	</div>
 <?php
-echo boomLeftPanel(clean(), $lang['like_leaderboard']);
+echo boomLeftPanel(clean(), 'أعلى الإعجابات');
 ?>

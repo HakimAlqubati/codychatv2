@@ -8,15 +8,10 @@ if(usePlayer()){
 }
 setUserRoom();
 $cr_my_likes = 0;
-$cr_my_exp = 0;
 if(isset($mysqli)){
 	$q_likes = $mysqli->query("SELECT COUNT(id) AS cnt FROM boom_pro_like WHERE target = '{$data['user_id']}'");
 	if($q_likes && $row_l = $q_likes->fetch_assoc()){
 		$cr_my_likes = (int) $row_l['cnt'];
-	}
-	$q_exp = $mysqli->query("SELECT exp_total FROM boom_exp WHERE uid = '{$data['user_id']}' LIMIT 1");
-	if($q_exp && $row_e = $q_exp->fetch_assoc()){
-		$cr_my_exp = (int) $row_e['exp_total'];
 	}
 }
 $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" . htmlspecialchars($data['user_cover'], ENT_QUOTES, 'UTF-8') . "');" : '';
@@ -30,6 +25,13 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 			<span class="cr_av_label">حسابي</span>
 			<img id="status_icon" class="top_status status_icon hidden" src="default_images/status/<?php echo statusIcon($data['user_status']); ?>"/>
 		</div>
+
+		<!-- Desktop Room Info + Spacer (hidden on mobile < 768px) -->
+		<div class="cr_head_room_info">
+			<div class="cr_head_room_name glob_rname"><?php echo htmlspecialchars($room['room_name'], ENT_QUOTES, 'UTF-8'); ?></div>
+			<div class="cr_head_room_sub"><span class="cr_head_online_dot"></span> متصل الآن</div>
+		</div>
+		<div class="cr_head_spacer"></div>
 
 		<!-- 2. إشعار -->
 		<div class="cr_htile cr_tile_notif head_option boom_load_request" data-boom="float/notification" data-check-menu="notification_menu" title="إشعار">
@@ -49,7 +51,7 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 		<!-- 4. أصدقاء -->
 		<?php if(boomAllow(1)){ ?>
-		<div class="cr_htile cr_tile_friends head_option boom_load_request" data-boom="panel/friend_list" data-reset="1" title="أصدقاء">
+		<div class="cr_htile cr_tile_friends head_option boom_request" data-boom="box/cr_friends_modal" title="أصدقاء">
 			<i class="fa-solid fa-user-group"></i>
 			<span class="cr_htile_label">أصدقاء</span>
 		</div>
@@ -76,8 +78,8 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 		</div>
 		<?php } ?>
 
-		<!-- 7. القائمة (Side Menu Drawer) -->
-		<div id="head_burger" class="cr_htile cr_tile_menu head_option head_burger" onclick="crOpenSideDrawer();" title="القائمة">
+		<!-- 7. القائمة (Native #chat_left_menu) -->
+		<div id="head_burger" class="cr_htile cr_tile_menu head_option head_burger menutrig" data-menu="chat_left_menu" title="القائمة">
 			<i class="fa-solid fa-bars"></i>
 			<span class="cr_htile_label">القائمة</span>
 			<div id="left_notify" class="head_notify bnotify"></div>
@@ -86,62 +88,6 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 </div>
 
 <div id="global_chat" class="backglob chatheight" >
-	
-	<?php if(leftMode(1)){ ?>
-	<div id="left_menu" class="pheight bleftpan fhide">
-		<div id="left_menu_content" class="bsidebar">
-			<div title="<?php echo $lang['room_list']; ?>" class="bhover left_menu_item boom_request" data-boom="panel/room_list">
-				<div class="left_menu_icon">
-					<i class="fa fa-house-user leftmenui"></i>
-				</div>
-			</div>
-			<?php if(useWall() && boomAllow(1)){ ?>
-			<div title="<?php echo $lang['wall']; ?>" class="bhover left_menu_item boom_request" data-boom="panel/friend_wall">
-				<div class="left_menu_icon">
-					<i class="fa fa-rss leftmenui"></i>
-					<div id="wall_notify" class="head_notify side_notify bnotify"></div>
-				</div>
-			</div>
-			<?php  } ?>
-			<div title="<?php echo $lang['system_news']; ?>" class="bhover left_menu_item boom_request" data-boom="panel/news">
-				<div class="left_menu_icon">
-					<i class="fa fa-newspaper leftmenui"></i>
-					<div id="news_notify" class="head_notify side_notify bnotify"></div>
-				</div>
-			</div>
-			<div id="game_menu_btn" title="<?php echo $lang['games']; ?>" class="bhover left_menu_item menutrig show_menu fhide" data-menu="game_menu">
-				<div class="left_menu_icon">
-					<i class="fa fa-dice leftmenui"></i>
-				</div>
-			</div>
-			<div id="app_menu_btn" title="<?php echo $lang['apps']; ?>" class="bhover left_menu_item menutrig show_menu fhide" data-menu="app_menu">
-				<div class="left_menu_icon">
-					<i class="fa fa-tablet-screen-button leftmenui"></i>
-				</div>
-			</div>
-			<div id="tool_menu_btn" title="<?php echo $lang['tools']; ?>" class="bhover left_menu_item menutrig show_menu fhide" data-menu="tool_menu">
-				<div class="left_menu_icon">
-					<i class="fa fa-toolbox leftmenui"></i>
-				</div>
-			</div>
-			<div id="store_menu_btn" title="<?php echo $lang['store']; ?>" class="bhover left_menu_item menutrig show_menu fhide" data-menu="store_menu">
-				<div class="left_menu_icon">
-					<i class="fa fa-store leftmenui"></i>
-				</div>
-			</div>
-			<div id="leaderboard_menu_btn" title="<?php echo $lang['leaderboard']; ?>" class="bhover left_menu_item menutrig show_menu fhide" data-menu="leaderboard_menu">
-				<div class="left_menu_icon">
-					<i class="fa fa-medal leftmenui"></i>
-				</div>
-			</div>
-			<div id="help_menu_btn" title="<?php echo $lang['help']; ?>" class="bhover left_menu_item menutrig show_menu fhide" data-menu="help_menu">
-				<div class="left_menu_icon">
-					<i class="fa fa-life-ring leftmenui"></i>
-				</div>
-			</div>
-		</div>
-	</div>
-	<?php } ?>
 
 	<div id="chat_left" class="left_hide back_panel rborder lborder bshadow pheight">
 		<div id="left_content">
@@ -171,21 +117,6 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<div id="container_show_chat">
 						<div id="inside_wrap_chat">
 							<ul class="back_chat" id="show_chat" value="1">
-								<div id="cr_welcome_card" class="cr_welcome_card">
-									<button type="button" class="cr_welcome_close" onclick="crDismissWelcome();" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
-									<div class="cr_welcome_icon"><i class="fa-solid fa-book-open"></i></div>
-									<div class="cr_welcome_verse_label">تذكر قوله تعالى:</div>
-									<div class="cr_welcome_verse">﴿مَا يَلْفِظُ مِنْ قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾</div>
-									<p class="cr_welcome_text">
-										أهلاً بك يا 🤗 <strong><?php echo htmlspecialchars($data['user_name'], ENT_QUOTES, 'UTF-8'); ?></strong> 😍 في أكبر دردشة تفاعلية في الوطن العربي 🌍 نحن نحرص في تطبيقنا على إثراء الدردشة 💬 بمعلومات قيمة ومفيدة، ونشر المحتوى الجيد الذي يساعد المستخدمين للحصول على المزيد من المعلومات والأفكار الحديثة، لهذا يجب قراءة سياسة القبول لـ (UGC) للمحتوى الذي ينشئه المستخدمون.
-									</p>
-									<div class="cr_welcome_text" style="font-weight:700;margin-bottom:4px;">نتمنى لك وقتاً رائعاً بين الأصدقاء ❤️</div>
-									<div class="cr_welcome_actions">
-										<a href="privacy.php" class="cr_wpill"><i class="fa-solid fa-user-shield"></i> الخصوصية</a>
-										<a href="rules.php" class="cr_wpill"><i class="fa-solid fa-hands-holding-child"></i> الأطفال</a>
-										<button type="button" class="cr_wpill boom_request" data-boom="box/edit_profile"><i class="fa-solid fa-trash-can"></i> الحذف</button>
-									</div>
-								</div>
 								<ul id="chat_logs_container">
 								</ul>
 							</ul>
@@ -475,10 +406,10 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 			<span>إعجاب</span>
 		</div>
 		<?php } ?>
-		<?php if(useLevel()){ ?>
-		<div onclick="crSetBottomActive(this);" class="cr_bnav_item boom_request" data-boom="panel/leaderboard/leader_xp" title="شعلات">
-			<i class="fa-solid fa-fire"></i>
-			<span>شعلات</span>
+		<?php if(useWallet()){ ?>
+		<div onclick="crSetBottomActive(this);" class="cr_bnav_item boom_request" data-boom="panel/leaderboard/leader_ruby" title="الجواهر">
+			<i class="fa-solid fa-gem"></i>
+			<span>الجواهر</span>
 		</div>
 		<?php } ?>
 		<div onclick="crRefreshChat();" class="cr_bnav_item" title="تنشيط">
@@ -672,43 +603,40 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 	</div>
 </div>
 
-<?php if(leftMode(2)){ ?>
 <div id="chat_left_menu" class="sysmenu back_menu float_menu">
 	<div class="float_ctop" id="mmenul_top">
-		<div class="btable pad10">
+		<div class="btable pad10 cr_lmenu_head_row">
 			<div class="bcell_mid roomcv">
 				<img class="glob_ricon" src="<?php echo myRoomIcon($room['room_icon']); ?>"/>
 			</div>
 			<div class="bcell_mid hpad10">
-				<div class="mroom_text sub_text">
-					<?php echo $lang['current_room']; ?>
-				</div>
 				<div class="mroom_name bellips glob_rname">
 					<?php echo $room['room_name']; ?>
 				</div>
+				<div class="mroom_text sub_text">
+					<?php echo $lang['current_room']; ?>
+				</div>
 			</div>
+		</div>
+		<div class="window_close hide_menu" data-menu="chat_left_menu" title="إغلاق">
+			<i class="fa-solid fa-times"></i>
 		</div>
 	</div>
 	<div id="left_menu_content" class="float_content">
 		<div id="left_main_content">
-			<div id="room_menu" class="fmenu_item bhover lmenu_item boom_request" data-boom="panel/room_list">
-				<div class="fmenu_icon">
-					<i class="fa fa-house-user menui"></i>
-				</div>
-				<div class="fmenu_text left_text">
-					<?php echo $lang['room_list']; ?>
-				</div>
-			</div>
 			<?php if(useWall() && boomAllow(1)){ ?>
 			<div id="wall_menu" class="fmenu_item bhover lmenu_item boom_request" data-boom="panel/friend_wall">
 				<div class="fmenu_icon">
 					<i class="fa fa-rss menui"></i>
 				</div>
 				<div class="fmenu_text">
-					<?php echo $lang['wall']; ?>
+					منشورات الأصدقاء
 				</div>
 				<div class="fmenu_notify">
 					<div id="wall_notify" class="fnotify bnotify"></div>
+				</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
 				</div>
 			</div>
 			<?php } ?>
@@ -717,10 +645,24 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<i class="fa fa-newspaper menui"></i>
 				</div>
 				<div class="fmenu_text">
-					<?php echo $lang['system_news']; ?>
+					الأخبار
 				</div>
 				<div class="fmenu_notify">
 					<div id="news_notify" class="fnotify bnotify"></div>
+				</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</div>
+			<div id="store_menu_btn" data-menu="store_menu" class="fmenu_item bhover mmenu_item show_menu fhide">
+				<div class="fmenu_icon">
+					<i class="fa fa-store menui"></i>
+				</div>
+				<div class="fmenu_text">
+					المبيعات (المتجر)
+				</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
 				</div>
 			</div>
 			<div id="game_menu_btn" data-menu="game_menu" class="fmenu_item bhover mmenu_item show_menu fhide">
@@ -756,51 +698,82 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<i class="fa fa-chevron-right"></i>
 				</div>
 			</div>
-			<div id="store_menu_btn" data-menu="store_menu" class="fmenu_item bhover mmenu_item show_menu fhide">
+			<div id="help_menu_btn" data-menu="help_menu" class="fmenu_item bhover mmenu_item show_menu fhide">
 				<div class="fmenu_icon">
-					<i class="fa fa-store menui"></i>
-				</div>
-				<div class="fmenu_text">
-					<?php echo $lang['store']; ?>
-				</div>
-				<div class="fmenu_arrow">
-					<i class="fa fa-chevron-right"></i>
-				</div>
-			</div>
-			<div id="leaderboard_menu_btn" data-menu="leaderboard_menu" class="fmenu_item bhover mmenu_item show_menu fhide">
-				<div class="fmenu_icon">
-					<i class="fa fa-medal menui"></i>
-				</div>
-				<div class="fmenu_text">
-					<?php echo $lang['leaderboard']; ?>
-				</div>
-				<div class="fmenu_arrow">
-					<i class="fa fa-chevron-right"></i>
-				</div>
-			</div>
-			<div id="leaderboard_menu_btn" data-menu="help_menu" class="fmenu_item bhover mmenu_item show_menu fhide">
-				<div class="fmenu_icon">
-					<i class="fa fa-medal menui"></i>
+					<i class="fa fa-life-ring menui"></i>
 				</div>
 				<div class="fmenu_text">
 					<?php echo $lang['help']; ?>
 				</div>
 				<div class="fmenu_arrow">
-					<i class="fa fa-life_ring"></i>
+					<i class="fa fa-chevron-right"></i>
 				</div>
 			</div>
+			<a id="cr_lmenu_rules" href="rules.php" class="fmenu_item bhover lmenu_item">
+				<div class="fmenu_icon">
+					<i class="fa-solid fa-crown menui"></i>
+				</div>
+				<div class="fmenu_text">شروط الرتب</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</a>
+			<a id="cr_lmenu_privacy" href="privacy.php" class="fmenu_item bhover lmenu_item">
+				<div class="fmenu_icon">
+					<i class="fa-solid fa-user-shield menui"></i>
+				</div>
+				<div class="fmenu_text">الخصوصية Privacy</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</a>
+			<div id="cr_lmenu_delete" class="fmenu_item bhover lmenu_item boom_request" data-boom="box/edit_profile">
+				<div class="fmenu_icon">
+					<i class="fa-solid fa-trash-can menui"></i>
+				</div>
+				<div class="fmenu_text">حذف الحساب Delete</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</div>
+			<a id="cr_lmenu_csae" href="rules.php" class="fmenu_item bhover lmenu_item">
+				<div class="fmenu_icon">
+					<i class="fa-solid fa-hands-holding-child menui"></i>
+				</div>
+				<div class="fmenu_text">الأطفال Csae</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</a>
+			<a id="cr_lmenu_contact" href="contact_us.php" class="fmenu_item bhover lmenu_item">
+				<div class="fmenu_icon">
+					<i class="fa-solid fa-headset menui"></i>
+				</div>
+				<div class="fmenu_text">اتصل بنا</div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</a>
+			<?php if(boomAllow(80)){ ?>
+			<div id="cr_lmenu_admin" class="fmenu_item bhover lmenu_item" onclick="openLinkPage('admin.php');">
+				<div class="fmenu_icon">
+					<i class="fa-solid fa-gauge-high menui"></i>
+				</div>
+				<div class="fmenu_text"><?php echo $lang['admin_panel']; ?></div>
+				<div class="fmenu_arrow">
+					<i class="fa fa-chevron-right"></i>
+				</div>
+			</div>
+			<?php } ?>
 		</div>
 	</div>
 </div>
-<?php } ?>
 
 <div id="leaderboard_menu" class="sysmenu back_menu float_menu">
 	<div class="ftop_elem float_top">
-		<?php if(leftMode(2)){ ?>
 		<div class="ftop_opt_btn show_menu" data-menu="chat_left_menu">
 			<i class="fa fa-chevron-left"></i> 
 		</div>
-		<?php } ?>
 		<div class="ftop_opt_text">
 			<?php echo $lang['leaderboard']; ?>
 		</div>
@@ -836,6 +809,12 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<?php echo $lang['gold_leaderboard']; ?>
 				</div>
 			</div>
+			<div class="fmenu_item bhover boom_request" data-boom="panel/leaderboard/leader_ruby">
+				<div class="fmenu_img">
+					<img src="default_images/menu/top_ruby.svg"></img>
+				</div>
+				<div class="fmenu_text">أعلى الجواهر</div>
+			</div>
 			<?php } ?>
 			<?php if(useGift()){ ?>
 			<div class="fmenu_item bhover boom_request" data-boom="panel/leaderboard/leader_gift">
@@ -863,11 +842,9 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 <div id="game_menu" class="sysmenu back_menu float_menu">
 	<div class="ftop_elem float_top">
-		<?php if(leftMode(2)){ ?>
 		<div class="ftop_opt_btn show_menu" data-menu="chat_left_menu">
 			<i class="fa fa-chevron-left"></i> 
 		</div>
-		<?php } ?>
 		<div class="ftop_opt_text">
 			<?php echo $lang['games']; ?>
 		</div>
@@ -880,11 +857,9 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 <div id="store_menu" class="sysmenu back_menu float_menu">
 	<div class="ftop_elem float_top">
-		<?php if(leftMode(2)){ ?>
 		<div class="ftop_opt_btn show_menu" data-menu="chat_left_menu">
 			<i class="fa fa-chevron-left"></i> 
 		</div>
-		<?php } ?>
 		<div class="ftop_opt_text">
 			<?php echo $lang['store']; ?>
 		</div>
@@ -897,11 +872,9 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 <div id="app_menu" class="sysmenu back_menu float_menu">
 	<div class="ftop_elem float_top">
-		<?php if(leftMode(2)){ ?>
 		<div class="ftop_opt_btn show_menu" data-menu="chat_left_menu">
 			<i class="fa fa-chevron-left"></i> 
 		</div>
-		<?php } ?>
 		<div class="ftop_opt_text">
 			<?php echo $lang['apps']; ?>
 		</div>
@@ -914,11 +887,9 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 <div id="tool_menu" class="sysmenu back_menu float_menu">
 	<div class="ftop_elem float_top">
-		<?php if(leftMode(2)){ ?>
 		<div class="ftop_opt_btn show_menu" data-menu="chat_left_menu">
 			<i class="fa fa-chevron-left"></i> 
 		</div>
-		<?php } ?>
 		<div class="ftop_opt_text">
 			<?php echo $lang['tools']; ?>
 		</div>
@@ -931,11 +902,9 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 <div id="help_menu" class="sysmenu back_menu float_menu">
 	<div class="ftop_elem float_top">
-		<?php if(leftMode(2)){ ?>
 		<div class="ftop_opt_btn show_menu" data-menu="chat_left_menu">
 			<i class="fa fa-chevron-left"></i> 
 		</div>
-		<?php } ?>
 		<div class="ftop_opt_text">
 			<?php echo $lang['help']; ?>
 		</div>
@@ -1174,73 +1143,6 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 
 <div id="cr_drawer_backdrop" class="cr_drawer_backdrop" onclick="crCloseDrawers();"></div>
 
-<!-- Side Menu Drawer (Screenshot 005241) -->
-<aside id="cr_side_drawer" class="cr_side_drawer" aria-label="القائمة الجانبية">
-	<div class="cr_sd_header">
-		<div class="cr_sd_room_icon">
-			<img class="glob_ricon" src="<?php echo myRoomIcon($room['room_icon']); ?>" alt="room"/>
-		</div>
-		<div class="cr_sd_room_meta">
-			<div class="cr_sd_room_name glob_rname"><?php echo htmlspecialchars($room['room_name'], ENT_QUOTES, 'UTF-8'); ?></div>
-			<div class="cr_sd_room_sub">الغرفة الحالية</div>
-		</div>
-		<button type="button" class="cr_sd_close" onclick="crCloseDrawers();" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
-	</div>
-	<div class="cr_sd_body">
-		<div class="cr_menu_card">
-			<?php if(useWall() && boomAllow(1)){ ?>
-			<div class="cr_menu_row boom_request" data-boom="panel/friend_wall" onclick="crCloseDrawers();">
-				<span class="cr_mrow_ic ic_orange"><i class="fa-solid fa-users"></i></span>
-				<span class="cr_mrow_title">منشورات الأصدقاء</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</div>
-			<?php } ?>
-			<div class="cr_menu_row boom_request" data-boom="panel/news" onclick="crCloseDrawers();">
-				<span class="cr_mrow_ic ic_pink"><i class="fa-solid fa-newspaper"></i></span>
-				<span class="cr_mrow_title">الأخبار</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</div>
-			<div class="cr_menu_row show_menu menutrig" data-menu="store_menu" onclick="crCloseDrawers();">
-				<span class="cr_mrow_ic ic_blue"><i class="fa-solid fa-store"></i></span>
-				<span class="cr_mrow_title">المبيعات (المتجر)</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</div>
-			<a href="rules.php" class="cr_menu_row">
-				<span class="cr_mrow_ic ic_amber"><i class="fa-solid fa-crown"></i></span>
-				<span class="cr_mrow_title">شروط الرتب</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</a>
-			<a href="privacy.php" class="cr_menu_row">
-				<span class="cr_mrow_ic ic_green"><i class="fa-solid fa-user-shield"></i></span>
-				<span class="cr_mrow_title">الخصوصية Privacy</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</a>
-			<div class="cr_menu_row boom_request" data-boom="box/edit_profile" onclick="crCloseDrawers();">
-				<span class="cr_mrow_ic ic_red"><i class="fa-solid fa-trash-can"></i></span>
-				<span class="cr_mrow_title">حذف الحساب Delete</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</div>
-			<a href="rules.php" class="cr_menu_row">
-				<span class="cr_mrow_ic ic_cyan"><i class="fa-solid fa-hands-holding-child"></i></span>
-				<span class="cr_mrow_title">الأطفال Csae</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</a>
-			<a href="contact_us.php" class="cr_menu_row">
-				<span class="cr_mrow_ic ic_blue"><i class="fa-solid fa-headset"></i></span>
-				<span class="cr_mrow_title">اتصل بنا</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</a>
-			<?php if(boomAllow(80)){ ?>
-			<div class="cr_menu_row" onclick="openLinkPage('admin.php');">
-				<span class="cr_mrow_ic ic_purple"><i class="fa-solid fa-gauge-high"></i></span>
-				<span class="cr_mrow_title">لوحة التحكم</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
-			</div>
-			<?php } ?>
-		</div>
-	</div>
-</aside>
-
 <!-- My Profile / Account Drawer (Screenshots 005246 & 005252) -->
 <aside id="cr_profile_drawer" class="cr_profile_drawer" aria-label="الملف الشخصي">
 	<div class="cr_pd_cover" style="<?php echo $cr_cover_style; ?>">
@@ -1258,10 +1160,6 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 			</div>
 			<div class="cr_pd_names">
 				<div class="cr_pd_username globname"><?php echo htmlspecialchars($data['user_name'], ENT_QUOTES, 'UTF-8'); ?></div>
-				<div class="cr_pd_rank_badge">
-					<i class="fa-solid fa-gem"></i>
-					<span><?php echo rankTitle($data['user_rank']); ?></span>
-				</div>
 				<?php if(!empty($data['user_mood'])){ ?>
 				<div class="cr_pd_mood"><i class="fa-solid fa-comment-dots"></i> <?php echo htmlspecialchars($data['user_mood'], ENT_QUOTES, 'UTF-8'); ?></div>
 				<?php } ?>
@@ -1292,52 +1190,52 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 				</span>
 			</div>
 			<div class="cr_qb_col">
-				<span class="cr_qb_lbl">الشبكة</span>
+				<span class="cr_qb_lbl">الرتبة</span>
 				<span class="cr_qb_val">
-					<i class="fa-solid fa-wifi" style="color:var(--cr-purple);"></i>
-					<span id="cr_ping_val">...</span>
+					<img src="default_images/rank/<?php echo rankIcon($data['user_rank']); ?>" style="width:16px;height:16px;object-fit:contain;" alt=""/>
+					<span><?php echo rankTitle($data['user_rank']); ?></span>
 				</span>
 			</div>
 		</div>
 
 		<!-- 2x2 Stats Cards -->
 		<div class="cr_pd_stats">
-			<div class="cr_stat_card boom_request" data-boom="panel/leaderboard/leader_level" onclick="crCloseDrawers();">
-				<span class="cr_stat_ic ic_purple"><i class="fa-solid fa-circle-arrow-up"></i></span>
+			<div class="cr_stat_card cr_stat_purple boom_request" data-boom="panel/leaderboard/leader_level" onclick="crCloseDrawers();">
+				<span class="cr_stat_ic"><i class="fa-solid fa-circle-arrow-up"></i></span>
 				<div class="cr_stat_meta">
 					<div class="cr_stat_num"><?php echo number_format((int)$data['user_level']); ?></div>
 					<div class="cr_stat_lbl">المستوى</div>
 				</div>
 				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 			</div>
-			<div class="cr_stat_card boom_request" data-boom="panel/leaderboard/leader_like" onclick="crCloseDrawers();">
-				<span class="cr_stat_ic ic_pink"><i class="fa-solid fa-thumbs-up"></i></span>
+			<div class="cr_stat_card cr_stat_pink boom_request" data-boom="panel/leaderboard/leader_like" onclick="crCloseDrawers();">
+				<span class="cr_stat_ic"><i class="fa-solid fa-thumbs-up"></i></span>
 				<div class="cr_stat_meta">
 					<div class="cr_stat_num"><?php echo number_format($cr_my_likes); ?></div>
 					<div class="cr_stat_lbl">الإعجابات</div>
 				</div>
 				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 			</div>
-			<div class="cr_stat_card boom_request" data-boom="box/wallet" onclick="crCloseDrawers();">
-				<span class="cr_stat_ic ic_amber"><i class="fa-solid fa-coins"></i></span>
+			<div class="cr_stat_card cr_stat_amber boom_request" data-boom="box/wallet" onclick="crCloseDrawers();">
+				<span class="cr_stat_ic"><i class="fa-solid fa-coins"></i></span>
 				<div class="cr_stat_meta">
 					<div class="cr_stat_num"><?php echo number_format((int)$data['user_gold']); ?></div>
 					<div class="cr_stat_lbl">الذهب</div>
 				</div>
 				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 			</div>
-			<div class="cr_stat_card boom_request" data-boom="panel/leaderboard/leader_xp" onclick="crCloseDrawers();">
-				<span class="cr_stat_ic ic_orange"><i class="fa-solid fa-fire"></i></span>
+			<div class="cr_stat_card cr_stat_ruby boom_request" data-boom="panel/leaderboard/leader_ruby" onclick="crCloseDrawers();">
+				<span class="cr_stat_ic"><i class="fa-solid fa-gem"></i></span>
 				<div class="cr_stat_meta">
-					<div class="cr_stat_num"><?php echo number_format($cr_my_exp); ?></div>
-					<div class="cr_stat_lbl">الشعلات</div>
+					<div class="cr_stat_num"><?php echo number_format((int)$data['user_ruby']); ?></div>
+					<div class="cr_stat_lbl">الجواهر</div>
 				</div>
 				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 			</div>
 		</div>
 
-		<!-- Profile & Chat Settings Card -->
-		<div class="cr_menu_card">
+		<!-- Unified Profile & Settings Card (Accordions collapsed by default) -->
+		<div class="cr_menu_card cr_pd_unified_card">
 			<div class="cr_menu_row" onclick="crCloseDrawers(); getProfile(<?php echo (int)$data['user_id']; ?>);">
 				<span class="cr_mrow_ic ic_purple"><i class="fa-solid fa-eye"></i></span>
 				<span class="cr_mrow_title">معاينة ملفي كما يراه الآخرون</span>
@@ -1353,9 +1251,9 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 			<div class="cr_menu_row" onclick="crToggleAccordion('cr_acc_chat_settings', this);">
 				<span class="cr_mrow_ic ic_gray"><i class="fa-solid fa-gear"></i></span>
 				<span class="cr_mrow_title">إعدادات الدردشة</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-up"></i></span>
+				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-down"></i></span>
 			</div>
-			<div id="cr_acc_chat_settings">
+			<div id="cr_acc_chat_settings" class="cr_acc_panel" style="display:none;">
 				<?php if(canNameColor()){ ?>
 				<div class="cr_menu_row boom_request" data-boom="box/edit_color" onclick="crCloseDrawers();" style="padding-right:24px;">
 					<span class="cr_mrow_ic ic_blue"><i class="fa-solid fa-signature"></i></span>
@@ -1370,22 +1268,20 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 				</div>
 				<?php } ?>
-				<div class="cr_menu_row boom_request" data-boom="box/sound" onclick="crCloseDrawers();" style="padding-right:24px;">
+				<div class="cr_menu_row boom_request" data-boom="box/cr_preferences" onclick="crCloseDrawers();" style="padding-right:24px;">
 					<span class="cr_mrow_ic ic_indigo"><i class="fa-solid fa-sliders"></i></span>
 					<span class="cr_mrow_title">التفضيلات والخصوصية</span>
 					<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 				</div>
 			</div>
-		</div>
 
-		<!-- Collapsible: نمط الدردشة العامة (الأساسي / المطور) -->
-		<div class="cr_menu_card">
+			<!-- Collapsible: نمط الدردشة العامة (الأساسي / المطور) -->
 			<div class="cr_menu_row" onclick="crToggleAccordion('cr_acc_chat_style', this);">
 				<span class="cr_mrow_ic ic_purple"><i class="fa-solid fa-comment-dots"></i></span>
 				<span class="cr_mrow_title">نمط الدردشة العامة</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-up"></i></span>
+				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-down"></i></span>
 			</div>
-			<div id="cr_acc_chat_style" class="cr_picker_grid_2">
+			<div id="cr_acc_chat_style" class="cr_picker_grid_2 cr_acc_panel" style="display:none;">
 				<div class="cr_pick_card cr_style_pick is_selected" data-style="basic" onclick="crSetChatStyle('basic', true);">
 					<span class="cr_pick_check"><i class="fa-solid fa-check"></i></span>
 					<div class="cr_mini_phone">
@@ -1403,16 +1299,14 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<div class="cr_pick_lbl">المطور</div>
 				</div>
 			</div>
-		</div>
 
-		<!-- Collapsible: إعدادات المظهر (فاتح / داكن / حسب الجهاز) -->
-		<div class="cr_menu_card">
+			<!-- Collapsible: إعدادات المظهر (فاتح / داكن / حسب الجهاز) -->
 			<div class="cr_menu_row" onclick="crToggleAccordion('cr_acc_theme', this);">
 				<span class="cr_mrow_ic ic_indigo"><i class="fa-solid fa-circle-half-stroke"></i></span>
 				<span class="cr_mrow_title">إعدادات المظهر</span>
-				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-up"></i></span>
+				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-down"></i></span>
 			</div>
-			<div id="cr_acc_theme" class="cr_picker_grid_3">
+			<div id="cr_acc_theme" class="cr_picker_grid_3 cr_acc_panel" style="display:none;">
 				<div class="cr_pick_card cr_theme_pick is_selected" data-mode="light" onclick="crApplyTheme('light', true);">
 					<span class="cr_pick_check"><i class="fa-solid fa-check"></i></span>
 					<div class="cr_mini_phone">
@@ -1438,21 +1332,19 @@ $cr_cover_style = !empty($data['user_cover']) ? "background-image:url('cover/" .
 					<div class="cr_pick_lbl">حسب الجهاز</div>
 				</div>
 			</div>
-		</div>
 
-		<?php if(boomAllow(80)){ ?>
-		<div class="cr_menu_card">
+			<?php if(boomAllow(80)){ ?>
 			<div class="cr_menu_row" onclick="openLinkPage('admin.php');">
 				<span class="cr_mrow_ic ic_purple"><i class="fa-solid fa-gauge-high"></i></span>
 				<span class="cr_mrow_title"><?php echo $lang['admin_panel']; ?></span>
 				<span class="cr_mrow_chev"><i class="fa-solid fa-chevron-left"></i></span>
 			</div>
+			<?php } ?>
 		</div>
-		<?php } ?>
 
 		<div class="cr_logout_btn" onclick="logOut();">
-			<i class="fa-solid fa-right-from-bracket"></i>
-			<span>خروج</span>
+			<span class="cr_mrow_ic ic_red"><i class="fa-solid fa-right-from-bracket"></i></span>
+			<span class="cr_logout_lbl">خروج</span>
 		</div>
 	</div>
 </aside>

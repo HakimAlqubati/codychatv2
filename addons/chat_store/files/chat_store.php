@@ -236,7 +236,7 @@ if ($csStoreLifecycleActive && isset($data, $mysqli) && is_array($data) && !empt
 	$(document).ready(function() {
 		boomAddCss('addons/chat_store/files/store.css');
 		boomAddCss('addons/chat_store/files/vendor/spectrum.css');
-		<?php if ($data['user_prim'] > 0) { ?>
+		<?php if (!empty($data['user_prim']) && (int)$data['user_prim'] > 0) { ?>
 			$("<div onclick='showPrimOptions();' class='head_option'><i class='fa fa-cogs'></i><p style='font-size: 11px;'> Prem. </p></div>").insertBefore("#get_private");
 		<?php } ?>
 		$("<div onclick='showTopLevels();' class='chat_footer_item'><i class='i_btm fa fa-diamond'></i></div>").insertBefore("#dpriv");

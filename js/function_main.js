@@ -1321,6 +1321,8 @@ searchUser = function(){
 			query: $('#usearch_input').val(),
 			type: $('#usearch_type').val(),
 			order: $('#usearch_order').val(),
+			online: $('#usearch_online').is(':checked') ? 1 : 0,
+			country: $('#usearch_country').val() || '',
 			}, function(response) {
 				$('#usearch_result').fadeIn();
 				$("#usearch_result").html(response);
@@ -1699,7 +1701,7 @@ $(document).ready(function(){
 		hidePostEmoticon()
 	});
 	
-	$(document).on('change', '#usearch_type, #usearch_order', function() {
+	$(document).on('change', '#usearch_type, #usearch_order, #usearch_online, #usearch_country', function() {
 		var evSearchVal = $(this).val();
 		searchUser();
 	});

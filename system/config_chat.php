@@ -35,6 +35,9 @@ if(!validSession()){
 	die();
 }
 
+$fpRuntime = BOOM_PATH . '/addons/finger_print/system/runtime.php';
+if (is_file($fpRuntime)) { require_once $fpRuntime; if (function_exists('fpRuntimeGuard')) fpRuntimeGuard(); }
+
 $room = roomDetails($data['user_roomid']);
 if(empty($room)){
 	echo boomJson(array("check" => 99));

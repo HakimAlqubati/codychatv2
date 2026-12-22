@@ -13,6 +13,26 @@ if(!canEditUser($user, 70)){
 	die();
 }
 $music = userProfileMusic($user);
+$verification_inline_allowed = false;
+$verification_inline_type = 0;
+$verification_inline_name = '';
+$verification_inline_blue = false;
+$verification_inline_gold = false;
+$verification_addon = $mysqli->query("SELECT addons_access FROM boom_addons WHERE addons='verification_badge' LIMIT 1");
+if($verification_addon && $verification_addon->num_rows > 0 && canManageAddons() && (int)$data['user_rank'] >= 90 && canEditUser($user, 70)){
+    $verification_addon_row = $verification_addon->fetch_assoc();
+    if(boomAllow((int)$verification_addon_row['addons_access'])){
+        $verification_inline_allowed = true;
+        $verification_stmt = $mysqli->prepare("SELECT v.type_id,t.type_name FROM boom_verification_users v INNER JOIN boom_verification_types t ON t.type_id=v.type_id WHERE v.user_id=? AND t.active=1 LIMIT 1");
+        if($verification_stmt){$verification_stmt->bind_param('i',$user['user_id']);$verification_stmt->execute();$verification_result=$verification_stmt->get_result();$verification_row=$verification_result?$verification_result->fetch_assoc():null;if($verification_row){$verification_inline_type=(int)$verification_row['type_id'];$verification_inline_name=(string)$verification_row['type_name'];}$verification_stmt->close();}
+        if((int)$data['user_rank'] >= 100){$verification_inline_blue=true;$verification_inline_gold=true;}
+        else{
+            $permission_stmt=$mysqli->prepare("SELECT allowed_types FROM boom_verification_permissions WHERE rank_value=? LIMIT 1");
+            if($permission_stmt){$actorRank=(int)$data['user_rank'];$permission_stmt->bind_param('i',$actorRank);$permission_stmt->execute();$permission_result=$permission_stmt->get_result();$permission_row=$permission_result?$permission_result->fetch_assoc():null;$permission_stmt->close();if($permission_row){$allowedTypes=json_decode((string)$permission_row['allowed_types'],true);if(is_array($allowedTypes)){$allowedTypes=array_map('intval',$allowedTypes);$verification_inline_blue=in_array(1,$allowedTypes,true);$verification_inline_gold=in_array(2,$allowedTypes,true);}}}
+        }
+        if(!$verification_inline_blue && !$verification_inline_gold && $verification_inline_type===0)$verification_inline_allowed=false;
+    }
+}
 start();
 ?>
 <div class="modal_wrap_top pro_top  profile_background <?php echo coverClass($user); ?>" <?php echo getCover($user); ?>>
@@ -94,6 +114,18 @@ start();
 			<div class="bcell_mid"><i class="fa fa-check-circle proicon"></i><?php echo $lang['edit_auth']; ?></div>
 		</div>
 		<?php } ?>
+		<?php if($verification_inline_allowed){ ?>
+		<div class="btable blisting proitem verification-inline-row" data-verification-target="<?php echo (int)$user['user_id']; ?>">
+			<div class="bcell_mid"><i class="fa fa-certificate proicon"></i> شارة التوثيق</div>
+			<div class="bcell_mid verification-inline-control"><select class="full_input" id="verification_badge_choice_<?php echo (int)$user['user_id']; ?>">
+				<?php if($verification_inline_type>2){ ?><option value="custom" selected disabled>شارة مخصصة حالياً: <?php echo htmlspecialchars($verification_inline_name,ENT_QUOTES,'UTF-8'); ?></option><?php } elseif($verification_inline_type===1 && !$verification_inline_blue){ ?><option value="current" selected disabled>مؤكد أزرق (حالي)</option><?php } elseif($verification_inline_type===2 && !$verification_inline_gold){ ?><option value="current" selected disabled>مؤكد ذهبي (حالي)</option><?php } ?>
+				<option value="0" <?php echo $verification_inline_type===0?'selected':''; ?>>لا شيء</option>
+				<?php if($verification_inline_blue){ ?><option value="1" <?php echo $verification_inline_type===1?'selected':''; ?>>مؤكد أزرق</option><?php } ?>
+				<?php if($verification_inline_gold){ ?><option value="2" <?php echo $verification_inline_type===2?'selected':''; ?>>مؤكد ذهبي</option><?php } ?>
+			</select></div>
+			<button type="button" class="button theme_btn verification-inline-save" data-target="<?php echo (int)$user['user_id']; ?>">حفظ</button>
+		</div>
+		<?php } ?>
 		<?php if(canModifyName($user)){ ?>
 		<div class="btable blisting proitem boom_request" data-boom="box/admin_edit_name" data-target="<?php echo $user['user_id']; ?>">
 			<div class="bcell_mid"><i class="fa fa-edit proicon"></i><?php echo $lang['edit_username']; ?></div>
@@ -151,6 +183,11 @@ start();
 		<?php } ?>
 	</div>
 </div>
+
+<?php if($verification_inline_allowed){ ?>
+<style>.verification-inline-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.verification-inline-control{flex:1;min-width:145px}.verification-inline-control select{width:100%;min-height:34px}</style>
+<script data-cfasync="false">(function($){$(document).off('click.verificationInline','.verification-inline-save').on('click.verificationInline','.verification-inline-save',function(){var target=parseInt($(this).attr('data-target'),10)||0;var select=document.getElementById('verification_badge_choice_'+target);var choice=select?String(select.value):'';if(!target||!select||choice==='custom'||choice==='current'){callError('اختر إحدى حالات التوثيق المتاحة أولاً.');return;}var payload={action:choice==='0'?'revoke':'assign',user_id:target,token:utk};if(choice!=='0')payload.type_id=parseInt(choice,10)||0;var button=$(this).prop('disabled',true);$.post('addons/verification_badge/system/action.php',payload,function(r){if(r&&r.ok){callSuccess(r.message||'تم تحديث شارة التوثيق.');getProfile(target);}else{callError((r&&r.message)||'تعذر تحديث شارة التوثيق.');}},'json').fail(function(){callError(system.error);}).always(function(){button.prop('disabled',false);});});})(jQuery);</script>
+<?php } ?>
 <?php
 echo boomEmptyModal(clean(), 520);
 ?>

@@ -90,6 +90,7 @@ start();
 
 	<div class="cr_ulist_sec_head">
 		<span>الأعضاء المتصلين الآن</span>
+		<span class="cr_ulist_sep"></span>
 		<span class="cr_dot_on"></span>
 		<span><?php echo (int)$total_online; ?></span>
 	</div>

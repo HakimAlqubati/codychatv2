@@ -83,7 +83,7 @@ const renderQuote = (t, m = false) => {
             <img src="${myAvatar(t.quote.qtumb)}" onerror="avFix(this);"/>
           </div>
           <div class="cqcontent">
-            <div class="cqname">${t.quote.qname}</div>
+            <div class="cqname"><i class="fa-solid fa-reply"></i> رداً على: ${t.quote.qname}</div>
             <div class="cqmess">${t.quote.qcontent}</div>
           </div>
         </div>
@@ -165,12 +165,14 @@ systemLogTemplate = t => {
 	if (t.log_type === 'system__join') {
 		const safeName = String(t.tname || t.user_name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 		const displayName = t.tname || t.user_name || '';
-		const rawRank = parseInt(t.user_rank, 10) || 0;
-		const rankLabel = (rawRank > 0 && rawRank !== 69 && typeof systemRankTitle === 'function') ? systemRankTitle(rawRank) : 'عضو';
+		const hasTarget = parseInt(t.tid, 10) > 0 && t.trank !== undefined && t.trank !== null;
+		const rawRank = hasTarget ? parseInt(t.trank, 10) : (parseInt(t.user_rank, 10) || 0);
+		const rankLabel = (rawRank !== 69 && typeof systemRankTitle === 'function') ? systemRankTitle(rawRank) : 'عضو';
+		const joinAvatar = myAvatar(t.tavatar || t.user_tumb);
 		return `
 			<li id="log${t.log_id}" class="chat_log sys_log cr_join_card">
 				<div data="${t.tid || t.user_id}" class="get_info cr_join_av">
-					<img class="savatar avav" src="${myAvatar(t.user_tumb)}"/>
+					<img class="savatar avav" src="${joinAvatar}"/>
 				</div>
 				<div class="cr_join_info">
 					<div class="cr_join_tag">✦ دخول عضو</div>
@@ -219,22 +221,19 @@ createSystemChatLog = t => {
 topicTemplate = t => {
 	if('content' in t){
 		return `
-			<li class="other_logs splog topic_log">
-				<div class="topic_icon">
-					<img class="tpicon" src="${t.icon}"/>
+			<li class="other_logs splog topic_log cw_card">
+				<div class="cw_head">
+					<div onclick="hideThisPost(this);" class="cw_close" title="إغلاق">
+						<i class="fa fa-times"></i>
+					</div>
+					<span class="cw_label">تذكّر قوله تعالى</span>
+					<span class="cw_verse">﴿مَا يَلْفِظُ مِنْ قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾</span>
 				</div>
-				<div class="topic_text">
-					<div class="btable">
-						<div class="bcell_mid bold tptitle">
-							${t.title}
-						</div>
-						<div onclick="hideThisPost(this)"; class="tpclear">
-							<i class="fa fa-times"></i>
-						</div>
-					</div>
-					<div class="topic_message text_small tptext">
-						${t.content}
-					</div>
+				<div class="cw_message tptext">${t.content}</div>
+				<div class="cw_actions">
+					<a href="privacy.php" class="cw_action"><i class="fa-solid fa-user-shield cw_privacy"></i> الخصوصية</a>
+					<a href="rules.php" class="cw_action"><i class="fa-solid fa-hands-holding-child cw_csae"></i> حماية الأطفال</a>
+					<div class="cw_action boom_request" data-boom="box/edit_profile"><i class="fa-solid fa-trash-can cw_delete"></i> حذف الحساب</div>
 				</div>
 			</li>
 		`;
@@ -338,32 +337,21 @@ renderSideMenu = function(aIcon, aText, aCall, aMenu, aClass){
 }
 
 renderLeftMenu = (aIcon, aText, aCall, optMenu = '') => {
-	let qmenu = '';
-	if(leftMode == 1) {
-		qmenu = `
-			<div title="${aText}" onclick="${aCall}" class="bhover left_menu_item">
-				<div class="left_menu_icon">
-					<i class="fa fa-${aIcon} leftmenui"></i>
-					${optMenu ? `<div id="${optMenu}" class="head_notify side_notify bnotify"></div>` : ''}
-				</div>
+	let qmenu = `
+		<div class="fmenu_item bhover lmenu_item" onclick="${aCall}">
+			<div class="fmenu_icon">
+				<i class="fa fa-${aIcon} menui"></i>
 			</div>
-		`;
-		$('#left_menu_content').append(qmenu);
-	}
-	if(leftMode == 2){
-		qmenu = `
-			<div class="fmenu_item bhover lmenu_item" onclick="${aCall}">
-				<div class="fmenu_icon">
-					<i class="fa fa-${aIcon} menui"></i>
-				</div>
-				<div class="fmenu_text">
-					${aText}
-				</div>
-				${optMenu ? `<div class="fmenu_notify"><div id="'${optMenu}" class="fnotify bnotify"></div></div>` : ''}
+			<div class="fmenu_text">
+				${aText}
 			</div>
-		`;
-		$('#left_main_content').append(qmenu);
-	}
+			${optMenu ? `<div class="fmenu_notify"><div id="${optMenu}" class="fnotify bnotify"></div></div>` : ''}
+			<div class="fmenu_arrow">
+				<i class="fa fa-chevron-right"></i>
+			</div>
+		</div>
+	`;
+	$('#left_main_content').append(qmenu);
 }
 
 var regSpinner = `<i class="fa fa-circle-notch fa-spin fa-fw bspin reg_spinner"></i>`;

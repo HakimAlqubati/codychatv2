@@ -36,30 +36,32 @@ else {
 	$content .= emptyZone($lang['wall_empty']);
 }
 
+$myUid = (int)$data['user_id'];
+$myAv  = myAvatar($data['user_tumb']);
+
 start();
 ?>
-<div class="left_keep">
+<div class="left_keep cr_wall_wrap">
 	<div class="pad15">
+		<div class="cr_wall_tabs" role="tablist">
+			<button type="button" class="cr_wall_tab is_active" onclick="crWallFilter('all', this);">
+				<i class="fa-solid fa-users"></i>
+				<span>منشورات الأصدقاء</span>
+			</button>
+			<button type="button" class="cr_wall_tab" onclick="crWallFilter('mine', this);">
+				<img src="<?php echo $myAv; ?>" alt="" class="cr_wall_tab_av"/>
+				<span>صفحتي الشخصية</span>
+			</button>
+		</div>
+
 		<?php if(!muted()){ ?>
-		<div class="cr_composer_card">
-			<div class="cr_composer_head">
-				<img src="<?php echo myAvatar($data['user_tumb']); ?>" alt=""/>
-				<div>
-					<div style="font-size:14.5px;font-weight:800;color:var(--cr-text);">انشر يومياتك</div>
-					<div style="font-size:11.5px;color:var(--cr-text-muted);">شارك الأعضاء كلمة أو صورة أو فيديو</div>
-				</div>
-			</div>
-			<div class="boom_request" data-boom="box/add_wall" style="cursor:pointer;">
-				<div class="cr_composer_textarea" style="min-height:60px;display:flex;align-items:center;color:var(--cr-text-muted);">
-					بماذا تفكر يا <?php echo htmlspecialchars($data['user_name'], ENT_QUOTES, 'UTF-8'); ?>؟
-				</div>
-				<div class="cr_composer_bar">
-					<span class="cr_wpill"><i class="fa-regular fa-images" style="color:var(--cr-purple);"></i> صورة / فيديو</span>
-					<button type="button" class="theme_btn small_button rounded_button"><i class="fa-solid fa-paper-plane"></i> نشر</button>
-				</div>
-			</div>
+		<div class="feed_compose boom_request" data-boom="box/add_wall" role="button" tabindex="0">
+			<img class="feed_compose_av" src="<?php echo $myAv; ?>" alt=""/>
+			<span class="feed_compose_pill">كتابة منشور جديد</span>
+			<span class="feed_compose_btn" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
 		</div>
 		<?php } ?>
+
 		<div id="container_wall">
 			<?php echo $content; ?>
 		</div>
@@ -70,9 +72,35 @@ start();
 		<?php } ?>
 	</div>
 </div>
+<script>
+window.crWallFilter = function(mode, btn){
+	var $btn = $(btn);
+	$btn.closest('.cr_wall_tabs').find('.cr_wall_tab').removeClass('is_active');
+	$btn.addClass('is_active');
+	var myId = <?php echo $myUid; ?>;
+	var $items = $('#container_wall .post_element');
+	$('#cr_wall_mine_empty').remove();
+	if(mode === 'mine'){
+		var shown = 0;
+		$items.each(function(){
+			if(parseInt($(this).attr('data-uid'), 10) === myId){
+				$(this).show();
+				shown++;
+			} else {
+				$(this).hide();
+			}
+		});
+		if(shown === 0 && $items.length > 0){
+			$('#container_wall').append('<div id="cr_wall_mine_empty" class="empty_zone"><p class="sub_text">لا يوجد منشور لعرضه</p></div>');
+		}
+	} else {
+		$items.show();
+	}
+};
+</script>
 <?php
 echo batch(
 	batchHide('wall_notify'),
-	batchLeftPanel(clean(), 'اليوميات')
+	batchLeftPanel(clean(), 'منشورات الأصدقاء')
 );
 ?>

@@ -31,8 +31,9 @@ function cnmColumnExists($table, $column){
         'boom_chat_news_meta'=>array('news_id','pinned','pinned_at','edited_at','edited_by'),
         'boom_news_reply'=>array('reply_parent'),
         'boom_post_reply'=>array('reply_parent'),
-        'boom_chat_news_manager_settings'=>array('edit_min_rank','pin_min_rank','view_ranks','comment_ranks','reply_ranks','react_ranks','edit_ranks','pin_ranks','reply_accent','reply_avatar_size','reply_name_size','reply_text_size','view_min_rank','comment_min_rank','reply_min_rank','react_min_rank','topic_enabled','topic_width','topic_align','topic_text_align','topic_bg','topic_bg_opacity','topic_text_color','topic_text_opacity','topic_border_color','topic_border_width','topic_radius','topic_padding','topic_font_size','topic_max_height','schema_version'),
-        'boom_chat_comment_reactions'=>array('reaction_id','id','scope','reply_id','comment_id','post_id','user_id','reaction','created_at')
+        'boom_chat_news_manager_settings'=>array('setting_id','edit_min_rank','pin_min_rank','view_ranks','comment_ranks','reply_ranks','react_ranks','edit_ranks','pin_ranks','reply_accent','reply_avatar_size','reply_name_size','reply_text_size','view_min_rank','comment_min_rank','reply_min_rank','react_min_rank','topic_enabled','topic_width','topic_align','topic_text_align','topic_bg','topic_bg_opacity','topic_text_color','topic_text_opacity','topic_border_color','topic_border_width','topic_radius','topic_padding','topic_font_size','topic_max_height','schema_version'),
+        'boom_chat_comment_reactions'=>array('reaction_id','id','scope','reply_id','comment_id','post_id','user_id','reaction','created_at'),
+        'boom_chat_room_topics'=>array('room_id','segments_json','updated_by','updated_at')
     );
     if (!isset($allowed[$table]) || !in_array($column, $allowed[$table], true) || !cnmTableExists($table)) return false;
     $stmt = $mysqli->prepare('SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?');
