@@ -24,5 +24,5 @@ start();
 	</div>
 </div>
 <?php
-echo boomLeftPanel(clean(), 'أعلى الهدايا');
+echo boomLeftPanel(clean(), $lang['gift_leaderboard']);
 ?>

@@ -1,4 +1,5 @@
-<?php if (function_exists('fpCanManageAction') && (fpCanManageAction('cemetery_ban') || fpCanManageAction('cemetery_unban') || fpCanManageAction('exception_manage') || fpCanManageAction('jail') || fpCanManageAction('jail_release'))) {
+<?php
+if (function_exists('fpAddonIsActive') && fpAddonIsActive() && function_exists('fpCanManageAction') && (fpCanManageAction('cemetery_ban') || fpCanManageAction('cemetery_unban') || fpCanManageAction('exception_manage') || fpCanManageAction('jail') || fpCanManageAction('jail_release'))) {
 ?>
 <script data-cfasync="false" type="text/javascript">
 $(document).ready(function(){
@@ -39,7 +40,7 @@ fpFilterList = function(value){
 };
 
 fpOpenSanctionModal = function(source, type){
-    var target = parseInt($(source).attr('data'), 10);
+    var target = parseInt($(source).attr('data-target-id') || $(source).attr('data'), 10);
     if(!target || (type !== 'cemetery' && type !== 'jail')){ return; }
     $.post('addons/finger_print/system/box/sanction.php', {
         target_id: target,

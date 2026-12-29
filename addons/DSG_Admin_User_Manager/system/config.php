@@ -7,8 +7,9 @@ if(!dsgEnsureSchema()) die('تعذر تهيئة جداول صلاحيات الإ
 
 $walletEnabled = isset($setting['use_wallet']) && (int)$setting['use_wallet'] === 1;
 $levelEnabled = isset($setting['use_level']) && (int)$setting['use_level'] === 1;
-$likesEnabled = isset($setting['use_like']) && (int)$setting['use_like'] === 1;
+$nativeLikesEnabled = isset($setting['use_like']) && (int)$setting['use_like'] === 1;
 $likesTableReady = dsgAdminTableExists('boom_dsg_admin_likes');
+$likesEnabled = $nativeLikesEnabled && $likesTableReady;
 $permissionsReady = dsgAdminTableExists('boom_dsg_user_manager_permissions');
 $limitsReady = dsgAdminTableExists('boom_dsg_user_manager_limits');
 $statLimits = dsgGetStatLimits();
@@ -58,14 +59,14 @@ foreach($adminRanks as $rankValue){
     <section class="dsg-config-panel active" id="dsg_config_admin">
         <div class="dsg-config-card">
             <div class="dsg-config-title">أنظمة بيانات العضو</div>
-            <div class="dsg-config-note">لا تظهر الخاصية داخل صفحة الإدارة إلا عندما يكون نظامها الأصلي مفعّلاً في إعدادات CodyChat.</div>
+            <div class="dsg-config-note">لا تظهر الخاصية داخل صفحة الإدارة إلا عندما يكون نظامها الأصلي مفعّلاً في إعدادات CodyChat. الإعجابات تعرض مجموع الإعجابات الحقيقية من CodyChat والزيادات الإدارية المحاسبية. السحب يخص الزيادة الإدارية فقط، ولا يلمس إعجابات الأعضاء الحقيقية.</div>
             <div class="dsg-status-grid">
                 <div class="dsg-status"><strong>المستوى</strong><?php echo $levelEnabled ? '<span class="success">مفعّل</span>' : '<span class="error">متوقف</span>'; ?></div>
                 <div class="dsg-status"><strong>الذهب والياقوت</strong><?php echo $walletEnabled ? '<span class="success">مفعّل</span>' : '<span class="error">متوقف</span>'; ?></div>
-                <div class="dsg-status"><strong>الإعجابات الإدارية</strong><?php echo $likesEnabled ? '<span class="success">مفعّلة</span>' : '<span class="error">متوقفة</span>'; ?></div>
-                <div class="dsg-status"><strong>جداول الإضافة</strong><?php echo ($likesTableReady && $permissionsReady && $limitsReady) ? '<span class="success">جاهزة</span>' : '<span class="error">تحتاج تهيئة</span>'; ?></div>
+                <div class="dsg-status"><strong>إعجابات الملف الشخصي</strong><?php echo $likesEnabled ? '<span class="success">مفعّلة مع رصيد إضافي آمن</span>' : '<span class="error">متوقفة / تحتاج تهيئة</span>'; ?></div>
+                <div class="dsg-status"><strong>جداول الإضافة</strong><?php echo ($permissionsReady && $limitsReady && $likesTableReady) ? '<span class="success">جاهزة</span>' : '<span class="error">تحتاج تهيئة</span>'; ?></div>
             </div>
-            <?php if(!$likesTableReady || !$permissionsReady || !$limitsReady){ ?>
+            <?php if(!$permissionsReady || !$limitsReady || !$likesTableReady){ ?>
                 <div class="dsg-config-actions"><button type="button" class="reg_button theme_btn" onclick="dsgUpgradeManagerSchema()"><i class="fa fa-database"></i> تهيئة / ترقية قاعدة بيانات الإضافة</button></div>
             <?php } ?>
         </div>
@@ -88,8 +89,8 @@ foreach($adminRanks as $rankValue){
                                 <th rowspan="2">إشعار العضو عند التعديل</th>
                             </tr>
                             <tr>
-                                <th>المستوى</th><th>الذهب</th><th>الياقوت</th><th>الإعجابات الإدارية</th>
-                                <th>المستوى</th><th>الذهب</th><th>الياقوت</th><th>الإعجابات الإدارية</th>
+                                <th>المستوى</th><th>الذهب</th><th>الياقوت</th><th>الإعجابات</th>
+                                <th>المستوى</th><th>الذهب</th><th>الياقوت</th><th>الإعجابات</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -116,10 +117,10 @@ foreach($adminRanks as $rankValue){
 
         <div class="dsg-config-card">
             <div class="dsg-config-title">حدود الرفع لكل باقة</div>
-            <div class="dsg-config-note">يمكن تشغيل الرفع غير المحدود لكل خاصية بشكل مستقل، أو تحديد أكبر قيمة نهائية مسموح بها لكل عضو. لكل خاصية حد مستقل: المستوى والذهب والياقوت والإعجابات الإدارية الإضافية فقط. حد الإعجابات لا يقرأ ولا يشمل الإعجابات الأصلية أو أرصدة إضافة المتجر. مثال: تحديد الذهب 1000 لا يغيّر أي حد آخر. عند تجاوز الحد تُرفض العملية وتظهر القيمة القصوى. الصفر مسموح.</div>
+            <div class="dsg-config-note">يمكن تشغيل الرفع غير المحدود لكل خاصية بشكل مستقل، أو تحديد أكبر قيمة نهائية مسموح بها لكل عضو. حدود الرفع هنا تخص المستوى والذهب والياقوت فقط. الزيادة الإدارية للإعجابات لها رصيد منفصل بلا حد إداري إضافي؛ وتُجمع مع الإعجابات الأصلية في الرقم الظاهر. السحب يخص الزيادة الإدارية المتوفرة فقط ولا يمس الإعجابات الحقيقية.</div>
             <div class="dsg-limits-grid">
                 <?php
-                $limitLabels = array('level'=>'المستوى','gold'=>'الذهب','ruby'=>'الياقوت','likes'=>'الإعجابات الإدارية');
+                $limitLabels = array('level'=>'المستوى','gold'=>'الذهب','ruby'=>'الياقوت');
                 foreach($limitLabels as $key=>$label){
                     $limit = $statLimits[$key] ?? array('is_unlimited'=>1,'max_value'=>0);
                 ?>
@@ -183,9 +184,9 @@ foreach($adminRanks as $rankValue){
                     <button type="button" class="reg_button delete_btn" onclick="dsgOpenResetConfirm('level')" <?php echo !$levelEnabled?'disabled':''; ?>>تصفير المستوى</button>
                 </div>
                 <div class="dsg-limit-card">
-                    <div class="dsg-limit-title">تصفير الإعجابات الإدارية</div>
-                    <div class="dsg-config-help">يصفر الرصيد الإضافي الذي أضافته الإدارة فقط. هذا التصفير يخص الرصيد الإداري الإضافي فقط ولا يتعامل مع مصادر إعجابات أخرى.</div>
-                    <button type="button" class="reg_button delete_btn" onclick="dsgOpenResetConfirm('likes')" <?php echo !$likesEnabled?'disabled':''; ?>>تصفير الإعجابات الإدارية</button>
+                    <div class="dsg-limit-title">تصفير الزيادات الإدارية للإعجابات</div>
+                    <div class="dsg-config-help">يصفر الزيادة التي أضافتها الإدارة فقط. إعجابات الأعضاء الحقيقية في boom_pro_like لا تتغير.</div>
+                    <button type="button" class="reg_button delete_btn" onclick="dsgOpenResetConfirm('likes')" <?php echo !$likesEnabled?'disabled':''; ?>>تصفير الزيادات الإدارية فقط</button>
                 </div>
                 <div class="dsg-limit-card">
                     <div class="dsg-limit-title">تصفير الخبرة الأسبوعية</div>
@@ -210,7 +211,7 @@ foreach($adminRanks as $rankValue){
                 <li>يشمل الحسابات الفعالة ذات الرتب من 0 إلى 100، بما فيها الحسابات ذات الرتبة صفر والمالك برتبة 100.</li>
                 <li>تصفير المستوى مستقل تماماً عن الخبرة. للخبرة الأسبوعية والشهرية والإجمالية أزرار مستقلة؛ لا يغيّر أي زر مستوى العضو أو عدادات الخبرة الأخرى.</li>
                                 <li>تتم التغييرات على حقول قاعدة البيانات مباشرة، ثم تُحدّث ذاكرة الحسابات.</li>
-                <li>الإعجابات الإدارية رصيد مستقل فقط؛ الإضافة لا تقرأ ولا تعدّل ولا تصفّر إعجابات CodyChat الأصلية أو أرصدة إضافة المتجر.</li>
+                <li>إعجابات الملف = الإعجابات الأصلية في boom_pro_like + الزيادات الإدارية المسجلة منفصلة. السحب والتصفير الإداريان يخصان الزيادات فقط ولا يمسان الإعجابات الأصلية.</li>
                 <li>تسجل عملية التصفير في سجل النظام عند تنفيذها بواسطة رتبة أقل من 100. عمليات رتبة 100 لا تنشئ سجلاً.</li>
                 <li>تظهر سجلات الإداريين من 70 إلى 99 في سجلات النظام بلوحة التحكم فقط. عمليات المالك 100 لا تُسجل.</li>
                 <li>تبقى جداول الإضافة وصلاحياتها وأرصدتها محفوظة عند إلغاء تثبيت الإضافة.</li>
@@ -272,7 +273,7 @@ window.dsgSaveRankPermissions=function(){
 window.dsgSaveLimits=function(){
     var limits={};
     var valid=true;
-    ['level','gold','ruby','likes'].forEach(function(stat){
+    ['level','gold','ruby'].forEach(function(stat){
         var unlimited=$('.dsg-limit-unlimited-check[data-stat="'+stat+'"]').prop('checked')?1:0;
         var raw=$('.dsg-limit-value[data-stat="'+stat+'"]').val();
         if(!unlimited && (raw==='' || !/^\d+$/.test(String(raw)))){
@@ -315,11 +316,11 @@ $(document).off('change.dsgLimitMode','.dsg-limit-unlimited-check').on('change.d
 });
 
 window.dsgOpenResetConfirm=function(stat){
-    var labels={gold:'الذهب',ruby:'الياقوت',level:'المستوى',likes:'الإعجابات الإدارية الإضافية',exp_week:'الخبرة الأسبوعية',exp_month:'الخبرة الشهرية',exp_total:'الخبرة طوال الوقت'};
+    var labels={gold:'الذهب',ruby:'الياقوت',level:'المستوى',likes:'الزيادات الإدارية للإعجابات فقط',exp_week:'الخبرة الأسبوعية',exp_month:'الخبرة الشهرية',exp_total:'الخبرة طوال الوقت'};
     if(!labels[stat]) return;
     $('#dsg_reset_confirm_stat').val(stat);
     var text='سيتم تصفير '+labels[stat]+' في قاعدة البيانات لجميع الحسابات الفعالة ذات الرتب من 0 إلى 100، بما فيها المالك 100. هل تؤكد التنفيذ؟';
-    if(stat==='likes') text+=' سيتم تصفير الإعجابات الإدارية الإضافية فقط، ولا يمس أي مصدر إعجابات آخر.';
+    if(stat==='likes') text+=' سيُصفّر الرصيد الإداري الإضافي فقط. لا يتم تعديل أي إعجاب حقيقي أو حذفه من نظام CodyChat.';
     if(stat.indexOf('exp_')===0) text+=' سيتم تصفير هذا العداد وحده، ولن يتغير مستوى العضو أو أي عداد خبرة آخر.';
     if(stat==='level') text+=' سيتم تغيير المستوى فقط، ولن تتغير أي بيانات خبرة.';
     $('#dsg_reset_confirm_text').text(text);

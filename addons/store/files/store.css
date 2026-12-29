@@ -1,0 +1,1025 @@
+/*
+ * Locally bundled Almarai family.
+ * All weights are served from this add-on; no Google Fonts or third-party requests.
+ */
+@font-face {
+    font-family: 'Almarai';
+    src: url('fonts/Almarai-Light.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Almarai';
+    src: url('fonts/Almarai-Regular.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Almarai';
+    src: url('fonts/Almarai-Bold.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Almarai';
+    src: url('fonts/Almarai-ExtraBold.ttf') format('truetype');
+    font-style: normal;
+    font-weight: 800;
+    font-display: swap;
+}
+
+/* CodyChat Store: isolated, consolidated design system. */
+#cody-store-shell {
+    --cs-shell-bg: #e5e7eb;
+    --cs-page-bg: #f4f5f9;
+    --cs-surface: #ffffff;
+    --cs-surface-rgb: 255, 255, 255;
+    --cs-surface-soft: #f8f9fc;
+    --cs-control-bg: #f3f4f6;
+    --cs-tabs-bg: #eaecf2;
+    --cs-header-background: rgba(var(--cs-surface-rgb), .96);
+    --cs-header-border: var(--cs-border-strong);
+    --cs-header-shadow: 0 6px 18px -12px rgba(15, 23, 42, .14);
+    --cs-header-blur: 12px;
+    --cs-header-saturation: 100%;
+    --cs-stat-background: linear-gradient(270deg, rgba(var(--rgb), .2), rgba(var(--cs-surface-rgb), 0) 90%), var(--cs-surface);
+    --cs-stat-shadow: inset -12px 0 18px -12px rgba(var(--rgb), .36), 0 6px 14px -6px rgba(var(--rgb), .38);
+    --cs-stat-radius: 14px;
+    --cs-tabs-border: 0 solid transparent;
+    --cs-tabs-shadow: none;
+    --cs-tabs-radius: 12px;
+    --cs-tab-radius: 9px;
+    --cs-sheet-radius: 24px 24px 0 0;
+    --cs-sheet-desktop-radius: 24px;
+    --cs-sheet-center-radius: 16px;
+    --cs-summary-radius: 16px;
+    --cs-border: #eceef4;
+    --cs-border-strong: #eef0f5;
+    --cs-divider: #f1f2f6;
+    --cs-text: #111827;
+    --cs-text-body: #334155;
+    --cs-muted: #64748b;
+    --cs-muted-strong: #6b7280;
+    --cs-muted-soft: #94a3b8;
+    --cs-scroll: #d9dce5;
+    --cs-success: #047857;
+    --cs-danger: #b91c1c;
+    --cs-soft-shadow: 0 10px 26px -12px rgba(15, 23, 42, .11);
+    --cs-app-radius: clamp(0px, calc(100vw - 480px), 26px);
+    --cs-app-border: 0 solid transparent;
+    --cs-head-padding: clamp(10px, 2.92vw, 14px) clamp(10px, 2.92vw, 14px) 12px;
+    --cs-content-padding: clamp(11px, 2.92vw, 14px) clamp(10px, 2.92vw, 14px) calc(40px + env(safe-area-inset-bottom));
+    --cs-balance-gap: clamp(4px, 1.25vw, 6px);
+    --cs-stat-padding-x: clamp(2px, .83vw, 4px);
+    --cs-stat-icon-size: clamp(14px, 3.34vw, 16px);
+    --cs-statline-gap: clamp(3px, .84vw, 4px);
+    --cs-tab-height: 42px;
+    --cs-row-height: 64px;
+    --cs-row-gap: clamp(7px, 2.1vw, 10px);
+    --cs-row-padding-y: clamp(10px, 2.3vw, 11px);
+    --cs-row-padding-x: clamp(11px, 2.92vw, 14px);
+    --cs-icon-size: clamp(36px, 11.1vw, 40px);
+    --cs-icon-image-size: clamp(24px, 7.2vw, 26px);
+    --cs-row-main-gap: clamp(7px, 2.1vw, 10px);
+    --cs-name-size: clamp(12px, 3.6vw, 13px);
+    --cs-desc-size: clamp(9.5px, 2.9vw, 10.5px);
+    --cs-desc-max-width: min(235px, 42vw);
+    --cs-price-padding-y: clamp(5px, 1.25vw, 6px);
+    --cs-price-padding-x: clamp(7px, 2.3vw, 11px);
+    --cs-price-font-size: clamp(10px, 2.4vw, 11.5px);
+    --cs-action-height: 44px;
+    --cs-close-size: 40px;
+    --cs-info-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    position: absolute;
+    z-index: 8500;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    direction: rtl;
+    color: var(--cs-text-body);
+    background: var(--cs-shell-bg);
+    font-family: Almarai, Tahoma, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+    touch-action: auto;
+}
+
+#cody-store-shell[data-theme-scheme="dark"] {
+    --cs-shell-bg: #10141d;
+    --cs-page-bg: #171c27;
+    --cs-surface: #202735;
+    --cs-surface-rgb: 32, 39, 53;
+    --cs-surface-soft: #272f3e;
+    --cs-control-bg: #2d3544;
+    --cs-tabs-bg: #242c3a;
+    --cs-border: #3a4557;
+    --cs-border-strong: #354052;
+    --cs-divider: #303a4b;
+    --cs-text: #f3f5f8;
+    --cs-text-body: #d7dce5;
+    --cs-muted: #a8b2c2;
+    --cs-muted-strong: #a1acbd;
+    --cs-muted-soft: #8794a8;
+    --cs-scroll: #586477;
+    --cs-success: #86efac;
+    --cs-danger: #fca5a5;
+    --cs-soft-shadow: 0 12px 30px -12px rgba(0, 0, 0, .42);
+    color-scheme: dark;
+}
+
+/* The developed appearance changes presentation tokens only; all business logic remains shared. */
+#cody-store-shell[data-appearance="developed"] {
+    --cs-shell-bg: radial-gradient(circle at 20% 0%, #e0e7ff 0%, #eef2ff 45%, #e2e8f0 100%);
+    --cs-page-bg: radial-gradient(circle at 20% 0%, #e0e7ff 0%, #eef2ff 45%, #e2e8f0 100%);
+    --cs-app-radius: clamp(0px, calc(100vw - 480px), 30px);
+    --cs-app-border: 1px solid rgba(255,255,255,.7);
+    --cs-header-background: linear-gradient(165deg, rgba(255,255,255,.88) 0%, rgba(248,250,255,.78) 55%, rgba(238,242,255,.86) 100%);
+    --cs-header-border: rgba(255,255,255,.9);
+    --cs-header-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 30px -14px rgba(79,70,229,.24), 0 4px 14px -8px rgba(15,23,42,.12);
+    --cs-header-blur: 20px;
+    --cs-header-saturation: 165%;
+    --cs-stat-background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(var(--rgb),.08) 100%);
+    --cs-stat-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset -10px 0 16px -12px rgba(var(--rgb),.35), 0 8px 18px -10px rgba(var(--rgb),.34);
+    --cs-stat-radius: 16px;
+    --cs-tabs-bg: rgba(255,255,255,.65);
+    --cs-tabs-border: 1px solid rgba(255,255,255,.9);
+    --cs-tabs-shadow: inset 0 1px 2px rgba(255,255,255,.8);
+    --cs-tabs-radius: 16px;
+    --cs-tab-radius: 12px;
+    --cs-sheet-radius: 26px 26px 0 0;
+    --cs-sheet-desktop-radius: 26px;
+    --cs-sheet-center-radius: 24px;
+    --cs-summary-radius: 18px;
+    --cs-soft-shadow: 0 12px 26px -14px rgba(79,70,229,.22);
+}
+#cody-store-shell[data-appearance="developed"][data-theme-scheme="dark"] {
+    --cs-shell-bg: radial-gradient(circle at 20% 0%, #25324b 0%, #172235 48%, #10141d 100%);
+    --cs-page-bg: radial-gradient(circle at 20% 0%, #25324b 0%, #172235 48%, #10141d 100%);
+    --cs-app-border: 1px solid rgba(255,255,255,.08);
+    --cs-surface: #202b3b;
+    --cs-surface-rgb: 32, 43, 59;
+    --cs-surface-soft: #273449;
+    --cs-control-bg: #2a3548;
+    --cs-tabs-bg: rgba(32,43,59,.78);
+    --cs-border: #3a485e;
+    --cs-border-strong: #344258;
+    --cs-divider: #303d52;
+    --cs-text: #f3f5f8;
+    --cs-text-body: #d7deea;
+    --cs-muted: #aab6c8;
+    --cs-muted-strong: #a1aec2;
+    --cs-muted-soft: #8796ad;
+    --cs-header-background: linear-gradient(165deg, rgba(39,52,73,.96) 0%, rgba(32,43,59,.92) 55%, rgba(26,36,53,.96) 100%);
+    --cs-header-border: rgba(255,255,255,.08);
+    --cs-header-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 30px -14px rgba(0,0,0,.48);
+    --cs-stat-background: linear-gradient(180deg, rgba(var(--cs-surface-rgb),.96) 0%, rgba(var(--rgb),.14) 100%);
+    --cs-stat-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset -10px 0 16px -12px rgba(var(--rgb),.4), 0 8px 18px -10px rgba(0,0,0,.38);
+    --cs-tabs-border: 1px solid rgba(255,255,255,.08);
+    --cs-tabs-shadow: inset 0 1px 2px rgba(255,255,255,.04);
+    --cs-soft-shadow: 0 12px 28px -14px rgba(0,0,0,.45);
+}
+
+#cody-store-shell *, #cody-store-shell *::before, #cody-store-shell *::after { box-sizing: border-box; }
+#cody-store-shell button, #cody-store-shell input, #cody-store-shell select, #cody-store-shell textarea { font: inherit; }
+#cody-store-shell button { cursor: pointer; touch-action: manipulation; }
+#cody-store-shell .cs-app {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: var(--cs-app-radius);
+    color: var(--cs-text-body);
+    background: var(--cs-page-bg);
+    border: var(--cs-app-border);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, .14);
+}
+#cody-store-shell .cs-head {
+    flex: none;
+    position: relative;
+    z-index: 3;
+    padding: var(--cs-head-padding);
+    background: var(--cs-header-background);
+    border-bottom: 1px solid var(--cs-header-border);
+    box-shadow: var(--cs-header-shadow);
+    backdrop-filter: blur(var(--cs-header-blur)) saturate(var(--cs-header-saturation));
+    -webkit-backdrop-filter: blur(var(--cs-header-blur)) saturate(var(--cs-header-saturation));
+}
+#cody-store-shell .cs-topline { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 10px; min-height: 34px; }
+#cody-store-shell .cs-heading-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#cody-store-shell .cs-title, #cody-store-shell .cs-modal-head h3 { margin: 0; color: var(--cs-text); font-size: 17px; font-weight: var(--cs-heading-weight, 700); line-height: 1.25; }
+#cody-store-shell .cs-page-description { max-width: 100%; color: var(--cs-muted); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+#cody-store-shell .cs-close, #cody-store-shell .cs-mini-btn {
+    width: var(--cs-close-size); height: var(--cs-close-size); flex: none; display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 50%; color: var(--cs-muted); background: var(--cs-control-bg); transition: transform .14s ease, background-color .16s ease;
+}
+#cody-store-shell .cs-close:active, #cody-store-shell .cs-mini-btn:active { transform: translateY(2px) scale(.992); }
+#cody-store-shell .cs-balances { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cs-balance-gap); margin-bottom: 10px; }
+#cody-store-shell .cs-stat {
+    position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden; padding: 8px var(--cs-stat-padding-x); text-align: center; border: 1px solid rgba(var(--rgb), .24); border-radius: var(--cs-stat-radius);
+    background: var(--cs-stat-background);
+    box-shadow: var(--cs-stat-shadow);
+}
+#cody-store-shell .cs-statline { display: flex; align-items: center; justify-content: center; gap: var(--cs-statline-gap); margin-bottom: 3px; white-space: nowrap; }
+#cody-store-shell .cs-stat img { width: var(--cs-stat-icon-size); height: var(--cs-stat-icon-size); object-fit: contain; pointer-events: none; }
+#cody-store-shell .cs-statlabel { color: var(--cs-muted); font-size: clamp(8px, 2.5vw, 10px); line-height: 1.15; }
+#cody-store-shell .cs-statvalue { max-width: 100%; overflow: hidden; color: var(--cs-text); font-size: clamp(10px, 3.15vw, 12.5px); font-weight: var(--cs-price-weight, 700); line-height: 1.25; text-overflow: ellipsis; }
+#cody-store-shell .cs-tabs, #cody-store-shell .cs-subtabs {
+    display: flex; gap: 4px; overflow-x: auto; padding: 4px; border: var(--cs-tabs-border); border-radius: var(--cs-tabs-radius); background: var(--cs-tabs-bg); box-shadow: var(--cs-tabs-shadow);
+    scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x;
+}
+#cody-store-shell .cs-tabs::-webkit-scrollbar, #cody-store-shell .cs-content::-webkit-scrollbar { display: none; }
+#cody-store-shell .cs-tab {
+    flex: 1 0 60px; min-width: 60px; min-height: var(--cs-tab-height); padding: 6px 8px; border: 0; border-radius: var(--cs-tab-radius);
+    color: var(--cs-muted); background: transparent; font-size: 11.5px; white-space: nowrap; transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+#cody-store-shell .cs-tab.active {
+    color: var(--cat-foreground, #fff);
+    background: linear-gradient(105deg, rgba(var(--cat-rgb, 124, 58, 237), .98), rgba(var(--cat-rgb, 124, 58, 237), .76));
+    box-shadow: 0 3px 9px rgba(var(--cat-rgb, 124, 58, 237), .24);
+    font-weight: 700;
+}
+#cody-store-shell .cs-tab:not(.active):hover { color: var(--cs-text); background: rgba(var(--cat-rgb, 124, 58, 237), .08); }
+#cody-store-shell .cs-content { flex: 1; min-width: 0; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; padding: var(--cs-content-padding); scrollbar-width: thin; scrollbar-color: var(--cs-scroll) transparent; }
+#cody-store-shell .cs-content::-webkit-scrollbar { width: 4px; }
+#cody-store-shell .cs-content::-webkit-scrollbar-thumb { border-radius: 10px; background: var(--cs-scroll); }
+#cody-store-shell .cs-section { margin-bottom: 14px; }
+#cody-store-shell .cs-section-title { margin: 0 0 6px; padding: 0 4px; color: rgba(var(--cs-current-rgb, 100, 116, 139), .92); font-size: 11.5px; font-weight: 700; }
+#cody-store-shell .cs-group { overflow: hidden; border: 1px solid var(--cs-border); border-radius: var(--cs-card-radius, 18px); background: var(--cs-card-bg, var(--cs-surface)); box-shadow: var(--cs-soft-shadow); }
+#cody-store-shell .cs-row {
+    position: relative; display: flex; width: 100%; min-width: 0; min-height: var(--cs-row-height); align-items: center; justify-content: space-between; gap: var(--cs-row-gap);
+    padding: var(--cs-row-padding-y) var(--cs-row-padding-x); border: 0; border-bottom: 1px solid var(--cs-divider); color: var(--cs-text-body);
+    background: var(--cs-card-bg, var(--cs-surface)); text-align: right;
+    transition: transform 140ms cubic-bezier(.22, 1, .36, 1), background-image 180ms ease, box-shadow 180ms ease;
+}
+#cody-store-shell .cs-row:last-child { border-bottom: 0; }
+#cody-store-shell .cs-row:active { transform: translateY(2px) scale(.992); }
+#cody-store-shell .cs-row.selected { z-index: 2; border-radius: 14px; box-shadow: inset 0 0 0 2px var(--sel-color, #7c3aed), 0 0 0 2px rgba(var(--rgb), .2), 0 8px 18px -6px rgba(var(--rgb), .32); }
+#cody-store-shell .cs-row-main { display: flex; min-width: 0; flex: 1; align-items: center; gap: var(--cs-row-main-gap); }
+#cody-store-shell .cs-iconbox {
+    display: flex; width: var(--cs-icon-size); height: var(--cs-icon-size); flex: 0 0 var(--cs-icon-size); align-items: center; justify-content: center;
+    border: 1px solid rgba(var(--rgb), .34); border-radius: 13px; background: radial-gradient(circle at 80% 22%, rgba(var(--rgb), .34), rgba(var(--rgb), .12) 56%, rgba(var(--cs-surface-rgb), .94));
+    box-shadow: inset 0 0 12px rgba(var(--rgb), .32), 0 6px 14px -3px rgba(var(--rgb), .42);
+}
+#cody-store-shell .cs-iconbox img { display: block; width: var(--cs-icon-image-size); height: var(--cs-icon-image-size); object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+#cody-store-shell .cs-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+#cody-store-shell .cs-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+#cody-store-shell .cs-name { color: var(--cs-text); font-size: var(--cs-name-size); font-weight: var(--cs-heading-weight, 700); line-height: 1.35; }
+#cody-store-shell .cs-desc { max-width: var(--cs-desc-max-width); overflow: hidden; color: var(--cs-muted-strong); font-size: var(--cs-desc-size); font-weight: var(--cs-body-weight, 400); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+#cody-store-shell .cs-badge { padding: 3px 6px; border-radius: 99px; color: #9d174d; background: #fce7f3; font-size: 9px; line-height: 1; white-space: nowrap; }
+#cody-store-shell .cs-badge.popular { color: #fff; background: #f43f5e; }
+#cody-store-shell .cs-badge.save { color: #5b21b6; background: #ede9fe; }
+#cody-store-shell .cs-price { flex: none; padding: var(--cs-price-padding-y) var(--cs-price-padding-x); border-radius: 99px; color: var(--cs-price-color, var(--price-foreground, #4c1d95)); background: rgba(var(--rgb, 124, 58, 237), .11); box-shadow: 0 3px 8px rgba(var(--rgb, 124, 58, 237), .12); font-size: var(--cs-price-font-size); font-weight: var(--cs-price-weight, 700); white-space: nowrap; }
+#cody-store-shell .cs-price.like { color: #fff; background: linear-gradient(90deg, rgba(var(--rgb, 236, 72, 153), 1), rgba(var(--rgb, 236, 72, 153), .78)); }
+#cody-store-shell .cs-price.muted { color: var(--cs-muted); background: var(--cs-control-bg); box-shadow: none; }
+#cody-store-shell .cs-price small, #cody-store-shell .cs-priceblock small { display: block; margin-top: 2px; font-size: 9px; font-weight: 400; opacity: .8; text-align: center; }
+#cody-store-shell .cs-subtabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 10px; }
+#cody-store-shell .cs-subtabs button { min-height: var(--cs-tab-height); padding: 7px; border: 0; border-radius: 9px; color: var(--cs-muted); background: transparent; font-size: 11.5px; }
+#cody-store-shell .cs-subtabs button.active { color: var(--accent-foreground, #fff); background: linear-gradient(105deg, rgba(var(--accent-rgb, 124, 58, 237), .98), rgba(var(--accent-rgb, 124, 58, 237), .76)); box-shadow: 0 3px 9px rgba(var(--accent-rgb, 124, 58, 237), .2); font-weight: 700; }
+#cody-store-shell .cs-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 12px; border-radius: 16px; color: #fff; background: linear-gradient(100deg, rgba(var(--accent-rgb, 124, 58, 237), .98), rgba(var(--accent-rgb, 124, 58, 237), .72)); box-shadow: 0 8px 18px rgba(var(--accent-rgb, 124, 58, 237), .22); }
+#cody-store-shell .cs-banner small { color: rgba(255, 255, 255, .86); font-size: 10.5px; }
+#cody-store-shell .cs-banner strong { display: block; margin-top: 3px; font-size: 18px; }
+#cody-store-shell .cs-hint-pill { padding: 6px 9px; border-radius: 99px; background: rgba(255, 255, 255, .15); font-size: 10px; white-space: nowrap; }
+#cody-store-shell .cs-action { min-height: var(--cs-action-height); padding: 11px 13px; border: 0; border-radius: 11px; color: #fff; background: linear-gradient(105deg, rgba(var(--accent-rgb, 124, 58, 237), .98), rgba(var(--accent-rgb, 124, 58, 237), .78)); box-shadow: 0 5px 12px rgba(var(--accent-rgb, 124, 58, 237), .22); font-size: 12.5px; font-weight: 700; }
+#cody-store-shell .cs-action:disabled { color: var(--cs-muted-soft); background: var(--cs-control-bg); box-shadow: none; cursor: not-allowed; }
+#cody-store-shell .cs-wide { width: 100%; margin-top: 10px; }
+#cody-store-shell .cs-modal { position: absolute; z-index: 30; inset: 0; display: none; align-items: flex-end; justify-content: center; padding: 0; }
+#cody-store-shell .cs-modal.open { display: flex; }
+#cody-store-shell .cs-backdrop { position: absolute; inset: 0; background: rgba(7, 12, 20, .56); backdrop-filter: blur(2px); opacity: 0; transition: opacity .22s ease; }
+#cody-store-shell .cs-modal.open .cs-backdrop { opacity: 1; }
+#cody-store-shell .cs-sheet { position: relative; width: 100%; max-width: 480px; max-height: 90%; overflow: auto; padding: 16px; border: 1px solid var(--cs-border); border-radius: var(--cs-sheet-radius); color: var(--cs-text-body); background: var(--cs-surface); box-shadow: 0 -8px 35px rgba(0, 0, 0, .18); opacity: .98; scrollbar-width: none; transform: translateY(100%); transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .22s ease; }
+#cody-store-shell .cs-modal.open .cs-sheet { opacity: 1; transform: translateY(0); }
+#cody-store-shell .cs-modal.center { align-items: center; padding: 14px; }
+#cody-store-shell .cs-modal.center .cs-sheet { max-width: 360px; border-radius: var(--cs-sheet-center-radius); transform: scale(.96) translateY(5px); }
+#cody-store-shell .cs-modal.center.open .cs-sheet { transform: scale(1) translateY(0); }
+#cody-store-shell .cs-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 13px; }
+#cody-store-shell .cs-modal-head h3 { font-size: 15px; }
+#cody-store-shell .cs-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 12px; border: 1px solid var(--cs-border-strong); border-radius: var(--cs-summary-radius); background: var(--cs-summary-background, var(--cs-surface)); }
+#cody-store-shell .cs-summary .cs-priceblock { flex: none; text-align: left; }
+#cody-store-shell .cs-info-grid { display: grid; grid-template-columns: var(--cs-info-columns); gap: 8px; margin-bottom: 12px; }
+#cody-store-shell .cs-info-box { min-width: 0; padding: 8px 10px; border: 1px solid var(--cs-border-strong); border-radius: 11px; background: var(--cs-surface-soft); }
+#cody-store-shell .cs-info-box small { display: block; margin-bottom: 3px; color: var(--cs-muted-soft); font-size: 9.5px; }
+#cody-store-shell .cs-info-box span { display: block; color: var(--cs-text-body); font-size: 11px; overflow-wrap: anywhere; }
+#cody-store-shell .cs-method-list { overflow: hidden; margin-bottom: 14px; border: 1px solid var(--cs-border-strong); border-radius: 15px; background: var(--cs-surface); }
+#cody-store-shell .cs-method { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 9px; padding: 10px; border-bottom: 1px solid var(--cs-divider); cursor: pointer; }
+#cody-store-shell .cs-method:last-child { border-bottom: 0; }
+#cody-store-shell .cs-method.active { background: linear-gradient(270deg, rgba(var(--accent-rgb, 124, 58, 237), .14), var(--cs-surface) 90%); }
+#cody-store-shell .cs-method-main { display: flex; min-width: 0; align-items: center; gap: 9px; }
+#cody-store-shell .cs-method-icon { display: flex; width: 32px; height: 32px; flex: none; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: var(--cs-control-bg); }
+#cody-store-shell .cs-method-icon img { width: 23px; height: 23px; object-fit: contain; }
+#cody-store-shell .cs-method-name { color: var(--cs-text); font-size: 12px; font-weight: 700; }
+#cody-store-shell .cs-method-desc { margin-top: 3px; color: var(--cs-muted); font-size: 10px; }
+#cody-store-shell .cs-radio { position: relative; width: 20px; height: 20px; flex: none; appearance: none; border: 2px solid var(--cs-muted-soft); border-radius: 50%; background: var(--cs-surface); }
+#cody-store-shell .cs-radio:checked { border-color: rgb(var(--accent-rgb, 124, 58, 237)); }
+#cody-store-shell .cs-radio:checked::after { position: absolute; inset: 4px; border-radius: 50%; background: rgb(var(--accent-rgb, 124, 58, 237)); content: ''; }
+#cody-store-shell .cs-inner-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 11px; border: 1px solid var(--cs-border); border-radius: 12px; }
+#cody-store-shell .cs-inner-option.active { border: 2px solid var(--accent-color, #7c3aed); background: rgba(var(--accent-rgb, 124, 58, 237), .1); }
+#cody-store-shell .cs-field { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid var(--cs-border-strong); border-radius: 10px; outline: none; color: var(--cs-text-body); background: var(--cs-surface-soft); font-size: 11.5px; }
+#cody-store-shell .cs-field:focus { border-color: rgba(var(--accent-rgb, 124, 58, 237), .72); box-shadow: 0 0 0 3px rgba(var(--accent-rgb, 124, 58, 237), .16); }
+#cody-store-shell .cs-member-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+#cody-store-shell .cs-member { display: flex; min-width: 0; min-height: 48px; align-items: center; gap: 7px; padding: 7px; border: 1px solid var(--cs-border); border-radius: 10px; color: var(--cs-text-body); background: var(--cs-surface); text-align: right; }
+#cody-store-shell .cs-member.selected { border-color: var(--accent-color, #8b5cf6); background: rgba(var(--accent-rgb, 124, 58, 237), .11); }
+#cody-store-shell .cs-member img { width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover; }
+#cody-store-shell .cs-member-meta { display: block; color: var(--cs-muted-soft); font-size: 9.5px; }
+#cody-store-shell .cs-reference-label { display: block; margin: 10px 0 5px; color: var(--cs-muted); font-size: 10.5px; }
+#cody-store-shell .cs-balance-after.positive { color: var(--cs-success); }
+#cody-store-shell .cs-balance-after.negative { color: var(--cs-danger); }
+#cody-store-shell .cs-member span { min-width: 0; overflow: hidden; color: var(--cs-text-body); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
+#cody-store-shell .cs-note { margin: 8px 0; padding: 9px; border: 1px solid var(--cs-border); border-radius: 10px; color: var(--cs-muted); background: var(--cs-surface-soft); font-size: 10.5px; line-height: 1.8; }
+#cody-store-shell .cs-payment-info { margin: 10px 0; padding: 11px; border: 1px solid var(--cs-border-strong); border-radius: 12px; color: var(--cs-text-body); background: var(--cs-surface); font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
+#cody-store-shell .cs-payment-info b { color: var(--cs-text); }
+#cody-store-shell .cs-payment-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+#cody-store-shell .cs-payment-actions button { min-height: 42px; padding: 8px 10px; border: 0; border-radius: 8px; color: var(--cs-text-body); background: var(--cs-control-bg); font-size: 10.5px; }
+#cody-store-shell .cs-confirm-box { margin: 12px 0; padding: 12px; border: 1px solid var(--cs-border-strong); border-radius: 12px; color: var(--cs-text-body); background: var(--cs-surface-soft); font-size: 12px; }
+#cody-store-shell .cs-confirm-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; }
+#cody-store-shell .cs-confirm-row span:first-child { color: var(--cs-muted); }
+#cody-store-shell .cs-quantity-row { display: grid; grid-template-columns: auto minmax(80px, 110px) minmax(0, 1fr); align-items: center; gap: 9px; margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--cs-border-strong); border-radius: 11px; color: var(--cs-muted); background: var(--cs-surface-soft); font-size: 11px; }
+#cody-store-shell .cs-quantity-row .cs-field { min-height: 40px; padding: 7px 8px; background: var(--cs-surface); text-align: center; }
+#cody-store-shell .cs-quantity-row small { color: var(--cs-muted); font-size: 10px; text-align: left; }
+#cody-store-shell .cs-my-purchases { display: flex; min-width: 0; flex-direction: column; gap: 10px; }
+#cody-store-shell .cs-history-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin-bottom: 2px; }
+#cody-store-shell .cs-history-item { min-width: 0; padding: 12px 13px; border: 1px solid var(--cs-border); border-radius: 15px; background: var(--cs-surface); box-shadow: 0 8px 20px -16px rgba(0, 0, 0, .28); }
+#cody-store-shell .cs-history-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+#cody-store-shell .cs-history-top > b { min-width: 0; overflow-wrap: anywhere; color: var(--cs-text); font-size: 12.5px; }
+#cody-store-shell .cs-history-state { flex: none; padding: 4px 8px; border-radius: 99px; font-size: 9.5px; font-weight: 700; }
+#cody-store-shell .cs-history-state.success { color: #166534; background: #dcfce7; }
+#cody-store-shell .cs-history-state.pending { color: #9a3412; background: #ffedd5; }
+#cody-store-shell .cs-history-state.failed { color: #991b1b; background: #fee2e2; }
+#cody-store-shell .cs-history-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 5px; color: var(--cs-muted); font-size: 10px; }
+#cody-store-shell .cs-history-meta b { color: var(--cs-text-body); font-weight: 700; }
+#cody-store-shell .cs-history-error { display: block; margin-top: 7px; color: #b91c1c; font-size: 10px; overflow-wrap: anywhere; }
+#cody-store-shell .cs-history-gift { display: inline-flex; margin-top: 7px; padding: 3px 8px; border-radius: 99px; color: #6d28d9; background: #f5f3ff; font-size: 9px; }
+#cody-store-shell .cs-toast { position: absolute; z-index: 50; bottom: 12px; left: 50%; width: min(92%, 380px); padding: 10px 13px; border-radius: 12px; color: #fff; background: rgba(17, 24, 39, .96); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); font-size: 11.5px; opacity: 0; pointer-events: none; text-align: center; transform: translate(-50%, 12px); transition: opacity .2s ease, transform .2s ease; }
+#cody-store-shell .cs-toast.show { opacity: 1; transform: translate(-50%, 0); }
+#cody-store-shell .cs-empty, #cody-store-shell .cs-loading { padding: 28px 10px; color: var(--cs-muted-soft); font-size: 11.5px; text-align: center; }
+#cody-store-shell .cs-loading { font-size: 12px; }
+#cody-store-shell .cs-priceblock b { color: var(--cs-price-color, var(--accent-text, var(--accent-color, #7c3aed))); }
+#cody-store-shell .cs-row:focus-visible, #cody-store-shell button:focus-visible { outline: 2px solid var(--accent-color, #7c3aed); outline-offset: 2px; }
+#cody-store-shell .cs-row, #cody-store-shell .cs-iconbox, #cody-store-shell .cs-stat, #cody-store-shell .cs-method-icon { user-select: none; -webkit-user-select: none; }
+#cody-store-shell .cs-disabled { cursor: not-allowed; }
+
+#cody-store-shell[data-theme-scheme="dark"] .cs-badge { color: #fbcfe8; background: #48263b; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-badge.popular { color: #fff; background: #be123c; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-badge.save { color: #ddd6fe; background: #3b3156; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-history-state.success { color: #bbf7d0; background: #1d4337; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-history-state.pending { color: #fed7aa; background: #4b3422; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-history-state.failed { color: #fecaca; background: #4a262d; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-history-error { color: #fca5a5; }
+#cody-store-shell[data-theme-scheme="dark"] .cs-history-gift { color: #ddd6fe; background: #302b45; }
+
+
+#cs-store-menu { position: relative; }
+#cs-store-menu .left_menu_icon, #cs-store-menu .fmenu_icon, #cs-store-menu i { color: var(--cs-menu-color, #7c3aed); }
+#cs-store-menu .cs-menu-icon { display: inline-block; width: 18px; height: 18px; object-fit: contain; vertical-align: middle; pointer-events: none; -webkit-user-drag: none; }
+#cs-store-menu .fmenu_text { color: inherit; }
+
+@media (min-width: 600px) {
+    #cody-store-shell[data-theme-scheme] .cs-modal { align-items: center; padding: 14px; }
+    #cody-store-shell[data-theme-scheme] .cs-modal .cs-sheet { max-height: 88%; border-radius: var(--cs-sheet-desktop-radius); }
+}
+@media (hover: hover) {
+    #cody-store-shell .cs-row:hover { background-image: linear-gradient(270deg, rgba(var(--rgb), .27), rgba(var(--rgb), .1) 50%, rgba(var(--cs-surface-rgb), 0) 92%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #cody-store-shell .cs-app :is(*, *::before, *::after) { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* Developed appearance: crystal package cards, generated from the same package records. */
+#cody-store-shell .cs-product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+#cody-store-shell .cs-product-card {
+    position: relative; display: flex; width: 100%; min-width: 0; min-height: clamp(150px, 43vw, 178px); flex-direction: column; align-items: center; gap: 6px;
+    overflow: hidden; padding: 10px 8px 9px; border: 1px solid rgba(var(--rgb), .24); border-radius: 18px; color: var(--cs-text-body);
+    background: linear-gradient(180deg, var(--cs-surface) 0%, rgba(var(--rgb), .08) 100%); text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.82), 0 8px 18px -10px rgba(var(--rgb), .3);
+    transition: transform 140ms cubic-bezier(.22,1,.36,1), border-color 180ms ease, box-shadow 180ms ease;
+}
+#cody-store-shell .cs-product-card::before { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, rgba(var(--rgb),.25), rgba(var(--rgb),.95), rgba(var(--rgb),.25)); box-shadow: 0 0 10px rgba(var(--rgb),.45); content: ''; }
+#cody-store-shell .cs-product-card:active { transform: translateY(2px) scale(.98); }
+#cody-store-shell .cs-product-card.selected { border-color: var(--sel-color, rgb(var(--rgb))); box-shadow: 0 0 0 2px rgba(var(--rgb),.28), 0 12px 22px -8px rgba(var(--rgb),.42); }
+#cody-store-shell .cs-card-badges { display: flex; width: 100%; min-height: 14px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; }
+#cody-store-shell .cs-product-icon { margin: 1px auto 0; width: 40px; height: 40px; flex: 0 0 40px; }
+#cody-store-shell .cs-product-icon img { display: block; width: 26px; height: 26px; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+#cody-store-shell .cs-product-copy { display: flex; width: 100%; min-width: 0; min-height: 34px; flex-direction: column; align-items: center; gap: 3px; }
+#cody-store-shell .cs-product-copy .cs-name { display: block; max-width: 100%; overflow: hidden; font-size: clamp(9px, 2.8vw, 11px); line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+#cody-store-shell .cs-product-copy .cs-desc { display: block; width: 100%; max-width: 100%; font-size: clamp(8px, 2.3vw, 9px); line-height: 1.35; text-align: center; }
+#cody-store-shell .cs-product-price { display: flex; width: 100%; min-height: 28px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; margin-top: auto; padding: 6px 4px; border-radius: 11px; color: var(--price-foreground, #fff); background: linear-gradient(105deg, rgba(var(--rgb),.98), rgba(var(--rgb),.78)); box-shadow: 0 4px 10px rgba(var(--rgb),.18); font-size: clamp(9px, 2.7vw, 10.5px); font-weight: var(--cs-price-weight, 700); line-height: 1.2; overflow-wrap: anywhere; }
+#cody-store-shell .cs-product-price small { display: block; font-size: 8px; font-weight: 400; opacity: .86; }
+#cody-store-shell .cs-product-card.cs-disabled { cursor: not-allowed; box-shadow: none; }
+#cody-store-shell .cs-product-card:focus-visible { outline: 2px solid rgb(var(--rgb)); outline-offset: 2px; }
+#cody-store-shell[data-appearance="developed"] .cs-section-title { display: flex; align-items: center; gap: 7px; color: var(--cs-text-body); }
+#cody-store-shell[data-appearance="developed"] .cs-section-title::before { width: 3px; height: 14px; flex: none; border-radius: 99px; background: rgb(var(--cs-current-rgb, 100,116,139)); box-shadow: 0 0 9px rgba(var(--cs-current-rgb, 100,116,139),.32); content: ''; }
+#cody-store-shell[data-appearance="developed"] .cs-summary { box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 8px 20px -14px rgba(var(--accent-rgb,124,58,237),.28); }
+#cody-store-shell[data-appearance="developed"] .cs-method { min-height: 56px; margin: 4px 0; border: 1px solid var(--cs-border); border-radius: 14px; background: var(--cs-surface); }
+#cody-store-shell[data-appearance="developed"] .cs-method.active { border-color: rgba(var(--accent-rgb,124,58,237),.48); background: linear-gradient(165deg, rgba(var(--accent-rgb,124,58,237),.14), var(--cs-surface)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 5px 14px -10px rgba(var(--accent-rgb,124,58,237),.5); }
+#cody-store-shell[data-appearance="developed"] .cs-info-box,
+#cody-store-shell[data-appearance="developed"] .cs-confirm-box,
+#cody-store-shell[data-appearance="developed"] .cs-payment-info { border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+#cody-store-shell[data-appearance="developed"] .cs-history-item { border-radius: 17px; box-shadow: 0 9px 22px -16px rgba(var(--cs-current-rgb,79,70,229),.38); }
+#cody-store-shell[data-appearance="developed"] .cs-close,
+#cody-store-shell[data-appearance="developed"] .cs-mini-btn { border: 1px solid var(--cs-border); box-shadow: 0 3px 9px rgba(15,23,42,.08); }
+@container (max-width: 360px) { #cody-store-shell .cs-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 360px) { #cody-store-shell[data-appearance="developed"] .cs-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* Professional appearance: a separate visual identity over the shared store components. */
+#cody-store-shell[data-appearance="professional"] {
+    --cs-shell-bg: radial-gradient(circle at 8% 0%, rgba(79,70,229,.14), transparent 42%), radial-gradient(circle at 95% 8%, rgba(236,72,153,.12), transparent 40%), radial-gradient(circle at 50% 100%, rgba(245,158,11,.14), transparent 46%), #eef2f8;
+    --cs-page-bg: radial-gradient(circle at 8% 0%, rgba(79,70,229,.12), transparent 42%), radial-gradient(circle at 95% 8%, rgba(236,72,153,.1), transparent 40%), radial-gradient(circle at 50% 100%, rgba(245,158,11,.12), transparent 46%), #eef2f8;
+    --cs-app-radius: clamp(0px, calc(100vw - 480px), 30px);
+    --cs-app-border: 1px solid rgba(255,255,255,.82);
+    --cs-head-padding: clamp(12px, 3.1vw, 15px) clamp(11px, 3vw, 14px) 12px;
+    --cs-content-padding: clamp(12px, 3.1vw, 15px) clamp(11px, 3vw, 14px) calc(40px + env(safe-area-inset-bottom));
+    --cs-header-background: rgba(255,255,255,.9);
+    --cs-header-border: rgba(15,23,42,.08);
+    --cs-header-shadow: 0 16px 36px -22px rgba(15,23,42,.24);
+    --cs-header-blur: 24px;
+    --cs-header-saturation: 185%;
+    --cs-stat-background: linear-gradient(180deg, #fff 0%, rgba(var(--rgb),.09) 100%);
+    --cs-stat-shadow: inset 0 1px 0 #fff, 0 8px 16px -12px rgba(var(--rgb),.55);
+    --cs-stat-radius: 15px;
+    --cs-tabs-bg: #e5ebf4;
+    --cs-tabs-border: 1px solid rgba(15,23,42,.06);
+    --cs-tabs-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    --cs-tabs-radius: 16px;
+    --cs-tab-radius: 12px;
+    --cs-sheet-radius: 26px 26px 0 0;
+    --cs-sheet-desktop-radius: 26px;
+    --cs-sheet-center-radius: 24px;
+    --cs-summary-radius: 18px;
+    --cs-soft-shadow: 0 12px 26px -14px rgba(15,23,42,.18);
+    color-scheme: light;
+}
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] {
+    --cs-shell-bg: radial-gradient(circle at 8% 0%, rgba(79,70,229,.2), transparent 42%), radial-gradient(circle at 95% 8%, rgba(236,72,153,.14), transparent 40%), #10141d;
+    --cs-page-bg: radial-gradient(circle at 8% 0%, rgba(79,70,229,.18), transparent 42%), radial-gradient(circle at 95% 8%, rgba(236,72,153,.12), transparent 40%), #171c27;
+    --cs-app-border: 1px solid rgba(255,255,255,.08);
+    --cs-surface: #202b3b;
+    --cs-surface-rgb: 32,43,59;
+    --cs-surface-soft: #273449;
+    --cs-control-bg: #2a3548;
+    --cs-tabs-bg: rgba(32,43,59,.82);
+    --cs-border: #3a485e;
+    --cs-border-strong: #344258;
+    --cs-divider: #303d52;
+    --cs-text: #f3f5f8;
+    --cs-text-body: #d7deea;
+    --cs-muted: #aab6c8;
+    --cs-muted-strong: #a1aec2;
+    --cs-muted-soft: #8796ad;
+    --cs-scroll: #586477;
+    --cs-header-background: rgba(32,43,59,.92);
+    --cs-header-border: rgba(255,255,255,.08);
+    --cs-header-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 12px 30px -14px rgba(0,0,0,.48);
+    --cs-stat-background: linear-gradient(180deg, rgba(32,43,59,.98) 0%, rgba(var(--rgb),.16) 100%);
+    --cs-stat-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 18px -10px rgba(0,0,0,.38);
+    --cs-tabs-border: 1px solid rgba(255,255,255,.08);
+    --cs-tabs-shadow: inset 0 1px 2px rgba(255,255,255,.04);
+    --cs-soft-shadow: 0 12px 28px -14px rgba(0,0,0,.45);
+    color-scheme: dark;
+}
+
+#cody-store-shell[data-appearance="professional"] .cs-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 16.5px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-title::before {
+    display: inline-flex;
+    width: 35px;
+    height: 35px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    color: #fff;
+    background: linear-gradient(145deg, #0f172a, #312e81 68%, #6d28d9);
+    box-shadow: 0 7px 15px rgba(49,46,129,.25);
+    content: "◆";
+    font-size: 17px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-title::after {
+    padding: 3px 6px;
+    border: 1px solid rgba(99,102,241,.2);
+    border-radius: 5px;
+    color: #4338ca;
+    background: #eef2ff;
+    content: "ATELIER";
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-title::after {
+    color: #c7d2fe;
+    border-color: rgba(165,180,252,.22);
+    background: #273449;
+}
+#cody-store-shell[data-appearance="professional"] .cs-close,
+#cody-store-shell[data-appearance="professional"] .cs-mini-btn {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--cs-border);
+    border-radius: 11px;
+    box-shadow: 0 3px 9px rgba(15,23,42,.08);
+}
+#cody-store-shell[data-appearance="professional"] .cs-stat { padding-top: 7px; padding-bottom: 8px; }
+#cody-store-shell[data-appearance="professional"] .cs-stat::after {
+    position: absolute;
+    right: 12%;
+    bottom: 0;
+    left: 12%;
+    height: 2.5px;
+    border-radius: 99px;
+    background: rgb(var(--rgb));
+    content: "";
+}
+#cody-store-shell[data-appearance="professional"] .cs-tabs { gap: 4px; }
+#cody-store-shell[data-appearance="professional"] .cs-tab.active {
+    color: #fff;
+    background: #0f172a;
+    box-shadow: 0 8px 16px -6px rgba(15,23,42,.45);
+}
+#cody-store-shell[data-appearance="professional"] .cs-tab[data-tab="likes"].active {
+    background: linear-gradient(135deg, #ec4899, #e11d48);
+    box-shadow: 0 8px 16px -6px rgba(225,29,72,.42);
+}
+#cody-store-shell[data-appearance="professional"] .cs-section-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--cs-text-body);
+    font-size: 12px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-section-title::before {
+    width: 3px;
+    height: 14px;
+    flex: none;
+    border-radius: 99px;
+    background: rgb(var(--cs-current-rgb,100,116,139));
+    box-shadow: 0 0 9px rgba(var(--cs-current-rgb,100,116,139),.32);
+    content: "";
+}
+
+#cody-store-shell[data-appearance="professional"] .cs-professional-list {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-grid {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 78px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    overflow: hidden;
+    padding: 12px 13px;
+    border: 1.5px solid rgba(var(--rgb),.34);
+    border-radius: 20px;
+    color: var(--cs-text-body);
+    background: linear-gradient(120deg,var(--cs-surface) 0%,rgba(var(--cs-surface-rgb),.94) 56%,rgba(var(--rgb),.14) 100%);
+    text-align: right;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.78), inset 0 0 0 3px rgba(var(--rgb),.12), 0 14px 28px -16px rgba(var(--rgb),.48);
+    transition: transform 170ms ease, border-color 180ms ease, box-shadow 190ms ease;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card::before { display: none; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card:active { transform: scale(.985); }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card.selected {
+    border-color: rgb(var(--rgb));
+    box-shadow: 0 0 0 2px rgba(var(--rgb),.24), 0 14px 28px -14px rgba(var(--rgb),.52);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card > :not(.cs-professional-motif):not(.cs-professional-spine) { position: relative; z-index: 1; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-motif {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: .72;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-spine { display: none; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-card-badges {
+    display: flex;
+    min-width: 0;
+    min-height: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    margin: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(var(--rgb),.38);
+    background: radial-gradient(circle at 30% 25%,#fff 0%,rgba(var(--rgb),.16) 72%,rgba(var(--rgb),.3) 100%);
+    box-shadow: 0 8px 16px -8px rgba(var(--rgb),.58);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-icon img { width: 25px; height: 25px; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-copy {
+    display: flex;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: right;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-copy .cs-name {
+    display: block;
+    max-width: 100%;
+    color: var(--cs-text);
+    font-size: var(--cs-name-size,13px);
+    font-weight: var(--cs-heading-weight,700);
+    line-height: 1.35;
+    text-align: right;
+    white-space: normal;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-copy .cs-desc {
+    display: -webkit-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--cs-muted-strong);
+    font-size: var(--cs-desc-size,10px);
+    font-weight: var(--cs-body-weight,400);
+    line-height: 1.4;
+    text-align: right;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-price {
+    display: flex;
+    width: auto;
+    min-width: max-content;
+    min-height: 32px;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    margin: 0;
+    padding: 7px 11px;
+    border-radius: 11px;
+    color: #fff;
+    background: #0f172a;
+    box-shadow: 0 5px 12px rgba(15,23,42,.16);
+    font-size: var(--cs-price-font-size,11px);
+    font-weight: var(--cs-price-weight,700);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-product-price small { display: block; font-size: 8px; font-weight: 400; opacity: .82; }
+
+/* Memberships: framed ownership-certificate cards. */
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="memberships"] {
+    border-radius: 22px;
+    background: linear-gradient(120deg,rgba(var(--cs-surface-rgb),.98) 0%,rgba(var(--cs-surface-rgb),.94) 56%,rgba(var(--rgb),.14) 100%);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="memberships"] .cs-professional-spine {
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: 0;
+    bottom: 10px;
+    display: block;
+    width: 5px;
+    border-radius: 0 6px 6px 0;
+    background: linear-gradient(180deg,rgb(var(--rgb)),rgba(var(--rgb),.35));
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="memberships"] .cs-professional-motif::before {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 72px;
+    height: 72px;
+    border: 2px dashed rgba(var(--rgb),.22);
+    border-radius: 50%;
+    background: radial-gradient(circle,rgba(var(--rgb),.06),transparent 68%);
+    content: "";
+    transform: translateY(-50%);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="memberships"] .cs-product-price { background: #0f172a; }
+
+/* Coins: warm treasury-note cards with a fine security-line pattern. */
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] {
+    display: grid;
+    min-height: 144px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    align-items: start;
+    justify-content: stretch;
+    gap: 8px;
+    padding: 12px 11px 10px;
+    border-color: rgba(217,119,6,.36);
+    border-radius: 18px;
+    background: linear-gradient(160deg,#fff 0%,#fffbeb 62%,#fef3c7 100%);
+    box-shadow: 0 12px 24px -16px rgba(217,119,6,.48);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-professional-motif {
+    background: repeating-linear-gradient(135deg,transparent 0 12px,rgba(217,119,6,.055) 13px 14px,transparent 15px 25px);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-professional-motif::before,
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-professional-motif::after {
+    position: absolute;
+    top: 53%;
+    width: 15px;
+    height: 15px;
+    border: 1px solid rgba(217,119,6,.18);
+    border-radius: 50%;
+    background: #f6f2e9;
+    content: "";
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-professional-motif::before { right: -9px; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-professional-motif::after { left: -9px; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-card-badges { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-icon { grid-column: 2; grid-row: 1; justify-self: start; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-copy { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-price {
+    width: 100%;
+    min-width: 0;
+    min-height: 28px;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: auto;
+    padding: 7px 0 0;
+    border-top: 1px dashed rgba(217,119,6,.4);
+    border-radius: 0;
+    color: #b45309;
+    background: transparent;
+    box-shadow: none;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-copy .cs-name { color: #1f2937; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-copy .cs-desc { color: #92400e; }
+
+/* Gems: faceted crystal geometry in violet and indigo. */
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] {
+    min-height: 151px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 7px;
+    padding: 13px 10px 11px;
+    border: 1px solid rgba(124,58,237,.34);
+    border-radius: 10px;
+    background: linear-gradient(165deg,#fff 0%,#f5f3ff 58%,#ede9fe 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 12px 20px -15px rgba(124,58,237,.45);
+    clip-path: polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px),0 13px);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-professional-motif {
+    opacity: .2;
+    background: linear-gradient(150deg,transparent 49.4%,#7c3aed 50%,transparent 50.7%), linear-gradient(30deg,transparent 49.4%,#7c3aed 50%,transparent 50.7%), linear-gradient(90deg,transparent 49.5%,#7c3aed 50%,transparent 50.6%);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-card-badges { justify-content: center; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-product-icon { margin: 0 auto; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-product-copy { width: 100%; align-items: center; text-align: center; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-product-copy .cs-name,
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-product-copy .cs-desc { text-align: center; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"] .cs-product-price {
+    width: 100%;
+    min-width: 0;
+    min-height: 29px;
+    margin-top: auto;
+    color: #fff;
+    background: linear-gradient(105deg,#6d28d9,#4f46e5);
+    box-shadow: 0 4px 10px rgba(79,70,229,.2);
+}
+
+/* Levels: clean telemetry rows with an ascending progress motif. */
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="levels"] {
+    min-height: 72px;
+    border-radius: 18px;
+    border-color: rgba(79,70,229,.26);
+    background: linear-gradient(135deg,var(--cs-surface) 0%,#eef2ff 100%);
+    box-shadow: 0 10px 22px -14px rgba(79,70,229,.42);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="levels"] .cs-professional-motif {
+    inset: auto auto 11px 12px;
+    width: 42px;
+    height: 31px;
+    opacity: .65;
+    background: linear-gradient(to top,#a5b4fc 0 100%) 3px 100%/7px 13px no-repeat, linear-gradient(to top,#6366f1 0 100%) 17px 100%/7px 21px no-repeat, linear-gradient(to top,#4338ca 0 100%) 31px 100%/7px 30px no-repeat;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="levels"] .cs-product-price { background: #4f46e5; }
+
+/* Likes: soft pulse-ticket cards with a heartbeat ribbon. */
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] {
+    display: grid;
+    min-height: 153px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 25px auto;
+    align-items: start;
+    justify-content: stretch;
+    gap: 7px;
+    padding: 12px;
+    border-color: rgba(236,72,153,.34);
+    border-radius: 22px 22px 22px 6px;
+    background: linear-gradient(155deg,#fff 0%,#fff1f2 100%);
+    box-shadow: 0 12px 22px -14px rgba(236,72,153,.45);
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-professional-motif {
+    inset: auto 10px 45px 10px;
+    height: 25px;
+    opacity: .75;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-professional-motif::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,transparent 0%,#ec4899 18%,#ef4444 52%,#ec4899 82%,transparent 100%);
+    clip-path: polygon(0 52%,18% 52%,27% 48%,31% 12%,37% 96%,44% 38%,50% 52%,70% 52%,76% 20%,82% 88%,88% 52%,100% 52%,100% 59%,88% 59%,82% 100%,76% 28%,70% 59%,50% 59%,44% 46%,37% 100%,31% 22%,27% 56%,18% 59%,0 59%);
+    content: "";
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-card-badges { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-product-icon { grid-column: 2; grid-row: 1; justify-self: start; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-product-copy { grid-column: 1 / -1; grid-row: 2; width: 100%; min-width: 0; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-product-price {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    width: 100%;
+    min-width: 0;
+    min-height: 29px;
+    margin-top: auto;
+    color: #fff;
+    background: linear-gradient(105deg,#ec4899,#f43f5e);
+    box-shadow: 0 4px 10px rgba(236,72,153,.2);
+}
+
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-icon { border-color: rgba(217,119,6,.38); }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-icon { background: radial-gradient(circle at 30% 25%,#fff 0%,rgba(245,158,11,.18) 72%,rgba(217,119,6,.3) 100%); }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card.cs-disabled { cursor: not-allowed; box-shadow: none; }
+#cody-store-shell[data-appearance="professional"] .cs-professional-card:focus-visible { outline: 2px solid rgb(var(--rgb)); outline-offset: 2px; }
+
+/* Shared modal treatment for the professional identity. */
+#cody-store-shell[data-appearance="professional"] .cs-sheet {
+    border-color: var(--cs-border);
+    border-radius: var(--cs-sheet-radius);
+    box-shadow: 0 -8px 35px rgba(15,23,42,.18);
+}
+#cody-store-shell[data-appearance="professional"] .cs-sheet::before {
+    display: block;
+    height: 4px;
+    margin: -16px -16px 14px;
+    border-radius: 26px 26px 0 0;
+    background: linear-gradient(90deg,#0f172a,#4f46e5 48%,#ec4899);
+    content: "";
+}
+#cody-store-shell[data-appearance="professional"] .cs-summary {
+    border-color: rgba(var(--accent-rgb,124,58,237),.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 8px 20px -14px rgba(var(--accent-rgb,124,58,237),.28);
+}
+#cody-store-shell[data-appearance="professional"] .cs-method {
+    min-height: 56px;
+    margin: 4px 0;
+    border: 1px solid var(--cs-border);
+    border-radius: 14px;
+    background: var(--cs-surface);
+}
+#cody-store-shell[data-appearance="professional"] .cs-method.active {
+    border-color: rgba(var(--accent-rgb,124,58,237),.48);
+    background: linear-gradient(165deg,rgba(var(--accent-rgb,124,58,237),.14),var(--cs-surface));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 5px 14px -10px rgba(var(--accent-rgb,124,58,237),.5);
+}
+#cody-store-shell[data-appearance="professional"] .cs-info-box,
+#cody-store-shell[data-appearance="professional"] .cs-confirm-box,
+#cody-store-shell[data-appearance="professional"] .cs-payment-info { border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+#cody-store-shell[data-appearance="professional"] .cs-history-item { border-radius: 17px; box-shadow: 0 9px 22px -16px rgba(var(--cs-current-rgb,79,70,229),.38); }
+#cody-store-shell[data-appearance="professional"] .cs-action { border-radius: 12px; }
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="coins"] {
+    border-color: rgba(217,119,6,.4);
+    background: linear-gradient(160deg,#332d25 0%,#3a3020 62%,#45351e 100%);
+}
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="coins"] .cs-product-copy .cs-name { color: #fff7ed; }
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="coins"] .cs-product-copy .cs-desc { color: #fcd9a3; }
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="coins"] .cs-professional-motif::before,
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="coins"] .cs-professional-motif::after { background: #202b3b; }
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="gems"] { background: linear-gradient(165deg,#302a47 0%,#2d2945 58%,#272b4b 100%); }
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="levels"] { background: linear-gradient(135deg,#202b3b 0%,#28334f 100%); }
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-professional-card[data-category="likes"] { background: linear-gradient(155deg,#382839 0%,#3a2634 100%); }
+@container (max-width: 360px) {
+    #cody-store-shell[data-appearance="professional"] .cs-professional-grid { gap: 7px; }
+    #cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"],
+    #cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"],
+    #cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] { padding-right: 8px; padding-left: 8px; }
+}
+
+/* Professional header action: purchases stays in the reference header position. */
+#cody-store-shell[data-appearance="professional"] .cs-header-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+#cody-store-shell[data-appearance="professional"] .cs-purchases-shortcut {
+    display: inline-flex;
+    min-height: 34px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 10px;
+    border: 1px solid rgba(15,23,42,.09);
+    border-radius: 11px;
+    color: #1e293b;
+    background: #fff;
+    box-shadow: 0 3px 9px rgba(15,23,42,.07);
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: transform .14s ease, background-color .16s ease, box-shadow .16s ease;
+}
+#cody-store-shell[data-appearance="professional"] .cs-purchases-shortcut:active { transform: translateY(1px) scale(.985); }
+#cody-store-shell[data-appearance="professional"] .cs-purchases-shortcut.active {
+    color: #fff;
+    border-color: #0f172a;
+    background: #0f172a;
+    box-shadow: 0 7px 14px -7px rgba(15,23,42,.46);
+}
+#cody-store-shell[data-appearance="professional"] .cs-purchases-mark {
+    display: inline-flex;
+    width: 19px;
+    height: 19px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: #4338ca;
+    background: #eef2ff;
+    font-size: 10px;
+}
+#cody-store-shell[data-appearance="professional"] .cs-purchases-shortcut.active .cs-purchases-mark {
+    color: #fff;
+    background: rgba(255,255,255,.16);
+}
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-purchases-shortcut {
+    color: #e7edf7;
+    border-color: rgba(255,255,255,.1);
+    background: #273449;
+    box-shadow: 0 3px 9px rgba(0,0,0,.2);
+}
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-purchases-shortcut.active {
+    color: #fff;
+    border-color: #64748b;
+    background: #334155;
+}
+#cody-store-shell[data-appearance="professional"][data-theme-scheme="dark"] .cs-purchases-mark {
+    color: #c7d2fe;
+    background: #35435e;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card .cs-card-badges:empty { display: none; }
+
+/* Keep the badge on the left and the icon on the right, as in the supplied design. */
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-card-badges,
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-card-badges {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="coins"] .cs-product-icon,
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="likes"] .cs-product-icon {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+}
+#cody-store-shell[data-appearance="professional"] .cs-professional-card[data-category="gems"]::after {
+    position: absolute;
+    z-index: 0;
+    inset: 4px;
+    border: 1px solid rgba(124,58,237,.14);
+    clip-path: polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);
+    content: "";
+    pointer-events: none;
+}
+@media (max-width: 360px) {
+    #cody-store-shell[data-appearance="professional"] .cs-header-actions { gap: 4px; }
+    #cody-store-shell[data-appearance="professional"] .cs-purchases-shortcut { gap: 5px; padding-right: 7px; padding-left: 7px; font-size: 9.5px; }
+}

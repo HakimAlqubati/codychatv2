@@ -3,7 +3,7 @@ require(__DIR__ . '/../config_session.php');
 
 function installAddon() {
     global $mysqli, $data;
-    if (!boomAllow(100)) {
+    if (!canManageAddons()) {
         echo boomError('error');
         die();
     }
@@ -66,7 +66,7 @@ function installAddon() {
 
 function uninstallAddon() {
     global $mysqli, $data;
-    if (!boomAllow(100)) {
+    if (!canManageAddons()) {
         echo boomError('error');
         die();
     }

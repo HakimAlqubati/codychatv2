@@ -18,7 +18,7 @@ if(boomLogged() && !boomAllow($page['page_rank'])){
 }
 ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="<?php echo (defined('BOOM_LANG') && BOOM_LANG === 'Arabic' ? 'ar' : 'en'); ?>" dir="<?php echo ($brtl == 1 ? 'rtl' : 'ltr'); ?>">
 <head>
 <title><?php echo $page['page_title']; ?></title>
 <meta http-equiv="content-type" content="text/html; charset=utf-8" />
@@ -34,12 +34,9 @@ if(boomLogged() && !boomAllow($page['page_rank'])){
 <?php if(leftMode(2)){ ?>
 <link rel="stylesheet" type="text/css" href="css/left_menu.css<?php echo $bbfv; ?>" />
 <?php } ?>
-<?php if(!boomLogged()){ ?>
-<link rel="stylesheet" type="text/css" href="control/login/<?php echo getLoginPage(); ?>/login.css<?php echo $bbfv; ?>" />
-<?php } ?>
 <link id="gradient_sheet" rel="stylesheet" type="text/css" href="css/colors.css<?php echo $bbfv; ?>" />
 <link id="actual_theme" rel="stylesheet" type="text/css" href="css/themes/<?php echo getTheme(); ?><?php echo $bbfv; ?>" />
-<link id="gradient_sheet" rel="stylesheet" type="text/css" href="css/bubbles.css<?php echo $bbfv; ?>" />
+<link id="bubble_sheet" rel="stylesheet" type="text/css" href="css/bubbles.css<?php echo $bbfv; ?>" />
 <link rel="stylesheet" type="text/css" href="css/responsive.css<?php echo $bbfv; ?>" />
 <script data-cfasync="false" src="js/jquery-3.5.1.min.js<?php echo $bbfv; ?>"></script>
 <script data-cfasync="false" src="js/fancy/jquery.fancybox.js<?php echo $bbfv; ?>"></script>
@@ -93,12 +90,20 @@ document.addEventListener("DOMContentLoaded", function() {
 <?php if($brtl == 1){ ?>
 <link rel="stylesheet" type="text/css" href="css/rtl.css<?php echo $bbfv; ?>" />
 <?php } ?>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" type="text/css" href="css/custom.css<?php echo $bbfv; ?>" />
-<link rel="stylesheet" type="text/css" href="css/client_redesign.css<?php echo $bbfv; ?>" />
-<script data-cfasync="false" src="js/client_redesign.js<?php echo $bbfv; ?>"></script>
+<link rel="stylesheet" type="text/css" href="css/almarai-local.css<?php echo $bbfv; ?>" />
+<?php if(boomLogged()){ ?>
+<?php if(isset($page['page']) && $page['page'] === 'home'){ ?>
+<script data-cfasync="false" src="js/modern-stage2.js<?php echo $bbfv; ?>"></script>
+<link rel="stylesheet" type="text/css" href="css/modern-chat-complete.css<?php echo $bbfv; ?>" />
+<?php } ?>
+<?php if(isset($page['page']) && $page['page'] === 'admin'){ ?>
+<link rel="stylesheet" type="text/css" href="css/modern-admin.css<?php echo $bbfv; ?>" />
+<?php } ?>
+<?php } ?>
+<?php if(!boomLogged()){ ?>
+<link rel="stylesheet" type="text/css" href="control/login/<?php echo getLoginPage(); ?>/login.css<?php echo $bbfv; ?>" />
+<?php } ?>
 <script data-cfasync="false">
 	var pageEmbed = <?php echo embedCode(); ?>;
 	var pageRoom = <?php echo $page['page_room']; ?>;

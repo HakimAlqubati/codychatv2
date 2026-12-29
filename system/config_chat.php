@@ -35,14 +35,7 @@ if(!validSession()){
 	die();
 }
 
-$fpRuntime = BOOM_PATH . '/addons/finger_print/system/runtime.php';
-if (is_file($fpRuntime)) { require_once $fpRuntime; if (function_exists('fpRuntimeGuard')) fpRuntimeGuard(); }
 
-$room = roomDetails($data['user_roomid']);
-if(empty($room)){
-	echo boomJson(array("check" => 99));
-	die();
-}
 
 define('BOOM_LANG', $data['user_language']);
 require("language/" . BOOM_LANG . "/language.php");
@@ -54,4 +47,21 @@ if(isKicked($data) || isBanned($data)){
 	die();
 }
 session_write_close();
+
+// Evaluate fingerprint sanctions before loading room details: a jailed account may be moved
+// by fpRuntimeGuard(), and this poll must use the newly assigned prison-room ID.
+$fpRuntimePath = __DIR__ . '/../addons/finger_print/system/runtime.php';
+if (is_file($fpRuntimePath)) {
+    require_once $fpRuntimePath;
+    if (function_exists('fpAddonIsActive') && fpAddonIsActive()) {
+        fpRuntimeGuard();
+        fpEnforceCoreRequest();
+    }
+}
+
+$room = roomDetails($data['user_roomid']);
+if(empty($room)){
+	echo boomJson(array("check" => 99));
+	die();
+}
 ?>

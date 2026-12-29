@@ -8,7 +8,7 @@ start();
 		<?php echo $lang['wallet']; ?>
 	</div>
 	<div class="pad10">
-		<div class="text_med"
+		<div class="text_med"></div>
 		<div class="vpad10 blist">
 			<p class="text_small bold bpad5"><?php echo $lang['ruby']; ?></p>
 			<div class="btable">

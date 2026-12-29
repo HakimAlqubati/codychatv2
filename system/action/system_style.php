@@ -46,7 +46,12 @@ function saveStyle() {
     $content = escape($_POST['content']);
     $custom = escape($_POST['custom']);
     $mysqli->query("UPDATE boom_style SET style_name = '$name', style_active = '$active', style_wrap = '$wrap', style_top = '$top', style_avatar = '$avatar', style_menu = '$menu', style_content = '$content', style_custom = '$custom' WHERE id = '$id'");
-    echo batch(batchSuccess('action_complete'));
+    $html = '<div id="astyle' . $id . '" class="style_item sub_list_item blisting btauto boom_request" data-boom="box/edit_style" data-id="' . $id . '"><div class="sub_list_name vpad5">' . $name . '</div></div>';
+    echo batch(
+        batchHideModal(),
+        batchReplace('astyle' . $id, $html),
+        batchSuccess('action_complete')
+    );
     die();
 }
 
@@ -93,8 +98,17 @@ function getStyle() {
     $menu = isset($menu) ? $menu : '';
     $content = isset($content) ? $content : '';
     $custom = isset($custom) ? $custom : '';
+    $chk = $mysqli->query("SELECT id FROM boom_style WHERE style_ref = '$style' LIMIT 1");
+    if ($chk && $chk->num_rows > 0) {
+        echo boomError('data_exist');
+        die();
+    }
     $mysqli->query("INSERT INTO boom_style (style_ref, style_name, style_active, style_wrap, style_top, style_avatar, style_menu, style_content, style_custom) VALUES ('$style', '$name', '$active', '$wrap', '$top', '$avatar', '$menu', '$content', '$custom')");
-    echo batch(batchSuccess('action_complete'));
+    echo batch(
+        batchHideModal(),
+        batchSuccess('action_complete'),
+        batchRequest('system/pages/admin/setting_style.php')
+    );
     die();
 }
 

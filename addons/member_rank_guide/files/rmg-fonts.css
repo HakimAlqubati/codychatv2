@@ -1,0 +1,19 @@
+/* Almarai font bundle: scoped to the add-on pages and its admin only. */
+@font-face{font-family:RMGAlmarai;src:url("fonts/Almarai-Light.ttf") format("truetype");font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:RMGAlmarai;src:url("fonts/Almarai-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:RMGAlmarai;src:url("fonts/Almarai-Bold.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:RMGAlmarai;src:url("fonts/Almarai-ExtraBold.ttf") format("truetype");font-style:normal;font-weight:800;font-display:swap}
+.rmg-page,.rmg-verification-page,.rmg-privacy-page,.rmg-admin{font-family:RMGAlmarai,Arial,sans-serif!important}
+.rmg-page .rmg-page-title,.rmg-page .rmg-rank-name,.rmg-page .rmg-section-title,.rmg-verification-page h1,.rmg-verification-page h2,.rmg-verification-page h3,.rmg-verification-page h4,.rmg-privacy-page h1,.rmg-privacy-page h2,.rmg-privacy-page h3,.rmg-privacy-page h4,.rmg-admin h1,.rmg-admin h2,.rmg-admin h3,.rmg-admin strong{font-weight:800}
+.rmg-page .rmg-title-badge,.rmg-page .rmg-rank-badge,.rmg-verification-page .rmg-vp-tag,.rmg-admin .rmg-field>span{font-weight:700}
+.rmg-page .rmg-page-subtitle,.rmg-page .rmg-detail-text,.rmg-verification-page p,.rmg-privacy-page p,.rmg-privacy-page small,.rmg-admin input,.rmg-admin select,.rmg-admin textarea{font-weight:400}
+.rmg-page .rmg-filter-count,.rmg-page .rmg-empty-state{font-weight:300}
+
+.rmg-verification-page .rmg-vp-system,.rmg-verification-page .rmg-vp-count,.rmg-verification-page .rmg-vp-perk-desc,.rmg-page .rmg-page-subtitle,.rmg-admin .rmg-field small{font-weight:300}
+.rmg-verification-page .rmg-vp-description,.rmg-verification-page .rmg-vp-req-copy p,.rmg-admin .rmg-field input,.rmg-admin .rmg-field select,.rmg-admin .rmg-field textarea{font-weight:400}
+.rmg-verification-page .rmg-vp-tag,.rmg-verification-page .rmg-vp-count,.rmg-page .rmg-title-badge,.rmg-admin .rmg-vp-admin-tabs button{font-weight:700}
+.rmg-verification-page h1,.rmg-verification-page h2,.rmg-verification-page h3,.rmg-verification-page h4,.rmg-page .rmg-page-title,.rmg-page .rmg-rank-name,.rmg-admin .rmg-panel-title h2,.rmg-admin .rmg-vp-admin-section h3{font-weight:800}
+
+.rmg-page,.rmg-verification-page,.rmg-privacy-page,.rmg-admin{font-family:RMGAlmarai,Arial,sans-serif!important}
+.rmg-page :is(b,strong,.font-extrabold,.font-black),.rmg-verification-page :is(b,strong,.font-extrabold,.font-black),.rmg-privacy-page :is(b,strong),.rmg-admin :is(b,strong,.font-extrabold,.font-black){font-weight:800}
+.rmg-page :is(.font-semibold),.rmg-verification-page :is(.font-semibold),.rmg-privacy-page :is(.font-semibold),.rmg-admin :is(.font-semibold){font-weight:700}

@@ -90,6 +90,10 @@ function saveNameColor() {
     $font = escape($_POST['font']);
 
     $mysqli->query("UPDATE boom_users SET user_color = '$color', user_font = '$font' WHERE user_id = '{$data['user_id']}'");
+    $chatshopConflicts = [];
+    if((string)($data['user_color'] ?? '') !== (string)$color){ $chatshopConflicts[] = 'feature.name-color'; }
+    if((string)($data['user_font'] ?? '') !== (string)$font){ $chatshopConflicts[] = 'feature.name-font'; }
+    if($chatshopConflicts && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], $chatshopConflicts); }
     redisUpdateUser($data['user_id']);
 
     echo batch(batchSuccess('saved'));
@@ -152,6 +156,10 @@ function saveTextColor() {
     $font = escape($_POST['font']);
 
     $mysqli->query("UPDATE boom_users SET bccolor = '$color', bcbold = '$bold', bcfont = '$font' WHERE user_id = '{$data['user_id']}'");
+    $chatshopConflicts = [];
+    if((string)($data['bccolor'] ?? '') !== (string)$color || (string)($data['bcbold'] ?? '') !== (string)$bold){ $chatshopConflicts[] = 'feature.text-color'; }
+    if((string)($data['bcfont'] ?? '') !== (string)$font){ $chatshopConflicts[] = 'feature.text-font'; }
+    if($chatshopConflicts && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], $chatshopConflicts); }
     redisUpdateUser($data['user_id']);
 
     echo batch(batchSuccess('saved'));
@@ -176,6 +184,7 @@ function deleteProfileStyle() {
     global $mysqli, $data;
 
     $mysqli->query("UPDATE boom_users SET user_pstyle = '' WHERE user_id = '{$data['user_id']}'");
+    if(!empty($data['user_pstyle']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.profile-color','feature.profile-shadow','feature.profile-icons-color']); }
     redisUpdateUser($data['user_id']);
 
     echo batch(batchSuccess('saved'));
@@ -215,6 +224,7 @@ function saveUsername() {
     }
     changeNameLog($data, $name);
     $mysqli->query("UPDATE boom_users SET user_name = '$name' WHERE user_id = '{$data['user_id']}'");
+    if(function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.change-username']); }
     boomConsole('rename_user', [
         'target' => $data['user_id'],
         'custom' => $old_name
@@ -234,6 +244,7 @@ function saveMood() {
     $mood = escape($_POST['mood']);
 
     $mysqli->query("UPDATE boom_users SET user_mood = '$mood' WHERE user_id = '{$data['user_id']}'");
+    if((string)($data['user_mood'] ?? '') !== (string)$mood && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.status-text']); }
     redisUpdateUser($data['user_id']);
 
     echo batch(
@@ -294,6 +305,7 @@ function saveProfileStyle() {
     $pstyle = escape($_POST['id'], true);
 
     $mysqli->query("UPDATE boom_users SET user_pstyle = '$pstyle' WHERE user_id = '{$data['user_id']}'");
+    if((string)($data['user_pstyle'] ?? '') !== (string)$pstyle && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.profile-color','feature.profile-shadow','feature.profile-icons-color']); }
     redisUpdateUser($data['user_id']);
 
     echo batch(batchSuccess('saved'));
@@ -306,6 +318,7 @@ function saveTheme() {
     $theme = escape($_POST['theme']);
 
     $mysqli->query("UPDATE boom_users SET user_theme = '$theme' WHERE user_id = '{$data['user_id']}'");
+    if((string)($data['user_theme'] ?? '') !== (string)$theme && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.theme']); }
     redisUpdateUser($data['user_id']);
 
     echo batch(

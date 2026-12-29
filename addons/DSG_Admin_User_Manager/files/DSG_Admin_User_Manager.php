@@ -11,11 +11,6 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
 .dsg-admin-manager-panel .dsg-manager-modal{margin:0;padding:12px 14px;max-width:100%;box-sizing:border-box;}
 .dsg-admin-manager-panel .dsg-manager-title{margin-bottom:10px;}
 .dsg-admin-manager-loading{padding:22px 10px;text-align:center;font-size:13px;opacity:.72;}
-.dsg-admin-like-badge{display:inline-flex;align-items:center;gap:5px;margin:4px 0 0 7px;padding:4px 8px;border:1px solid rgba(217,74,114,.25);border-radius:14px;background:rgba(217,74,114,.08);color:var(--tcolor,inherit);font-size:11px;line-height:1.4;vertical-align:middle;}
-.dsg-admin-like-badge i{color:#d94a72;}
-.dsg-admin-like-badge strong{font-weight:800;}
-.dsg-admin-like-leaderboard{margin:14px 0 4px;padding:12px;border:1px solid rgba(120,120,120,.2);border-radius:10px;}
-.dsg-admin-like-leaderboard-title{font-size:14px;font-weight:800;margin:0 0 10px;}
 @media(max-width:600px){.dsg-admin-modal-tab{min-height:42px;padding:7px 5px;font-size:12px}.dsg-admin-manager-panel .dsg-manager-modal{padding:9px;}}
 </style>
 <script data-cfasync="false" type="text/javascript">
@@ -39,7 +34,6 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
         var targetId = dsgReadTarget($box);
         if(!targetId) return;
         $box.attr('data-dsg-tabs','loading');
-
         var $bar = $('<div class="dsg-admin-modal-tabs" role="tablist" aria-label="خيارات وإدارة بيانات العضو">' +
             '<button type="button" class="dsg-admin-modal-tab active" data-dsg-admin-view="options">خيارات</button>' +
             '<span class="dsg-admin-modal-divider" aria-hidden="true"></span>' +
@@ -48,7 +42,6 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
         var $panel = $('<div class="dsg-admin-manager-panel" aria-live="polite"><div class="dsg-admin-manager-loading">جارٍ التحقق من صلاحية إدارة بيانات العضو...</div></div>');
         $options.before($bar);
         $options.after($panel);
-
         $.post('addons/DSG_Admin_User_Manager/system/edituser_simple.php',{
             target:targetId,inline:1,token:typeof utk !== 'undefined' ? utk : ''
         },function(markup){
@@ -72,43 +65,43 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
         var clickText = $profile.find('.modal_top_menu [onclick*="getActions("]').first().attr('onclick') || '';
         var match = clickText.match(/getActions\s*\(\s*(\d+)\s*\)/);
         if(match) return parseInt(match[1],10) || 0;
-        // CodyChat's own-profile editor uses get_info with the current user ID.
         var ownId = $profile.find('.modal_top_menu .get_info[data], .modal_top_menu .get_info[data-user], .get_info[data]').first();
         var raw = ownId.attr('data-user') || ownId.attr('data') || '';
-        return parseInt(raw,10) || 0;
+        var parsed = parseInt(raw,10) || 0;
+        if(parsed > 0) return parsed;
+        // CodyChat's global user_id is the open profile's owner only when
+        // getActions() is absent (the member is viewing their own profile).
+        if(typeof user_id !== 'undefined') return parseInt(user_id,10) || 0;
+        return 0;
+    }
+
+    function dsgFormatLikes(value){
+        var number = parseInt(value,10) || 0;
+        // Match PHP number_format() used by CodyChat's native profile element.
+        return String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
     function dsgUpdateOneProfileLike($profile, force){
         if(!$profile || !$profile.length) return;
         var targetId = dsgProfileTarget($profile);
         if(targetId <= 0) return;
-        var $profileLike = $profile.find('#profile_like').first();
-        if(!$profileLike.length) return;
-        var existingTarget = parseInt($profile.attr('data-dsg-admin-like-target'),10) || 0;
-        if(!force && existingTarget === targetId && $profile.attr('data-dsg-admin-like-loaded') === '1') return;
-        if($profile.attr('data-dsg-admin-like-loading') === '1') return;
-        $profile.attr('data-dsg-admin-like-loading','1');
+        var $like = $profile.find('#profile_like #plikepro').first();
+        if(!$like.length) return;
+        if(!force && parseInt($profile.attr('data-dsg-combined-like-target'),10) === targetId && $profile.attr('data-dsg-combined-like-loaded') === '1') return;
+        if($profile.attr('data-dsg-combined-like-loading') === '1') return;
+        $profile.attr('data-dsg-combined-like-loading','1');
         $.post('addons/DSG_Admin_User_Manager/system/action.php',{
-            action:'get_admin_like_bonus',target:targetId,token:typeof utk !== 'undefined' ? utk : ''
+            action:'get_combined_profile_likes',target:targetId,token:typeof utk !== 'undefined' ? utk : ''
         },function(result){
-            if(!result || result.code != 1 || result.bonus === undefined) return;
-            var bonus = String(result.bonus);
-            var value = parseInt(bonus,10) || 0;
-            var $badge = $profileLike.find('.dsg-admin-like-badge').first();
-            if(value <= 0){
-                $badge.remove();
-            } else {
-                if(!$badge.length){
-                    $badge = $('<span class="dsg-admin-like-badge" title="رصيد الإعجابات الإدارية الإضافية فقط"><i class="fa fa-heart"></i><strong></strong><span>إدارية</span></span>');
-                    var $nativeLike = $profileLike.find('#plikepro').first();
-                    if($nativeLike.length) $nativeLike.after($badge); else $profileLike.append($badge);
-                }
-                $badge.find('strong').text(value.toLocaleString());
-                $badge.attr('data-dsg-admin-like-value',bonus);
-            }
-            $profile.attr('data-dsg-admin-like-target',targetId).attr('data-dsg-admin-like-loaded','1');
+            if(!result || result.code != 1 || result.total_likes === undefined) return;
+            var $currentLike = $profile.find('#profile_like #plikepro').first();
+            if(!$currentLike.length) return;
+            $currentLike.find('.plike_count').first().text(dsgFormatLikes(result.total_likes));
+            $currentLike.attr('data-dsg-native-likes',String(result.native_likes || 0));
+            $currentLike.attr('data-dsg-admin-bonus',String(result.admin_bonus || 0));
+            $profile.attr('data-dsg-combined-like-target',targetId).attr('data-dsg-combined-like-loaded','1');
         },'json').always(function(){
-            $profile.removeAttr('data-dsg-admin-like-loading');
+            $profile.removeAttr('data-dsg-combined-like-loading');
         });
     }
 
@@ -117,31 +110,30 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
         $root.find('.profile_wrap').addBack('.profile_wrap').each(function(){dsgUpdateOneProfileLike($(this),!!force);});
     }
 
+    function dsgRefreshNativeLikeLeaderboard($container, force){
+        if(!$container || !$container.length) return;
+        if(!force && $container.attr('data-dsg-combined-like-loaded') === '1') return;
+        if($container.attr('data-dsg-combined-like-loading') === '1') return;
+        $container.attr('data-dsg-combined-like-loading','1');
+        $.post('addons/DSG_Admin_User_Manager/system/action.php',{
+            action:'get_combined_like_leaderboard',token:typeof utk !== 'undefined' ? utk : ''
+        },function(result){
+            if(!result || result.code != 1 || typeof result.html !== 'string') return;
+            // Replace the content inside CodyChat's original leaderboard ID.
+            // No extra leaderboard section is added to the page.
+            $container.html(result.html);
+            $container.attr('data-dsg-combined-like-loaded','1');
+        },'json').always(function(){
+            $container.removeAttr('data-dsg-combined-like-loading');
+        });
+    }
+
     function dsgScanLikeLeaderboard(root, force){
         var $root = $(root || document);
         var $containers = $root.find('#like_leaderboard_content').addBack('#like_leaderboard_content');
-        var $parentContainer = $root.closest('#like_leaderboard_content');
-        if($parentContainer.length) $containers = $containers.add($parentContainer);
-        $containers.each(function(){
-            var $container = $(this);
-            if($container.attr('data-dsg-admin-like-loading') === '1') return;
-            var $section = $container.children('.dsg-admin-like-leaderboard').first();
-            if($section.length && !force) return;
-            if($section.length) $section.remove();
-            $container.attr('data-dsg-admin-like-loading','1');
-            $.post('addons/DSG_Admin_User_Manager/system/action.php',{
-                action:'get_admin_like_leaderboard',token:typeof utk !== 'undefined' ? utk : ''
-            },function(result){
-                if(!result || result.code != 1 || typeof result.html !== 'string') return;
-                var $newSection = $('<div class="dsg-admin-like-leaderboard"><div class="dsg-admin-like-leaderboard-title">ترتيب الإعجابات الإدارية الإضافية</div><div class="dsg-admin-like-leaderboard-content"></div></div>');
-                $newSection.find('.dsg-admin-like-leaderboard-content').html(result.html);
-                // Append a separate administrative ranking; CodyChat's original
-                // likes leaderboard and any store-owned sections remain untouched.
-                $container.append($newSection);
-            },'json').always(function(){
-                $container.removeAttr('data-dsg-admin-like-loading');
-            });
-        });
+        var $parent = $root.closest('#like_leaderboard_content');
+        if($parent.length) $containers = $containers.add($parent);
+        $containers.each(function(){dsgRefreshNativeLikeLeaderboard($(this),!!force);});
     }
 
     $(document).off('click.dsgAdminModalTabs','.dsg-admin-modal-tab')
@@ -154,6 +146,23 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
             $(this).addClass('active');
             if(view === 'manager'){$options.hide();$panel.show();}
             else{$panel.hide();$options.show();}
+        });
+
+    // A member's ordinary like click remains handled by CodyChat. Once its native
+    // request completes, refresh the same profile count and native leaderboard.
+    $(document).off('click.dsgCombinedLike','#profile_like #plikepro')
+        .on('click.dsgCombinedLike','#profile_like #plikepro',function(){
+            var $profile = $(this).closest('.profile_wrap');
+            // Retry after the native boom_request finishes; the count query is
+            // read-only and will always reflect the committed native row state.
+            setTimeout(function(){
+                dsgUpdateOneProfileLike($profile,true);
+                dsgScanLikeLeaderboard(document,true);
+            },700);
+            setTimeout(function(){
+                dsgUpdateOneProfileLike($profile,true);
+                dsgScanLikeLeaderboard(document,true);
+            },1500);
         });
 
     $(document).on('dsg:statUpdated',function(event,targetId,stat,newValue){
@@ -180,10 +189,10 @@ $showDsgManager = isset($addons['addons_access']) && boomAllow((int)$addons['add
                         dsgScanAdminModals(this);
                         dsgScanProfileLikes(this,false);
                         dsgScanLikeLeaderboard(this,false);
-                        var $profileParent = $(this).closest('.profile_wrap');
-                        if($profileParent.length) dsgUpdateOneProfileLike($profileParent,false);
-                        var $leaderParent = $(this).closest('#like_leaderboard_content');
-                        if($leaderParent.length) dsgScanLikeLeaderboard($leaderParent,false);
+                        var $profile = $(this).closest('.profile_wrap');
+                        if($profile.length) dsgUpdateOneProfileLike($profile,false);
+                        var $leaderboard = $(this).closest('#like_leaderboard_content');
+                        if($leaderboard.length) dsgScanLikeLeaderboard($leaderboard,false);
                     });
                 });
             });

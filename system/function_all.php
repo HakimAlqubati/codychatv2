@@ -2057,7 +2057,7 @@ function tempKey(){
 }
 function tempLink($key, $time){
 	global $setting;
-	return $setting['domain'] . '/recovery.php?k=' . $key . '&t=' . $time . '&v=' . encrypt($key . $time);
+	return rtrim($setting['domain'], '/') . '/recovery.php?k=' . $key . '&t=' . $time . '&v=' . encrypt($key . $time);
 }
 function tempTimer(){
 	return calMinutes(30);
@@ -2146,13 +2146,16 @@ function boomMail($to, $subject, $content){
 	}
 	$content = boomTemplate('element/mail_template', $content);
 	if($setting['mail_type'] == 'smtp'){
+		if(empty($setting['smtp_host']) || empty($setting['smtp_username']) || empty($setting['smtp_password'])){
+			return 0;
+		}
 		$mail->isSMTP();
 		$mail->Host = $setting['smtp_host'];
 		$mail->SMTPAuth = true;
 		$mail->Username = $setting['smtp_username'];
 		$mail->Password = $setting['smtp_password'];
-		$mail->SMTPSecure = $setting['smtp_type'];
-		$mail->Port = $setting['smtp_port'];
+		$mail->SMTPSecure = !empty($setting['smtp_type']) ? strtolower($setting['smtp_type']) : 'tls';
+		$mail->Port = !empty($setting['smtp_port']) ? (int) $setting['smtp_port'] : 587;
         $mail->SMTPOptions = array(
             'ssl' => array(
                 'verify_peer' => false,
@@ -2215,6 +2218,60 @@ function boomUsername($name){
 		}
 	}
 }
+function generateUniqueUsername($baseName, $excludeId = 0){
+	global $mysqli;
+	$baseName = trim($baseName);
+	$excludeId = (int) $excludeId;
+	$excludeSql = $excludeId > 0 ? " AND user_id != '$excludeId'" : '';
+	$escBase = $mysqli->real_escape_string($baseName);
+	$check = $mysqli->query("SELECT user_id, user_name FROM boom_users WHERE LOWER(user_name) = LOWER('$escBase')$excludeSql LIMIT 1");
+	if(!$check || $check->num_rows == 0){
+		return $baseName;
+	}
+	$counter = 2;
+	while(true){
+		$candidate = $baseName . ' ' . $counter;
+		$escCand = $mysqli->real_escape_string($candidate);
+		$chk = $mysqli->query("SELECT user_id FROM boom_users WHERE LOWER(user_name) = LOWER('$escCand')$excludeSql LIMIT 1");
+		if(!$chk || $chk->num_rows == 0){
+			return $candidate;
+		}
+		$counter++;
+	}
+}
+function generateAutoEmail(){
+	global $mysqli;
+	$letters = 'abcdefghijklmnopqrstuvwxyz';
+	$digits = '0123456789';
+	while(true){
+		$prefix = '';
+		for($i = 0; $i < 7; $i++){
+			$prefix .= $letters[random_int(0, 25)];
+		}
+		for($i = 0; $i < 3; $i++){
+			$prefix .= $digits[random_int(0, 9)];
+		}
+		$email = $prefix . '@auto.local';
+		$escEmail = $mysqli->real_escape_string($email);
+		$chk = $mysqli->query("SELECT user_id FROM boom_users WHERE user_email = '$escEmail' LIMIT 1");
+		if(!$chk || $chk->num_rows == 0){
+			return $email;
+		}
+	}
+}
+function isAutoEmail($email){
+	$email = strtolower(trim((string) $email));
+	if($email === ''){
+		return true;
+	}
+	$autoSuffixes = array('@auto.local', '@local');
+	foreach($autoSuffixes as $suffix){
+		if(substr($email, -strlen($suffix)) === $suffix){
+			return true;
+		}
+	}
+	return false;
+}
 function registration(){
 	global $setting;
 	if($setting['registration'] == 1){
@@ -2274,6 +2331,11 @@ function boomInsertUser($pro, $type = 0){
 	$u = array_merge($def, $pro);
 	$u['smail'] = smailProcess($u['email']);
 	$u['avatar'] = genderAvatar($u['gender']);
+	$birth_sql = (!empty($u['birth']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $u['birth'])) ? "'{$u['birth']}'" : "NULL";
+	$u['age'] = (int) $u['age'];
+	$u['gender'] = (int) $u['gender'];
+	$u['rank'] = (int) $u['rank'];
+	$u['verify'] = isAutoEmail($u['email']) ? 0 : (int) $u['verify'];
 	$mysqli->query("INSERT INTO `boom_users` 
 	( user_name, user_password, user_ip, user_email, user_smail, user_rank, user_roomid, user_theme,
 	user_join, last_action, user_language, user_timezone, user_verify, user_color,
@@ -2281,7 +2343,7 @@ function boomInsertUser($pro, $type = 0){
 	VALUES 
 	('{$u['name']}', '{$u['password']}', '{$u['ip']}', '{$u['email']}', '{$u['smail']}', '{$u['rank']}', '0', 'system',
 	'" . time() . "', '" . time() . "', '{$u['language']}', '{$setting['timezone']}', '{$u['verify']}', '{$u['color']}',
-	'{$u['gender']}', '{$u['age']}', '{$u['birth']}', '" . time() . "', '{$u['avatar']}', '$regghost', '$regmute', '" . time() . "', '0')");
+	'{$u['gender']}', '{$u['age']}', $birth_sql, '" . time() . "', '{$u['avatar']}', '$regghost', '$regmute', '" . time() . "', '0')");
 	
 	$newid = $mysqli->insert_id;
 	$user = userDetails($newid);
@@ -2293,7 +2355,7 @@ function boomInsertUser($pro, $type = 0){
 	if($u['cookie'] == 1 && !empty($user)){
 		setBoomCookie($user);
 	}
-	if($u['verify'] == 1 && !empty($user)){
+	if($u['verify'] == 1 && !empty($user) && !isAutoEmail($u['email'])){
 		$send_mail = sendActivation($user);
 	}
 	return $user;
@@ -2872,7 +2934,7 @@ function clearUserData($u){
 	$mysqli->query("DELETE FROM boom_users_gift WHERE target = '$id'");
 	$mysqli->query("DELETE FROM boom_name WHERE uid = '$id'");
 	$mysqli->query("DELETE FROM boom_data WHERE data_user = '$id'");
-	$mysqli->query("DELETE FROM boom_users_data WHERE data_user = '$id'");
+	$mysqli->query("DELETE FROM boom_users_data WHERE uid = '$id'");
 	$mysqli->query("DELETE FROM boom_call WHERE call_target = '$id' OR call_hunter = '$id'");
 	$mysqli->query("DELETE FROM boom_group_call WHERE call_creator = '$id'");
 	$mysqli->query("UPDATE boom_photo SET photo_del = 1 WHERE photo_user = '$id'");
@@ -2923,7 +2985,7 @@ function cleanList($type, $c = 0){
 			$mysqli->query("DELETE FROM boom_users_gift WHERE target IN ($list)");
 			$mysqli->query("DELETE FROM boom_name WHERE uid IN ($list)");
 			$mysqli->query("DELETE FROM boom_data WHERE data_user IN ($list)");
-			$mysqli->query("DELETE FROM boom_users_data WHERE data_user IN ($list)");
+			$mysqli->query("DELETE FROM boom_users_data WHERE uid IN ($list)");
 			$mysqli->query("DELETE FROM boom_call WHERE call_target IN ($list) OR call_hunter IN ($list)");
 			$mysqli->query("DELETE FROM boom_group_call WHERE call_creator IN ($list)");
 			$mysqli->query("UPDATE boom_photo SET photo_del = 1 WHERE photo_user IN ($list)");
@@ -4048,6 +4110,9 @@ function canSendPrivate($user){
 	if(ignored($user) || ignoring($user)){
 		return false;
 	}
+	if(function_exists('chatShopCanSendPrivate') && !chatShopCanSendPrivate($user)){
+		return false;
+	}
 	return true;
 }
 function canSendPrivateNotification($user){
@@ -4159,7 +4224,7 @@ function subMenu($icon, $title, $sub = ''){
 
  
 
-function createUserlist($list, $lazy = false){
+function createUserlist($list, $lazy = false, $modernCard = false){
 	if(!isVisible($list)){
 		return false;
 	}
@@ -4176,34 +4241,40 @@ function createUserlist($list, $lazy = false){
 	else {
 		$avatar = '<img class="avav acav ' . genderBorder($list) . '" src="' . myAvatar($list['user_tumb']) . '"/>';
 	}
-	$lvl = isset($list['user_level']) ? (int)$list['user_level'] : 1;
-	$rankTitleTxt = rankTitle($list['user_rank']);
-	$genderIc = '<i class="fa-regular fa-circle" style="opacity:.5;"></i>';
-	if((int)($list['user_sex'] ?? 0) === 1){
-		$genderIc = '<i class="fa-solid fa-mars" style="color:#0284c7;"></i>';
-	} elseif((int)($list['user_sex'] ?? 0) === 2){
-		$genderIc = '<i class="fa-solid fa-venus" style="color:#db2777;"></i>';
+	$memberMeta = '';
+	$memberNameBadge = '';
+	$levelBadge = '';
+	if($modernCard){
+		$level = max(0, (int) ($list['user_level'] ?? 0));
+		$gender = (int) uGender($list);
+		$genderIcon = '';
+		if($gender === 1){
+			$genderIcon = '<span class="modern-member-gender" title="ذكر"><i class="fa fa-mars" aria-hidden="true"></i></span>';
+		}
+		else if($gender === 2){
+			$genderIcon = '<span class="modern-member-gender" title="أنثى"><i class="fa fa-venus" aria-hidden="true"></i></span>';
+		}
+		if(authUser($list)){
+			$memberNameBadge = '<span class="modern-member-verified" title="عضو موثّق" aria-label="عضو موثّق"><i class="fa fa-check-circle" aria-hidden="true"></i></span>';
+		}
+		$levelBadge = '<span class="modern-member-level">' . $level . '</span>';
+		$memberMeta = $genderIcon === '' ? '' : '<div class="modern-member-meta">' . $genderIcon . '</div>';
 	}
-	$flagHtml = (!empty($list['country']) && $list['country'] != 'ZZ')
-		? '<img class="list_flag" style="width:18px;height:12px;border-radius:2px;" src="system/location/flag/' . htmlspecialchars($list['country'], ENT_QUOTES, 'UTF-8') . '.png"/>'
-		: '<i class="fa-solid fa-globe" style="opacity:.6;"></i>';
-	$rankIcHtml = userListRank($list);
-
-	return '<div data-i="u' . $list['user_id'] . '" data-av="'.myAvatar($list['user_tumb']).'" data-cover="' . $list['user_cover'] . '" data-id="'.$list['user_id'].'" data-name="'.$list['user_name'].'" data-rank="'.$list['user_rank'].'" data-level="'.$lvl.'" data-bot="'.$list['user_bot'].'" data-country="' . uCountry($list) . '" data-gender="' . uGender($list) . '" data-age="' . uAge($list) . '" class="avtrig drop_user bhover user_item cr_ucard ' . $offline . '">
-				<span class="cr_ucard_lvl">' . $lvl . '</span>
-				<div class="cr_ucard_top">
-					<div class="user_item_avatar cr_ucard_av">' . $avatar . ' ' . $status . '</div>
-					<div class="user_item_data cr_ucard_info">
-						<p class="username ' . myColorFont($list) . '">' . $list["user_name"] . '</p>
-						<p class="list_mood">' . $list['user_mood'] . '</p>
-					</div>
-					' . getListAction($list) . '
+	$shopName = function_exists('chatShopNameMarkup') ? chatShopNameMarkup((int)$list['user_id'], (string)$list['user_name'], 'online', myColorFont($list)) : '<span class="username ' . myColorFont($list) . '">' . $list['user_name'] . '</span>';
+	$shopStatus = function_exists('chatShopStatusMarkup') ? chatShopStatusMarkup((int)$list['user_id']) : '';
+	$shopBackground = function_exists('chatShopOnlineBackgroundStyle') ? chatShopOnlineBackgroundStyle((int)$list['user_id']) : '';
+	$shopStyle = $shopBackground !== '' ? ' style="' . $shopBackground . '"' : '';
+	return '<div data-i="u' . $list['user_id'] . '" data-av="'.myAvatar($list['user_tumb']).'" data-cover="' . $list['user_cover'] . '" data-id="'.$list['user_id'].'" data-name="'.$list['user_name'].'" data-rank="'.$list['user_rank'].'" data-level="'.$list['user_level'].'" data-bot="'.$list['user_bot'].'" data-country="' . uCountry($list) . '" data-gender="' . uGender($list) . '" data-age="' . uAge($list) . '" class="avtrig drop_user bhover user_item ' . $offline . ($modernCard ? ' modern-user-card' : '') . '"' . $shopStyle . '>
+				<div class="user_item_avatar">' . $avatar . ' ' . $status . $levelBadge . '</div>
+				<div class="user_item_data">
+					<p class="chatshop-user-name">' . $shopName . $memberNameBadge . '</p>
+					' . ($shopStatus !== '' ? '<div class="chatshop-user-status">' . $shopStatus . '</div>' : '') . '
+					<p class="list_mood">' . $list['user_mood'] . '</p>
+					' . $memberMeta . '
 				</div>
-				<div class="cr_ucard_foot">
-					<span class="cr_ucard_rank_pill">' . $rankIcHtml . ' ' . $rankTitleTxt . '</span>
-					<span>' . $genderIc . '</span>
-					<span>' . $flagHtml . '</span>
-				</div>
+				' . getListAction($list). '
+				<div class="user_item_icon icrank">' . userListRank($list) . '</div>
+				' . getListFlag($list) . '
 			</div>';
 }
 

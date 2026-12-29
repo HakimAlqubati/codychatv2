@@ -13,8 +13,8 @@ $online_count = 0;
 $find_staff = $mysqli->query("
 	SELECT *
 	FROM boom_users
-	WHERE user_rank >= 70 AND user_status != 99 AND user_bot = 0
-	ORDER BY user_rank DESC
+	WHERE user_rank >= 70 AND user_rank <= 100 AND user_status != 99 AND user_bot = 0
+	ORDER BY user_rank DESC, user_level DESC, user_name ASC
 ");
 
 if($find_staff->num_rows > 0){				

@@ -1,3 +1,0 @@
-Rank Control BLK
-Version: 1.2.1
-CodyChat 11

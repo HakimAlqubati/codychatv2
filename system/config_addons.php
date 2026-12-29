@@ -44,9 +44,6 @@ require("language/" . BOOM_LANG . "/response.php");
 
 date_default_timezone_set($data['user_timezone']);
 
-$fpRuntime = BOOM_PATH . '/addons/finger_print/system/runtime.php';
-if (is_file($fpRuntime)) { require_once $fpRuntime; if (function_exists('fpRuntimeGuard')) fpRuntimeGuard(); }
-
 $addons = addonsDetails(BOOM_ADDONS);
 if(empty($addons)){
 	die();
@@ -56,5 +53,15 @@ require(addonsLang(BOOM_ADDONS));
 
 if(isKicked($data) || isBanned($data) || isBot($data)){
 	die();
+}
+
+// Apply the same fingerprint/jail policy to add-on routes, except for normal owner access.
+$fpRuntimePath = __DIR__ . '/../addons/finger_print/system/runtime.php';
+if (is_file($fpRuntimePath)) {
+    require_once $fpRuntimePath;
+    if (function_exists('fpAddonIsActive') && fpAddonIsActive()) {
+        fpRuntimeGuard();
+        fpEnforceAddonRequest();
+    }
 }
 ?>

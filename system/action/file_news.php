@@ -3,7 +3,7 @@ require(__DIR__ . '/../config_session.php');
 
 function uploadNewsFile() {
     global $mysqli, $data;
-    if (!boomAllow(70)) {
+    if (!canPostNews()) {
         echo boomError('error');
         die();
     }

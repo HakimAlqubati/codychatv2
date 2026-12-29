@@ -2,11 +2,9 @@
 $load_addons = 'DSG_Admin_User_Manager';
 require_once('../../../system/config_addons.php');
 
-if(!dsgPermissionSchemaReady() || !dsgAdminTableExists('boom_dsg_admin_likes') || !dsgAdminTableExists('boom_dsg_user_manager_limits')){
-    if(!dsgEnsureSchema()){
-        echo '<div class="modal_pad">تعذر تهيئة قاعدة بيانات إدارة بيانات العضو.</div>';
-        exit;
-    }
+if(!dsgEnsureSchema()){
+    echo '<div class="modal_pad">تعذر تهيئة قاعدة بيانات إدارة بيانات العضو.</div>';
+    exit;
 }
 
 if(!dsgCanAccessManager()){
@@ -35,18 +33,22 @@ if(!$user){
     echo '<div class="modal_pad">العضو غير موجود.</div>';
     exit;
 }
+
 if(!dsgCanEditManagedUser($user)){
     echo '<div class="modal_pad">لا تملك صلاحية إدارة هذا الحساب. يجب أن تكون الرتبة أقل من رتبتك، أو أن تملك صلاحية خاصة لإدارة حسابك.</div>';
     exit;
 }
 
+// The number shown to members is the native CodyChat likes plus the separately
+// tracked administrative bonus. Only the bonus balance is editable here.
+$likesEnabled = isset($setting['use_like']) && (int)$setting['use_like'] === 1 && dsgAdminTableExists('boom_dsg_admin_likes');
+$nativeLikesCount = $likesEnabled ? (int)dsgGetNativeLikes($targetId) : null;
+$adminBonusLikes = $likesEnabled ? (int)dsgGetAdminLikes($targetId) : 0;
+$combinedLikesCount = ($nativeLikesCount === null) ? null : ($nativeLikesCount + $adminBonusLikes);
+
 $allowedStats = dsgAllowedStatsForUser($user);
 $walletEnabled = isset($setting['use_wallet']) && (int)$setting['use_wallet'] === 1;
 $levelEnabled = isset($setting['use_level']) && (int)$setting['use_level'] === 1;
-$likesEnabled = isset($setting['use_like']) && (int)$setting['use_like'] === 1 && dsgAdminTableExists('boom_dsg_admin_likes');
-
-$adminLikes = $likesEnabled ? dsgGetAdminLikes($targetId) : '0';
-
 $tabs = array();
 if($walletEnabled && in_array('gold', $allowedStats, true)){
     $tabs['gold'] = array('label' => 'الذهب', 'icon' => 'fa-coins', 'color' => '#d6a52b', 'value' => (string)$user['user_gold']);
@@ -58,7 +60,9 @@ if($levelEnabled && in_array('level', $allowedStats, true)){
     $tabs['level'] = array('label' => 'المستوى', 'icon' => 'fa-star', 'color' => '#4685d5', 'value' => (string)$user['user_level']);
 }
 if($likesEnabled && in_array('likes', $allowedStats, true)){
-    $tabs['likes'] = array('label' => 'الإعجابات الإدارية', 'icon' => 'fa-heart', 'color' => '#d94a72', 'value' => (string)$adminLikes);
+    // The input value is the bonus balance, while display_value is the combined
+    // native + administrative count shown in the real profile-like field.
+    $tabs['likes'] = array('label' => 'إعجابات الملف', 'icon' => 'fa-heart', 'color' => '#d94a72', 'value' => (string)$adminBonusLikes, 'display_value' => (string)$combinedLikesCount);
 }
 $tabKeys = array_keys($tabs);
 $firstTab = !empty($tabKeys) ? $tabKeys[0] : '';
@@ -73,6 +77,14 @@ function dsgH($value){
         <img src="<?php echo dsgH(myAvatar($user['user_tumb'])); ?>" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;">
         <span>إدارة بيانات العضو: <?php echo dsgH($user['user_name']); ?></span>
     </div>
+    <?php if($combinedLikesCount !== null){ ?>
+        <div class="setting_element" style="margin:10px 0;padding:10px;border:1px solid rgba(120,120,120,.2);border-radius:9px;">
+            <p class="label">إعجابات الملف الشخصي كما تظهر في الشات</p>
+            <div style="font-size:22px;font-weight:700;color:#d94a72;margin:5px 0;"><?php echo number_format($combinedLikesCount); ?></div>
+            <p class="text_small">الإعجابات الحقيقية: <strong><?php echo number_format($nativeLikesCount); ?></strong> — الزيادات الإدارية: <strong><?php echo number_format($adminBonusLikes); ?></strong>.</p>
+            <p class="text_small">العدد الظاهر يساوي مجموع الاثنين. لا يتم حذف أو تعديل أي سجل إعجاب حقيقي.</p>
+        </div>
+    <?php } ?>
 
     <?php if(empty($tabs)){ ?>
         <div class="setting_element">
@@ -95,30 +107,40 @@ function dsgH($value){
             <?php foreach($tabs as $key => $tab){ ?>
                 <div class="tab_zone dsg-stat-zone" id="dsg_<?php echo dsgH($key); ?>_tab" style="display:<?php echo $key === $firstTab ? 'block' : 'none'; ?>;">
                     <div class="setting_element">
-                        <p class="label">الرصيد الحالي: <?php echo dsgH($tab['label']); ?></p>
-                        <div style="font-size:25px;font-weight:700;color:<?php echo dsgH($tab['color']); ?>;margin:8px 0;">
-                            <?php echo number_format((int)$tab['value']); ?>
-                        </div>
                         <?php if($key === 'likes'){ ?>
-                            <p class="text_small">هذا الحقل يعرض الإعجابات الإدارية الإضافية التي أضافها مسؤولو الشات فقط: <strong><?php echo number_format((float)$adminLikes); ?></strong>.</p>
-                            <p class="text_small">التعيين أو الخصم أو التصفير يؤثر في هذا الرصيد وحده. لا يقرأ هذا الحقل الإعجابات الطبيعية ولا يغير جدول CodyChat الأصلي ولا يتصل بإضافة المتجر أو أرصدتها.</p>
+                            <p class="label">المجموع الظاهر في الملف الشخصي وترتيب أعلى الإعجابات</p>
+                            <div style="font-size:25px;font-weight:700;color:<?php echo dsgH($tab['color']); ?>;margin:8px 0;"><?php echo number_format((int)$tab['display_value']); ?></div>
+                            <p class="text_small">الإعجابات الحقيقية: <strong><?php echo number_format($nativeLikesCount); ?></strong></p>
+                            <p class="text_small">الرصيد الإداري الإضافي القابل للتعديل: <strong><?php echo number_format($adminBonusLikes); ?></strong></p>
+                            <p class="text_small">أي سحب يخص الرصيد الإداري الإضافي فقط. لا يمكن أن يسحب من الإعجابات الحقيقية.</p>
+                        <?php } else { ?>
+                            <p class="label">الرصيد الحالي: <?php echo dsgH($tab['label']); ?></p>
+                            <div style="font-size:25px;font-weight:700;color:<?php echo dsgH($tab['color']); ?>;margin:8px 0;">
+                                <?php echo number_format((int)$tab['value']); ?>
+                            </div>
                         <?php } ?>
                     </div>
                     <div class="setting_element">
                         <p class="label">طريقة التعديل</p>
                         <select id="dsg_<?php echo dsgH($key); ?>_method" class="selectit dsg-method" data-stat="<?php echo dsgH($key); ?>">
-                            <option value="set">تعيين قيمة محددة</option>
-                            <option value="adjust">إضافة أو خصم</option>
+                            <?php if($key === 'likes'){ ?>
+                                <option value="set">تعيين رصيد الزيادات الإدارية</option>
+                                <option value="adjust">إضافة أو سحب من الزيادات الإدارية</option>
+                            <?php } else { ?>
+                                <option value="set">تعيين قيمة محددة</option>
+                                <option value="adjust">إضافة أو خصم</option>
+                            <?php } ?>
                         </select>
                     </div>
                     <div class="setting_element dsg-set-section" id="dsg_<?php echo dsgH($key); ?>_set_section">
-                        <p class="label">القيمة الجديدة</p>
+                        <p class="label"><?php echo $key === 'likes' ? 'رصيد الزيادات الإدارية الجديد فقط' : 'القيمة الجديدة'; ?></p>
                         <input type="number" inputmode="numeric" step="1" min="0" id="dsg_<?php echo dsgH($key); ?>_set" class="full_input" value="<?php echo dsgH($tab['value']); ?>">
+                        <?php if($key === 'likes'){ ?><p class="text_small">هذه القيمة لا تشمل الإعجابات الحقيقية. المجموع الظاهر يحتسب الإعجابات الحقيقية + هذا الرصيد.</p><?php } ?>
                     </div>
                     <div class="setting_element dsg-adjust-section" id="dsg_<?php echo dsgH($key); ?>_adjust_section" style="display:none;">
-                        <p class="label">مقدار الإضافة أو الخصم</p>
+                        <p class="label"><?php echo $key === 'likes' ? 'مقدار الزيادة أو السحب من الرصيد الإداري فقط' : 'مقدار الإضافة أو الخصم'; ?></p>
                         <input type="number" inputmode="numeric" step="1" id="dsg_<?php echo dsgH($key); ?>_adjust" class="full_input" placeholder="مثال: 100 أو -50">
-                        <p class="text_small">استخدم رقماً موجباً للإضافة وسالباً للخصم.</p>
+                        <p class="text_small"><?php echo $key === 'likes' ? 'الموجب يضيف إلى الزيادة الإدارية، والسالب يسحب منها فقط ولا يقترب من الإعجابات الحقيقية.' : 'استخدم رقماً موجباً للإضافة وسالباً للخصم.'; ?></p>
                     </div>
                     <div class="setting_element">
                         <p class="label">سبب التعديل (اختياري)</p>
@@ -205,7 +227,9 @@ window.dsgSaveUserStat = function(){
         }
         if(result && result.code == 1){
             var successMessage = result.message || 'تم حفظ التعديل بنجاح.';
-            $(document).trigger('dsg:statUpdated', [parseInt(userId, 10) || 0, stat, String(result.new_value || value)]);
+            var eventValue = (stat === 'likes' && result.total_likes !== undefined)
+                ? result.total_likes : (result.new_value || value);
+            $(document).trigger('dsg:statUpdated', [parseInt(userId, 10) || 0, stat, String(eventValue)]);
             var $inlineZone = $modal.closest('.dsg-admin-manager-panel');
             if($inlineZone.length && stat === 'level'){
                 $inlineZone.closest('.profile_wrap').find('.plevel_count').text(result.new_value || value);

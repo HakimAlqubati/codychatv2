@@ -22,6 +22,13 @@ if(isset($_POST['last'], $_POST['caction'], $_POST['fload'], $_POST['priv'], $_P
 	$d['plogs'] = [];
 	$d['pcount'] = $pcount;
 	$cpriv = 1;
+    // chat_log.php has a dedicated polling path, so apply the private-message whitelist here.
+    if (function_exists('fpIsCurrentUserJailed') && fpIsCurrentUserJailed()
+        && function_exists('fpRestrictionEnabled') && fpRestrictionEnabled('private_messages')) {
+        if ($priv < 1 || !function_exists('fpIsAllowedAdminTarget') || !fpIsAllowedAdminTarget($priv)) {
+            $cpriv = 0;
+        }
+    }
 	
 	 
 	if(time() > $data['last_action'] + 30){

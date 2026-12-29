@@ -1,3 +1,3 @@
 <?php
-// Arabic-first addon. Interface strings are rendered by the addon client.
+// Royal Throne addon uses localized Arabic labels in its own view.
 ?>

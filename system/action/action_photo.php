@@ -91,7 +91,11 @@ function staffDeletePhoto(){
 	unlinkPhoto($p['photo_full']);
 	unlinkPhoto($p['photo_tumb']);
 	$mysqli->query("DELETE FROM boom_photo WHERE id = '$id'");
-	return boomSuccess('action_complete');
+	return batch(
+		batchHideModal(),
+		batchDelete('mphoto' . $id),
+		batchSuccess('action_complete')
+	);
 }
 
 if (isset($_POST['acu_add_photo'])){

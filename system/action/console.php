@@ -113,8 +113,8 @@ function executeConsole() {
         die();
     }
     if ($action == '/resetgeo') {
-        $mysqli->query("UPDATE boom_users_data SET user_city = '', user_state = '', user_country = '', country = ''");
-        $mysqli->query("UPDATE boom_users_data SET country = 'ZZ' WHERE user_id IN (SELECT user_id FROM boom_users WHERE user_bot > 0)");
+        $mysqli->query("UPDATE boom_users SET country = '' WHERE user_bot = 0");
+        $mysqli->query("UPDATE boom_users SET country = 'ZZ' WHERE user_bot > 0");
         boomConsole('reset_geo', array('target' => $data['user_id']));
         echo batch(batchSuccess('action_complete'), ['etype' => 'reset', 'eitem' => 'console_content']);
         die();
@@ -256,6 +256,7 @@ function executeConsole() {
             $user = userDetails($u);
             if (!empty($user)) {
                 $mysqli->query("UPDATE boom_users SET user_pstyle = '' WHERE user_id = '{$user['user_id']}'");
+                if(!empty($user['user_pstyle']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($user['user_id'], ['feature.profile-color','feature.profile-shadow','feature.profile-icons-color']); }
                 redisUpdateUser($user['user_id']);
                 boomConsole('style_reset', array('target' => $user['user_id']));
             } else {
@@ -264,6 +265,7 @@ function executeConsole() {
             }
         } else {
             $mysqli->query("UPDATE boom_users SET user_pstyle = '' WHERE user_id = '{$data['user_id']}'");
+            if(!empty($data['user_pstyle']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.profile-color','feature.profile-shadow','feature.profile-icons-color']); }
             redisUpdateUser($data['user_id']);
         }
         echo batch(batchSuccess('action_complete'), ['etype' => 'reset', 'eitem' => 'console_content']);
@@ -275,6 +277,7 @@ function executeConsole() {
             $user = userDetails($u);
             if (!empty($user)) {
                 $mysqli->query("UPDATE boom_users SET user_font = '' WHERE user_id = '{$user['user_id']}'");
+                if(!empty($user['user_font']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($user['user_id'], ['feature.name-font']); }
                 redisUpdateUser($user['user_id']);
                 boomConsole('font_reset', array('target' => $user['user_id']));
             } else {
@@ -283,6 +286,7 @@ function executeConsole() {
             }
         } else {
             $mysqli->query("UPDATE boom_users SET user_font = '' WHERE user_id = '{$data['user_id']}'");
+            if(!empty($data['user_font']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.name-font']); }
             redisUpdateUser($data['user_id']);
         }
         echo batch(batchSuccess('action_complete'), ['etype' => 'reset', 'eitem' => 'console_content']);
@@ -294,6 +298,7 @@ function executeConsole() {
             $user = userDetails($u);
             if (!empty($user)) {
                 $mysqli->query("UPDATE boom_users SET user_mood = '' WHERE user_id = '{$user['user_id']}'");
+                if(!empty($user['user_mood']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($user['user_id'], ['feature.status-text']); }
                 redisUpdateUser($user['user_id']);
                 boomConsole('mood_reset', array('target' => $user['user_id']));
             } else {
@@ -302,6 +307,7 @@ function executeConsole() {
             }
         } else {
             $mysqli->query("UPDATE boom_users SET user_mood = '' WHERE user_id = '{$data['user_id']}'");
+            if(!empty($data['user_mood']) && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.status-text']); }
             redisUpdateUser($data['user_id']);
         }
         echo batch(batchSuccess('action_complete'), ['etype' => 'reset', 'eitem' => 'console_content']);
@@ -313,6 +319,7 @@ function executeConsole() {
             $user = userDetails($u);
             if (!empty($user)) {
                 $mysqli->query("UPDATE boom_users SET user_theme = 'system' WHERE user_id = '{$user['user_id']}'");
+                if((string)$user['user_theme'] !== 'system' && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($user['user_id'], ['feature.theme']); }
                 redisUpdateUser($user['user_id']);
                 boomConsole('theme_reset', array('target' => $user['user_id']));
             } else {
@@ -321,6 +328,7 @@ function executeConsole() {
             }
         } else {
             $mysqli->query("UPDATE boom_users SET user_theme = 'system' WHERE user_id = '{$data['user_id']}'");
+            if((string)$data['user_theme'] !== 'system' && function_exists('chatShopRevokeNativeConflicts')){ chatShopRevokeNativeConflicts($data['user_id'], ['feature.theme']); }
             redisUpdateUser($data['user_id']);
         }
         echo batch(batchSuccess('action_complete'), ['etype' => 'reset', 'eitem' => 'console_content']);

@@ -505,6 +505,14 @@ if (!function_exists('fpIsCurrentUserJailed')) {
     }
 }
 
+if (!function_exists('fpJailChatVisible')) {
+    function fpJailChatVisible() {
+        if (!fpIsCurrentUserJailed()) { return true; }
+        $settings = fpSettings();
+        return !empty($settings['jail_show_chat']);
+    }
+}
+
 if (!function_exists('fpJailRoomId')) {
     function fpJailRoomId() {
         return isset($GLOBALS['fp_current_jail_room_id']) ? (int) $GLOBALS['fp_current_jail_room_id'] : 0;
@@ -690,6 +698,10 @@ if (!function_exists('fpEnforceCoreRequest')) {
             echo 'جارٍ التحقق من بصمة الجهاز. أعد المحاولة بعد اكتمال التحقق.';
             exit;
         }
+        // Fingerprint identification and the cemetery appeal form must remain reachable
+        // even for jailed/blocked members; otherwise missing fingerprints cannot be registered
+        // and cemetery users cannot contact administration.
+        if (fpIsFingerprintIdentifyRequest() || fpIsCemeteryContactRequest()) { return; }
         if (!fpIsCurrentUserJailed()) { return; }
         $path = isset($_SERVER['SCRIPT_NAME']) ? str_replace('\\', '/', $_SERVER['SCRIPT_NAME']) : '';
         $jailRoom = fpJailRoomId();
@@ -700,6 +712,7 @@ if (!function_exists('fpEnforceCoreRequest')) {
 
         // Only ordinary text messages in the dedicated prison room remain universally available.
         if ($file === 'chat_process.php') {
+            if (!fpJailChatVisible()) { fpEmitJailRestriction('تم إخفاء سجل المحادثة في روم السجن، لذلك لا يمكن إرسال رسائل حالياً.'); }
             if ((int)$data['user_roomid'] === $jailRoom && isset($_POST['content'], $_POST['quote']) && (!isset($_POST['format']) || $_POST['format'] === 'normal')) { return; }
             fpEmitJailRestriction();
         }
@@ -770,7 +783,7 @@ if (!function_exists('fpEnforceCoreRequest')) {
 
         // These two read-only views are the only general room-navigation views exposed to a prisoner.
         if ($file === 'room_list.php' && strpos($path, '/panel/') !== false) { return; }
-        if ($file === 'user_list.php' && strpos($path, '/panel/') !== false) {
+        if (in_array($file, array('user_list.php', 'user_search.php'), true) && strpos($path, '/panel/') !== false) {
             $settings = fpSettings();
             if (!empty($settings['jail_show_members'])) { return; }
             exit;

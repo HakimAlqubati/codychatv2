@@ -9,8 +9,10 @@
 function dsgEnsureSchema(){
     global $mysqli;
     $queries = array(
+        // This table is an auditable bonus ledger only; it never impersonates a
+        // hunter or writes synthetic rows into CodyChat's boom_pro_like table.
         "CREATE TABLE IF NOT EXISTS boom_dsg_admin_likes (user_id INT UNSIGNED NOT NULL, bonus_likes BIGINT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
-        "CREATE TABLE IF NOT EXISTS boom_dsg_user_manager_permissions (rank_value SMALLINT UNSIGNED NOT NULL, member_level TINYINT(1) NOT NULL DEFAULT 0, member_gold TINYINT(1) NOT NULL DEFAULT 0, member_ruby TINYINT(1) NOT NULL DEFAULT 0, member_likes TINYINT(1) NOT NULL DEFAULT 0, self_level TINYINT(1) NOT NULL DEFAULT 0, self_gold TINYINT(1) NOT NULL DEFAULT 0, self_ruby TINYINT(1) NOT NULL DEFAULT 0, self_likes TINYINT(1) NOT NULL DEFAULT 0, notify_member TINYINT(1) NOT NULL DEFAULT 1, updated_by INT UNSIGNED NOT NULL DEFAULT 0, updated_at INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (rank_value)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
+        "CREATE TABLE IF NOT EXISTS boom_dsg_user_manager_permissions (rank_value SMALLINT UNSIGNED NOT NULL, member_level TINYINT(1) NOT NULL DEFAULT 0, member_gold TINYINT(1) NOT NULL DEFAULT 0, member_ruby TINYINT(1) NOT NULL DEFAULT 0, member_likes TINYINT(1) NOT NULL DEFAULT 1, self_level TINYINT(1) NOT NULL DEFAULT 0, self_gold TINYINT(1) NOT NULL DEFAULT 0, self_ruby TINYINT(1) NOT NULL DEFAULT 0, self_likes TINYINT(1) NOT NULL DEFAULT 0, notify_member TINYINT(1) NOT NULL DEFAULT 1, updated_by INT UNSIGNED NOT NULL DEFAULT 0, updated_at INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (rank_value)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
         "CREATE TABLE IF NOT EXISTS boom_dsg_user_manager_limits (stat_key VARCHAR(20) NOT NULL, is_unlimited TINYINT(1) NOT NULL DEFAULT 1, max_value BIGINT UNSIGNED NOT NULL DEFAULT 0, updated_by INT UNSIGNED NOT NULL DEFAULT 0, updated_at INT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (stat_key)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
     );
     foreach($queries as $sql){
@@ -20,8 +22,9 @@ function dsgEnsureSchema(){
         }
     }
 
-    // Migrate the previous single member-management flag into four independent
-    // member-stat permissions. Each column is added and copied only once.
+    // Preserve support for installations that still have the legacy single
+    // manage_members permission column; split it only when the newer columns
+    // are first introduced.
     $legacyColumn = $mysqli->query("SHOW COLUMNS FROM boom_dsg_user_manager_permissions LIKE 'manage_members'");
     if(!$legacyColumn){
         error_log('DSG Admin User Manager migration check failed: ' . $mysqli->error);
@@ -32,7 +35,6 @@ function dsgEnsureSchema(){
         'member_level' => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER rank_value',
         'member_gold'  => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER member_level',
         'member_ruby'  => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER member_gold',
-        'member_likes' => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER member_ruby',
     );
     foreach($memberColumns as $column => $definition){
         $columnCheck = $mysqli->query("SHOW COLUMNS FROM boom_dsg_user_manager_permissions LIKE '{$column}'");
@@ -45,13 +47,40 @@ function dsgEnsureSchema(){
                 error_log('DSG Admin User Manager migration error: ' . $mysqli->error);
                 return false;
             }
-            // Existing installations keep exactly the old permission behavior
-            // for all four fields until the owner chooses different settings.
-            if($hasLegacyManage && !$mysqli->query("UPDATE boom_dsg_user_manager_permissions SET {$column} = IF(manage_members = 1, 1, 0)")){
+            if($hasLegacyManage && !$mysqli->query("UPDATE boom_dsg_user_manager_permissions SET {$column} = IF(manage_members = 1,1,0)")){
                 error_log('DSG Admin User Manager permission migration failed: ' . $mysqli->error);
                 return false;
             }
         }
+    }
+
+    // Restore the optional bonus-like permission columns for upgraded versions.
+    // Existing permission rows receive member_likes=1 by default (matching the
+    // previous member-stat defaults); self_likes stays off except rank 100.
+    $likePermissionColumns = array(
+        'member_likes' => 'TINYINT(1) NOT NULL DEFAULT 1 AFTER member_ruby',
+        'self_likes' => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER self_ruby',
+    );
+    $selfLikesWasAdded = false;
+    foreach($likePermissionColumns as $column => $definition){
+        $columnCheck = $mysqli->query("SHOW COLUMNS FROM boom_dsg_user_manager_permissions LIKE '{$column}'");
+        if(!$columnCheck){
+            error_log('DSG Admin User Manager likes permission migration check failed: ' . $mysqli->error);
+            return false;
+        }
+        if($columnCheck->num_rows === 0){
+            if(!$mysqli->query("ALTER TABLE boom_dsg_user_manager_permissions ADD {$column} {$definition}")){
+                error_log('DSG Admin User Manager likes permission migration failed: ' . $mysqli->error);
+                return false;
+            }
+            if($column === 'self_likes') $selfLikesWasAdded = true;
+        }
+    }
+    // Rank 100 retains the add-on's established self-management default only
+    // when this column was just reintroduced by the compatibility migration.
+    $selfLikesCheck = $mysqli->query("SHOW COLUMNS FROM boom_dsg_user_manager_permissions LIKE 'self_likes'");
+    if($selfLikesWasAdded && $selfLikesCheck && $selfLikesCheck->num_rows > 0){
+        $mysqli->query('UPDATE boom_dsg_user_manager_permissions SET self_likes = 1 WHERE rank_value = 100');
     }
 
     $notifyColumn = $mysqli->query("SHOW COLUMNS FROM boom_dsg_user_manager_permissions LIKE 'notify_member'");
@@ -59,7 +88,7 @@ function dsgEnsureSchema(){
         error_log('DSG Admin User Manager migration check failed: ' . $mysqli->error);
         return false;
     }
-    if($notifyColumn->num_rows === 0 && !$mysqli->query('ALTER TABLE boom_dsg_user_manager_permissions ADD notify_member TINYINT(1) NOT NULL DEFAULT 1 AFTER self_likes')){
+    if($notifyColumn->num_rows === 0 && !$mysqli->query('ALTER TABLE boom_dsg_user_manager_permissions ADD notify_member TINYINT(1) NOT NULL DEFAULT 1 AFTER self_ruby')){
         error_log('DSG Admin User Manager migration error: ' . $mysqli->error);
         return false;
     }
@@ -111,11 +140,11 @@ function dsgAdministrativeRanks(){
 function dsgEnsureRankPermissionDefaults(){
     global $mysqli;
     if(!dsgAdminTableExists('boom_dsg_user_manager_permissions')) return false;
-    $stmt = $mysqli->prepare('INSERT IGNORE INTO boom_dsg_user_manager_permissions (rank_value,member_level,member_gold,member_ruby,member_likes,self_level,self_gold,self_ruby,self_likes,notify_member,updated_by,updated_at) VALUES (?,1,1,1,1,?,?,?,?,1,0,?)');
+    $stmt = $mysqli->prepare('INSERT IGNORE INTO boom_dsg_user_manager_permissions (rank_value,member_level,member_gold,member_ruby,member_likes,self_level,self_gold,self_ruby,self_likes,notify_member,updated_by,updated_at) VALUES (?,1,1,1,1,?,?,?, ?,1,0,?)');
     if(!$stmt) return false;
     $now = time();
     foreach(dsgAdministrativeRanks() as $rank){
-        // Keep the prior behavior for members: all four member fields are
+        // Keep the prior behavior for the remaining member fields: all are
         // enabled by default. Self-edit remains owner-only until explicitly set.
         $selfDefault = ((int)$rank === 100) ? 1 : 0;
         $stmt->bind_param('iiiiii', $rank, $selfDefault, $selfDefault, $selfDefault, $selfDefault, $now);
@@ -145,7 +174,7 @@ function dsgGetRankPermission($rank){
     // A newly created administrative rank receives the compatibility defaults
     // once; the saved row will not be overwritten by later reads.
     $selfDefault = ($rank === 100) ? 1 : 0;
-    $seed = $mysqli->prepare('INSERT IGNORE INTO boom_dsg_user_manager_permissions (rank_value,member_level,member_gold,member_ruby,member_likes,self_level,self_gold,self_ruby,self_likes,notify_member,updated_by,updated_at) VALUES (?,1,1,1,1,?,?,?,?,1,0,?)');
+    $seed = $mysqli->prepare('INSERT IGNORE INTO boom_dsg_user_manager_permissions (rank_value,member_level,member_gold,member_ruby,member_likes,self_level,self_gold,self_ruby,self_likes,notify_member,updated_by,updated_at) VALUES (?,1,1,1,1,?,?,?, ?,1,0,?)');
     if($seed){
         $now = time();
         $seed->bind_param('iiiiii', $rank, $selfDefault, $selfDefault, $selfDefault, $selfDefault, $now);
@@ -244,10 +273,7 @@ function dsgAllowedStatsForUser($user){
     return $allowed;
 }
 
-/**
- * Read only the administrative bonus likes maintained by this add-on.
- * CodyChat organic likes and every store add-on remain completely untouched.
- */
+/** Read the separately-accounted administrative bonus likes for a user. */
 function dsgGetAdminLikes($userId){
     global $mysqli;
     if(!dsgAdminTableExists('boom_dsg_admin_likes')) return '0';
@@ -262,24 +288,41 @@ function dsgGetAdminLikes($userId){
     return $row ? (string)$row['bonus_likes'] : '0';
 }
 
+/** Read natural likes from CodyChat's native profile-like table. */
+function dsgGetNativeLikes($userId){
+    global $mysqli, $setting;
+    if(!isset($setting['use_like']) || (int)$setting['use_like'] !== 1) return '0';
+    $stmt = $mysqli->prepare('SELECT COUNT(id) AS total FROM boom_pro_like WHERE target = ?');
+    if(!$stmt) return '0';
+    $userId = (int)$userId;
+    $stmt->bind_param('i', $userId);
+    if(!$stmt->execute()){ $stmt->close(); return '0'; }
+    $result = $stmt->get_result();
+    $row = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+    return $row ? (string)$row['total'] : '0';
+}
+
 function dsgEnsureLimitDefaults(){
     global $mysqli;
     if(!dsgAdminTableExists('boom_dsg_user_manager_limits')) return false;
     $stmt = $mysqli->prepare('INSERT IGNORE INTO boom_dsg_user_manager_limits (stat_key,is_unlimited,max_value,updated_by,updated_at) VALUES (?,1,0,0,?)');
     if(!$stmt) return false;
     $now = time();
-    foreach(array('level','gold','ruby','likes') as $stat){
+    foreach(array('level','gold','ruby') as $stat){
         $stmt->bind_param('si', $stat, $now);
         if(!$stmt->execute()){ $stmt->close(); return false; }
     }
     $stmt->close();
+    // Bonus likes are accounted separately and have no configurable cap.
+    $mysqli->query("DELETE FROM boom_dsg_user_manager_limits WHERE stat_key = 'likes'");
     return true;
 }
 
 function dsgGetStatLimits(){
     global $mysqli;
     $limits = array();
-    foreach(array('level','gold','ruby','likes') as $stat){
+    foreach(array('level','gold','ruby') as $stat){
         $limits[$stat] = array('is_unlimited'=>1, 'max_value'=>0);
     }
     if(!dsgAdminTableExists('boom_dsg_user_manager_limits')) return $limits;

@@ -856,6 +856,7 @@ $lang['end_time'] = 'وقت النهاية';
 $lang['state'] = 'الحالة';
 $lang['reload'] = 'إعادة التحميل';
 $lang['ruby'] = 'روبي';
+$lang['ruby_leaderboard'] = 'أعلى الجواهر';
 $lang['wallet'] = 'محفظة';
 $lang['payment_method'] = 'طريقة الدفع';
 $lang['amount_required'] = 'المبلغ المطلوب';

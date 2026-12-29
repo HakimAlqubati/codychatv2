@@ -857,6 +857,7 @@ $lang['end_time'] =  'End time';
 $lang['state'] = 'Status';
 $lang['reload'] = 'Reload';
 $lang['ruby'] = 'Ruby';
+$lang['ruby_leaderboard'] = 'Top ruby';
 $lang['wallet'] = 'Wallet';
 $lang['payment_method'] = 'Payment method';
 $lang['amount_required'] = 'Amount required';

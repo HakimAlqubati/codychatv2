@@ -24,5 +24,5 @@ start();
 	</div>
 </div>
 <?php
-echo boomLeftPanel(clean(), 'أعلى الشعلات');
+echo boomLeftPanel(clean(), $lang['xp_leaderboard']);
 ?>

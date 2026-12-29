@@ -1,0 +1,311 @@
+/* Member Rank Guide - every selector is scoped to the add-on. */
+.rmg-page,
+.rmg-page * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+.rmg-page {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: var(--rmg-page-top, 20px) var(--rmg-page-x, 14px) var(--rmg-page-bottom, 48px);
+    background: var(--rmg-page-bg, #f6f8fb);
+    color: var(--rmg-text, #0f172a);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    direction: rtl;
+    text-align: right;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    -webkit-font-smoothing: antialiased;
+}
+.rmg-page .rmg-container {
+    width: 100%;
+    min-height: 100%;
+    max-width: var(--rmg-max-width, 780px);
+    margin: 0 auto;
+}
+.rmg-page button { font: inherit; }
+.rmg-page button:focus-visible { outline: 2px solid #64748b; outline-offset: 2px; }
+.rmg-sticky-shell { position: sticky; top: 0; z-index: 20; padding-top: 1px; padding-bottom: 2px; background: var(--rmg-page-bg, #f6f8fb); }
+.rmg-page[data-rmg-sticky="0"] .rmg-sticky-shell { position: static; }
+.rmg-page-header { text-align: center; margin-bottom: var(--rmg-header-gap, 18px); }
+.rmg-page-title {
+    margin: 0 0 6px;
+    padding: 0;
+    color: var(--rmg-text, #0f172a);
+    font-family: inherit;
+    font-size: clamp(1.45rem, 4.5vw, var(--rmg-title-size, 32px));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+.rmg-page-subtitle {
+    max-width: 540px;
+    margin: 0 auto;
+    color: var(--rmg-muted, #64748b);
+    font-family: inherit;
+    font-size: clamp(0.76rem, 2.6vw, var(--rmg-subtitle-size, 14px));
+    font-weight: 300;
+    line-height: 1.5;
+}
+.rmg-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rmg-controls-gap, 10px);
+    margin-bottom: 16px;
+    padding: var(--rmg-controls-padding, 8px) 10px;
+    background: var(--rmg-surface, #fff);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--rmg-controls-radius, 12px);
+    box-shadow: 0 2px calc(8px * var(--rmg-shadow-scale, 1)) rgba(15, 23, 42, .03);
+}
+.rmg-filter-tabs { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: var(--rmg-filter-gap, 6px); }
+.rmg-filter-btn,
+.rmg-toggle-all {
+    display: inline-flex;
+    min-height: var(--rmg-button-height, 36px);
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: var(--rmg-button-py, 6px) var(--rmg-button-px, 12px);
+    border: 1px solid transparent;
+    border-radius: var(--rmg-button-radius, 8px);
+    font-family: inherit;
+    font-size: var(--rmg-button-font, 12px);
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 180ms cubic-bezier(.22,1,.36,1), color 180ms cubic-bezier(.22,1,.36,1), border-color 180ms cubic-bezier(.22,1,.36,1), transform 140ms cubic-bezier(.22,1,.36,1);
+}
+.rmg-filter-btn { background: transparent; color: var(--rmg-filter-text, #475569); }
+.rmg-filter-btn:hover { background: #f1f5f9; color: #0f172a; }
+.rmg-filter-btn.is-active { background: var(--rmg-filter-active-bg, #0f172a); color: var(--rmg-filter-active-text, #fff); border-color: var(--rmg-filter-active-bg, #0f172a); box-shadow: 0 3px 10px rgba(15,23,42,.14); }
+.rmg-filter-btn i { font-size: 1em; color: var(--rmg-filter-category-color, currentColor); }
+.rmg-filter-count { white-space: nowrap; }
+.rmg-toggle-all { flex-shrink: 0; background: #fff; color: #0f172a; border-color: #cbd5e1; gap: 6px; }
+.rmg-toggle-all:hover { background: #f8fafc; border-color: #94a3b8; }
+.rmg-toggle-all:active { transform: scale(.98); }
+.rmg-toggle-all svg { width: 14px; height: 14px; transition: transform 180ms ease; }
+.rmg-ranks-list { display: flex; flex-direction: column; gap: var(--rmg-card-gap, 10px); }
+.rmg-rank-card {
+    position: relative;
+    contain: layout style;
+    overflow: hidden;
+    background: var(--rmg-surface, #fff);
+    border: var(--rmg-card-border, 1px) solid var(--rmg-rank-border, #e2e8f0);
+    border-radius: var(--rmg-card-radius, 14px);
+    box-shadow: 0 3px calc(12px * var(--rmg-shadow-scale, 1)) rgba(15,23,42,.04);
+    transition: border-color var(--rmg-animation-ms, 220ms) cubic-bezier(.22,1,.36,1), box-shadow var(--rmg-animation-ms, 240ms) cubic-bezier(.22,1,.36,1);
+}
+.rmg-rank-card[hidden] { display: none !important; }
+.rmg-rank-card.is-open { border-color: var(--rmg-accent); box-shadow: 0 calc(10px * var(--rmg-shadow-scale, 1)) calc(26px * var(--rmg-shadow-scale, 1)) -6px var(--rmg-shadow-soft), 0 3px 10px rgba(15,23,42,.04); }
+.rmg-side-bar { position: absolute; z-index: 2; top: 0; right: 0; bottom: 0; width: var(--rmg-side-bar-width, 5px); background: linear-gradient(to top, var(--rmg-accent), var(--rmg-accent-light)); pointer-events: none; }
+.rmg-rank-header {
+    display: flex;
+    width: 100%;
+    min-height: var(--rmg-card-min-height, 58px);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rmg-header-gap-inner, 10px);
+    padding: var(--rmg-header-py, 9px) var(--rmg-header-px, 14px) var(--rmg-header-py, 9px) 12px;
+    border: 0;
+    background: linear-gradient(to left, var(--rmg-header-tint), #fff 55%);
+    color: inherit;
+    text-align: right;
+    cursor: pointer;
+    border-radius: var(--rmg-header-radius, 0); transition: background var(--rmg-animation-ms, 200ms) cubic-bezier(.22,1,.36,1);
+}
+.rmg-rank-header:hover { background: linear-gradient(to left, var(--rmg-header-hover), #fafcff 65%); }
+.rmg-header-start { display: flex; min-width: 0; flex: 1; align-items: center; gap: 11px; }
+.rmg-icon-box {
+    display: flex;
+    width: var(--rmg-icon-box, 40px);
+    height: var(--rmg-icon-box, 40px);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: var(--rmg-icon-border-width, 1px) solid var(--rmg-icon-border);
+    border-radius: var(--rmg-icon-radius, 10px);
+    background: var(--rmg-icon-bg);
+    box-shadow: 0 5px 14px -2px var(--rmg-icon-shadow), inset 0 1px 0 rgba(255,255,255,.75);
+    color: var(--rmg-icon-color);
+    transition: transform var(--rmg-animation-ms, 220ms) cubic-bezier(.22,1,.36,1), box-shadow var(--rmg-animation-ms, 220ms) cubic-bezier(.22,1,.36,1);
+}
+.rmg-icon-box, .rmg-icon-box * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+.rmg-icon-box > span { display: flex; width: var(--rmg-icon-size, 21px); height: var(--rmg-icon-size, 21px); flex: 0 0 auto; align-items: center; justify-content: center; pointer-events: none; }
+.rmg-icon-box svg { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; flex: 0 0 auto; object-fit: contain; pointer-events: none; }
+.rmg-icon-box img { display: block; width: var(--rmg-icon-size, 21px); height: var(--rmg-icon-size, 21px); max-width: 100%; max-height: 100%; object-fit: contain; flex-shrink: 0; pointer-events: none; }
+.rmg-icon-box > i { font-size: var(--rmg-icon-size, 21px); color: var(--rmg-icon-color); }
+.rmg-rank-card.is-open .rmg-icon-box { transform: scale(var(--rmg-hover-scale, 1.04)); box-shadow: 0 7px 18px -2px var(--rmg-icon-shadow-strong), inset 0 1px 0 rgba(255,255,255,.85); }
+.rmg-title-group { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 3px; }
+.rmg-rank-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--rmg-text, #0f172a);
+    font-family: inherit;
+    font-size: var(--rmg-title-font, 17px);
+    font-weight: 700;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rmg-title-badge {
+    display: inline-block;
+    padding: var(--rmg-badge-py, 2px) var(--rmg-badge-px, 8px);
+    border: 1px solid var(--rmg-badge-border);
+    border-radius: var(--rmg-badge-radius, 7px);
+    background: var(--rmg-badge-bg);
+    box-shadow: 0 2px 7px var(--rmg-badge-shadow);
+    color: var(--rmg-badge-text);
+    font-family: inherit;
+    font-size: var(--rmg-badge-font, 11px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+.rmg-chevron {
+    display: flex;
+    width: var(--rmg-chevron-size, 32px);
+    height: var(--rmg-chevron-size, 32px);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--rmg-chevron-border);
+    border-radius: var(--rmg-chevron-radius, 9px);
+    background: var(--rmg-chevron-bg);
+    color: var(--rmg-accent-dark);
+    transition: transform var(--rmg-animation-ms, 240ms) cubic-bezier(.22,1,.36,1), background-color var(--rmg-animation-ms, 180ms) cubic-bezier(.22,1,.36,1), color var(--rmg-animation-ms, 180ms) cubic-bezier(.22,1,.36,1);
+}
+.rmg-chevron svg { display: block; width: var(--rmg-chevron-icon, 16px); height: var(--rmg-chevron-icon, 16px); }
+.rmg-rank-card.is-open .rmg-chevron { transform: rotate(180deg); background: var(--rmg-accent); border-color: var(--rmg-accent); color: #fff; }
+.rmg-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--rmg-close-ms, 240ms) cubic-bezier(.22,1,.36,1);
+    visibility: visible; }
+.rmg-rank-card.is-open .rmg-collapse { grid-template-rows: 1fr; transition-duration: var(--rmg-open-ms, 280ms); }
+.rmg-collapse-inner { overflow: hidden; min-height: 0; }
+.rmg-body-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rmg-section-gap, 12px);
+    margin: 0 var(--rmg-body-margin, 12px) var(--rmg-body-margin, 12px);
+    padding: var(--rmg-body-padding, 14px);
+    border: 1px solid var(--rmg-panel-border);
+    border-radius: var(--rmg-body-radius, 12px);
+    background: linear-gradient(165deg, var(--rmg-panel-bg-start) 0%, var(--rmg-panel-bg-end) 100%);
+    box-shadow: 0 calc(8px * var(--rmg-shadow-scale, 1)) calc(22px * var(--rmg-shadow-scale, 1)) -6px var(--rmg-panel-shadow), inset 0 1px 0 rgba(255,255,255,.85);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity var(--rmg-animation-ms, 220ms) cubic-bezier(.22,1,.36,1) 40ms, transform var(--rmg-animation-ms, 240ms) cubic-bezier(.22,1,.36,1) 40ms;
+}
+.rmg-rank-card.is-open .rmg-body-panel { opacity: 1; transform: translateY(0); }
+.rmg-detail-section {
+    padding: var(--rmg-section-py, 10px) var(--rmg-section-px, 12px);
+    border: 1px solid var(--rmg-section-border);
+    border-right: 3px solid var(--rmg-accent);
+    border-radius: var(--rmg-section-radius, 10px);
+    background: var(--rmg-section-bg, rgba(255,255,255,.88));
+    box-shadow: 0 2px calc(8px * var(--rmg-shadow-scale, 1)) var(--rmg-section-shadow);
+}
+.rmg-section-header { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px dashed var(--rmg-divider); }
+.rmg-section-icon { display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 6px; background: var(--rmg-section-icon-bg, var(--rmg-badge-bg)); color: var(--rmg-section-icon-color, var(--rmg-accent-dark)); }
+.rmg-section-icon svg { width: 12px; height: 12px; }
+.rmg-section-title { margin: 0; padding: 0; color: var(--rmg-section-title-color, var(--rmg-accent-dark)); font-family: inherit; font-size: var(--rmg-section-title, 13px); font-weight: 700; line-height: 1.3; }
+.rmg-detail-text { margin: 0; color: var(--rmg-detail-color, #1e293b); font-family: inherit; font-size: var(--rmg-detail-text, 13px); font-weight: 400; line-height: var(--rmg-detail-line, 1.65); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rmg-requirements { display: flex; flex-direction: column; gap: var(--rmg-req-gap, 6px); margin: 4px 0 0; padding: 0; list-style: none; }
+.rmg-requirement { display: flex; align-items: flex-start; gap: 8px; padding: var(--rmg-req-py, 6px) var(--rmg-req-px, 9px); border: 1px solid var(--rmg-item-border); border-radius: var(--rmg-req-radius, 8px); background: var(--rmg-req-bg, #fff); color: var(--rmg-req-color, #1e293b); font-family: inherit; font-size: var(--rmg-req-text, 12px); font-weight: 400; line-height: 1.55; overflow-wrap: anywhere; }
+.rmg-req-bullet { width: 7px; height: 7px; flex-shrink: 0; margin-top: 6px; border-radius: 999px; background: var(--rmg-req-bullet, var(--rmg-accent)); }
+.rmg-perks { display: flex; flex-wrap: wrap; gap: var(--rmg-perk-gap, 7px); margin-top: 6px; }
+.rmg-perk { display: inline-flex; align-items: center; gap: 5px; padding: var(--rmg-perk-py, 5px) var(--rmg-perk-px, 10px); border: 1px solid var(--rmg-chip-border); border-radius: var(--rmg-perk-radius, 8px); background: var(--rmg-perk-bg, #fff); box-shadow: 0 2px calc(6px * var(--rmg-shadow-scale, 1)) var(--rmg-chip-shadow); color: var(--rmg-perk-color, var(--rmg-accent-dark)); font-family: inherit; font-size: var(--rmg-perk-text, 12px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.rmg-perk-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--rmg-perk-dot, var(--rmg-accent)); }
+.rmg-empty-state { display: none; padding: var(--rmg-empty-pad, 28px) 16px; border: 1px dashed #e2e8f0; border-radius: var(--rmg-card-radius, 14px); background: var(--rmg-surface, #fff); color: var(--rmg-muted, #64748b); text-align: center; font-size: 13px; font-weight: 300; }
+.rmg-loading { display: flex; min-height: 160px; align-items: center; justify-content: center; gap: 10px; color: #64748b; font: 14px inherit; }
+.rmg-menu-entry .left_menu_icon i,
+.rmg-menu-entry .fmenu_icon i { color: var(--rmg-menu-color, #b45309) !important; font-size: var(--rmg-menu-icon-size, 19px) !important; }
+.rmg-menu-entry { gap: var(--rmg-menu-gap, 8px); background: var(--rmg-menu-background, transparent); }
+@media (max-width: 1024px) {
+    .rmg-menu-hide-mobile { display: none !important; }
+    .rmg-menu-entry .fmenu_text { white-space: normal; }
+}
+@media (min-width: 1025px) {
+    .rmg-menu-hide-desktop { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rmg-page *, .rmg-page *::before, .rmg-page *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+@media (max-width: 380px) {
+  .rmg-page { padding-inline: 8px; }
+  .rmg-page-title { font-size: clamp(20px, 6vw, 24px); }
+  .rmg-page-subtitle { font-size: 11px; line-height: 1.55; }
+  .rmg-controls { align-items: stretch; }
+  .rmg-filter-tabs { width: 100%; flex-basis: 100%; }
+  .rmg-filter-btn { min-width: 0; max-width: 100%; padding-inline: 8px; font-size: 11px; }
+  .rmg-toggle-all { width: 100%; }
+  .rmg-rank-name { white-space: normal; overflow-wrap: anywhere; }
+  .rmg-header-start { min-width: 0; }
+}
+@media (max-height: 560px) { .rmg-page { --rmg-page-top: 8px; --rmg-page-bottom: 12px; } .rmg-page-header { margin-bottom: 8px; } }
+
+@media (max-width: 340px) { .rmg-page{padding-inline:7px}.rmg-rank-header{gap:7px;padding-inline:10px}.rmg-icon-box{width:min(var(--rmg-icon-box,40px),36px);height:min(var(--rmg-icon-box,40px),36px)}.rmg-rank-name{font-size:clamp(12px,3.6vw,15px);white-space:normal;overflow-wrap:anywhere}.rmg-title-badge{font-size:10px;max-width:60vw;white-space:normal} .rmg-controls{gap:7px}.rmg-filter-tabs{gap:4px}.rmg-filter-btn,.rmg-toggle-all{font-size:10px;padding-inline:7px}}
+
+/* مستقل عن تخطيط الشات: زر إغلاق دليل الرتب داخل مساحة الصفحة فقط */
+.rmg-page-header{position:relative;padding-left:48px;min-height:42px}
+.rmg-page-close{position:absolute;left:0;top:0;width:40px;height:40px;border:1px solid #e2e8f0;border-radius:15px;background:#fff;color:#475569;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(15,23,42,.08);cursor:pointer;transition:all .2s}
+.rmg-page-close svg{width:20px;height:20px}.rmg-page-close:hover{background:#f8fafc;color:#0f172a}.rmg-page-close:active{transform:scale(.95)}
+
+/* CodyChat /topic links: scoped to the add-on topic row only. */
+.rmg-topic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 2px;width:100%;max-width:100%;direction:inherit}
+.rmg-topic-action{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:28px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--rmg-topic-color) 22%,transparent);border-radius:999px;background:rgba(255,255,255,.94);color:var(--rmg-topic-color);font-family:RMGAlmarai,Almarai,system-ui,sans-serif;font-size:11px;font-weight:800;line-height:1.35;max-width:100%;white-space:normal;cursor:pointer;box-shadow:0 2px 7px rgba(15,23,42,.08);transition:transform .16s ease,box-shadow .16s ease}
+.rmg-topic-action i{font-size:11px;flex:0 0 auto}
+.rmg-topic-action:active{transform:translateY(1px)}
+@media(hover:hover){.rmg-topic-action:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.13)}}
+@media(max-width:480px){.rmg-topic-actions{gap:4px;margin-top:7px}.rmg-topic-action{min-height:27px;padding:4px 8px;font-size:10.5px;gap:5px}}
+@media(max-width:360px){.rmg-topic-actions{gap:3px}.rmg-topic-action{min-height:26px;padding:3px 7px;font-size:10px}}
+
+
+/* Full chat work area for add-on pages: keep CodyChat's top and bottom bars intact. */
+html.rmg-guide-open #wrap_chat{
+  display:flex !important;
+  flex-direction:column !important;
+  height:100% !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+html.rmg-guide-open #chat_toping{flex:0 0 auto !important;min-height:0;}
+html.rmg-guide-open #warp_show_chat{
+  display:block !important;
+  flex:1 1 auto !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+html.rmg-guide-open #top_chat_container,
+html.rmg-guide-open #main_emoticon,
+html.rmg-guide-open #main_input_extra,
+html.rmg-guide-open #quote_controller,
+html.rmg-guide-open #back_to_bottom{
+  display:none !important;
+}
+html.rmg-guide-open #container_show_chat,
+html.rmg-guide-open #inside_wrap_chat{height:100% !important;min-height:0 !important;}
+html.rmg-guide-open .rmg-page,
+html.rmg-guide-open .rmg-verification-page,
+html.rmg-guide-open .rmg-privacy-page{height:100%;min-height:0;max-height:100%;}
+html.rmg-guide-open .rmg-verification-page{
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* Consistent typography for add-on shortcuts in both CodyChat sidebars. */
+.fmenu_item.rmg-menu-entry .fmenu_text,.fmenu_item.rmg-privacy-menu-entry .fmenu_text,.left_menu_item.rmg-menu-entry,.left_menu_item.rmg-privacy-menu-entry{font-family:RMGAlmarai,Almarai,system-ui,sans-serif!important}

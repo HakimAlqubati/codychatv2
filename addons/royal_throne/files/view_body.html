@@ -1,0 +1,410 @@
+
+
+    <div class="marble-bg" aria-hidden="true"></div>
+    <div id="page-fx-layer" class="page-fx-layer" aria-hidden="true"></div>
+    <div id="castle-backdrop" class="castle-backdrop" aria-hidden="true"></div>
+    <div id="page-flash-overlay" class="page-flash-overlay" aria-hidden="true"></div>
+
+    <!-- Toast Notifications (Top Center) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[110] flex flex-col items-center gap-2 w-[min(92vw,360px)] pointer-events-none"></div>
+
+    <!-- Themes Drawer (Left) -->
+    <div id="theme-drawer" class="fixed inset-0 z-[100] hidden" aria-modal="true" role="dialog" aria-label="إعدادات التأثيرات البصرية">
+        <div id="theme-backdrop" onclick="closeThemeDrawer()" class="theme-drawer-backdrop fixed inset-0 bg-[#0F172A]/60 backdrop-blur-xs opacity-0"></div>
+        <aside id="theme-panel" class="theme-drawer-panel fixed top-0 left-0 h-full w-[min(90vw,390px)] bg-white text-[#1E2430] shadow-2xl border-r border-slate-200 flex flex-col -translate-x-full">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-[#FAF9F6]">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center">
+                        <i class="fa-solid fa-crown text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="modal-font-600 text-sm text-[#1E2430]">العرش الملكي</h2>
+                        <p class="modal-font-300 text-[10px] text-slate-500">ضبط التأثيرات البصرية على جهازك</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeThemeDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Visual FX Slider Above Themes -->
+            <div class="px-3.5 py-3 bg-[#FAF9F6] border-b border-slate-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <label for="visual-fx-slider" class="modal-font-600 text-xs text-[#1E2430] flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders text-amber-600 text-[11px]"></i>
+                        تقليل الرسوم البصرية
+                    </label>
+                    <span id="visual-fx-badge" class="modal-font-400 text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white tabular-nums">100% — متوازن</span>
+                </div>
+                <input id="visual-fx-slider" type="range" min="0" max="150" step="10" value="100" oninput="setVisualFXLevel(this.value)" class="fx-slider w-full">
+                <div class="flex items-center justify-between modal-font-300 text-[10px] text-slate-500">
+                    <span>أداء فائق وسلس</span>
+                    <span>قصوى وتأثير قوي جداً</span>
+                </div>
+            </div>
+
+            <div id="themes-list" class="hidden" aria-hidden="true"></div>
+        </aside>
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative z-20 w-full max-w-[1040px] mx-auto px-2.5 sm:px-5 lg:px-6 py-3 sm:py-6 space-y-4 sm:space-y-6">
+
+        <!-- 1. Header -->
+        <header class="royal-surface rounded-2xl px-3 sm:px-5 py-3 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 relative z-30">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FBF4DC] to-[#EFE0AD] border border-[#DFC068] flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 animate-crown" viewBox="0 0 24 24" fill="none">
+                        <path d="M2.5 17.8L4.2 7.2L8.8 11.4L12 4.6L15.2 11.4L19.8 7.2L21.5 17.8H2.5Z" fill="#C59B27" stroke="#8C6B10" stroke-width="1.2"/>
+                        <rect x="2.5" y="17.8" width="19" height="2.6" rx="1.3" fill="#9E7816"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="header-theme-title" class="header-title-almarai-600 text-base sm:text-xl leading-tight truncate">أبيض نقي</h1>
+                    <p id="header-subtitle" class="header-sub-almarai-300 text-[10px] theme-accent-text truncate">العرش الملكي</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 relative z-30">
+                <span class="hidden md:inline-flex items-center gap-1.5 font-label-almarai text-[11px] border border-current/20 rounded-full px-3 py-1">
+                    <span id="active-members-count">—</span>
+                </span>
+                <button
+                    type="button"
+                    onclick="openThemeDrawer()"
+                    aria-label="فتح إعدادات التأثيرات البصرية"
+                    class="w-10 h-10 rounded-xl theme-card-bg border border-current/20 flex flex-col items-center justify-center gap-[3.5px] active:scale-95 transition-all"
+                >
+                    <span class="w-4 h-[2px] rounded-full bg-current"></span>
+                    <span class="w-4 h-[2px] rounded-full bg-current"></span>
+                    <span class="w-4 h-[2px] rounded-full bg-current"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. Top-3 Podium Card -->
+        <section aria-label="فرسان الصدارة الثلاثة" class="royal-gold-frame rounded-3xl px-2 sm:px-6 pt-5 sm:pt-8 pb-0">
+            <div class="flex flex-col items-center justify-center mb-4 sm:mb-6 relative z-30 gap-1">
+                <span class="card-title-almarai-600 text-xs sm:text-sm theme-pill border rounded-full px-3.5 py-1">
+                    فرسان الصدارة الثلاثة
+                </span>
+                <p id="podium-subtitle" class="card-sub-almarai-300 text-[10px] sm:text-xs opacity-75">ترتيب أصحاب المراكز الأولى</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-5 items-end max-w-2xl mx-auto relative z-30">
+                <div class="flex flex-col items-center min-w-0">
+                    <div class="flex flex-col items-center mb-1.5 sm:mb-2 w-full">
+                        <div class="podium-crown-icon animate-crown" role="img" aria-label="تاج الوزير المالي">
+                            <img src="files/images/podium/minister.svg" alt="تاج الوزير المالي" draggable="false">
+                        </div>
+                        <div class="hero-avatar-side rounded-full p-[3px] ring-silver mb-2 relative">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-slate-100 border-2 border-white">
+                                <img id="avatar-2" src="" alt="الوزير المالي" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <span id="podium-label-2" class="font-badge-almarai text-[9px] sm:text-[11px] text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full mb-1 truncate max-w-full">الوزير المالي</span>
+                        <h2 id="podium-name-2" class="font-heading-almarai text-[11px] sm:text-sm truncate w-full text-center">لا يوجد متنافس</h2>
+                    </div>
+                    <div class="pedestal-2 w-full rounded-t-2xl flex items-center justify-center">
+                        <span class="font-num-almarai text-2xl sm:text-4xl text-white/95 tabular-nums">2</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center z-10 min-w-0">
+                    <div class="flex flex-col items-center mb-1.5 sm:mb-2 w-full">
+                        <div class="podium-crown-icon animate-crown" role="img" aria-label="تاج ملك العرش">
+                            <img src="files/images/podium/king.svg" alt="تاج ملك العرش" draggable="false">
+                        </div>
+                        <div class="hero-avatar-1 rounded-full p-[4px] ring-gold mb-2 relative">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-amber-50 border-2 border-white">
+                                <img id="avatar-1" src="" alt="ملك العرش" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <span id="podium-label-1" class="font-badge-almarai text-[9px] sm:text-[11px] text-[#7C5D0D] bg-[#FBF3D6] border border-[#E0BE58] px-2.5 py-0.5 rounded-full mb-1 truncate max-w-full">ملك العرش</span>
+                        <h2 id="podium-name-1" class="font-heading-almarai text-xs sm:text-base truncate w-full text-center">لا يوجد متنافس</h2>
+                    </div>
+                    <div class="pedestal-1 w-full rounded-t-2xl flex items-center justify-center">
+                        <span class="font-num-almarai text-3xl sm:text-5xl text-white/95 tabular-nums">1</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center min-w-0">
+                    <div class="flex flex-col items-center mb-1.5 sm:mb-2 w-full">
+                        <div class="podium-crown-icon animate-crown" role="img" aria-label="تاج الأمير الملكي">
+                            <img src="files/images/podium/prince.svg" alt="تاج الأمير الملكي" draggable="false">
+                        </div>
+                        <div class="hero-avatar-side rounded-full p-[3px] ring-bronze mb-2 relative">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-orange-50 border-2 border-white">
+                                <img id="avatar-3" src="" alt="الأمير الملكي" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                        <span id="podium-label-3" class="font-badge-almarai text-[9px] sm:text-[11px] text-[#7D491B] bg-[#FDF1E6] border border-[#E5C09D] px-2 py-0.5 rounded-full mb-1 truncate max-w-full">الأمير الملكي</span>
+                        <h2 id="podium-name-3" class="font-heading-almarai text-[11px] sm:text-sm truncate w-full text-center">لا يوجد متنافس</h2>
+                    </div>
+                    <div class="pedestal-3 w-full rounded-t-2xl flex items-center justify-center">
+                        <span class="font-num-almarai text-2xl sm:text-4xl text-white/95 tabular-nums">3</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Vault Section -->
+        <section aria-label="الخزينة الملكية والموارد" class="royal-surface rounded-3xl">
+            <div class="vault-banner p-4 sm:p-6 text-white relative z-20">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300">
+                        <i class="fa-solid fa-vault text-xs"></i>
+                    </span>
+                    <h2 class="card-title-almarai-600 text-sm sm:text-base text-amber-200/95">الخزينة الملكية والموارد</h2>
+                </div>
+                <p class="card-sub-almarai-300 text-[11px] sm:text-xs text-slate-300 mb-1">مجموع كميات الأصول الملكية (وحدات رقمية مختلفة)</p>
+                <div class="flex items-baseline gap-2.5 flex-wrap">
+                    <span id="vault-grand-total" class="font-num-almarai text-2xl sm:text-4xl tabular-nums text-white">0</span>
+                    <span class="font-body-almarai text-[11px] text-emerald-300 bg-emerald-400/10 border border-emerald-400/25 rounded-full px-2.5 py-0.5">نسبة من مجموع الكميات الرقمية</span>
+                </div>
+
+                <div class="mt-5 space-y-2">
+                    <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden flex gap-[2px] p-[2px]">
+                        <div id="bar-level" class="h-full bg-indigo-400 rounded-r-full transition-all duration-700" style="width: 0%;"></div>
+                        <div id="bar-coins" class="h-full bg-[#E5C158] transition-all duration-700" style="width: 0%;"></div>
+                        <div id="bar-gems" class="h-full bg-fuchsia-400 rounded-l-full transition-all duration-700" style="width: 0%;"></div>
+                    </div>
+                    <div class="grid grid-cols-1 xs:grid-cols-3 sm:grid-cols-3 gap-2 font-label-almarai text-[10px] sm:text-[11px] text-slate-300">
+                        <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-400"></span>المستوى: <strong id="pct-level" class="font-num-almarai text-white tabular-nums">0.00%</strong></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#E5C158]"></span>الذهب: <strong id="pct-coins" class="font-num-almarai text-white tabular-nums">0.00%</strong></div>
+                        <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>الجواهر: <strong id="pct-gems" class="font-num-almarai text-white tabular-nums">0.00%</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 sm:p-4 relative z-30 space-y-2.5">
+                <div id="vault-cards-collapse" class="vault-cards-collapse">
+                    <div class="vault-cards-collapse-inner">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pb-1">
+                            <div class="theme-card-bg border border-current/15 rounded-2xl p-3 flex items-center justify-between gap-2 transition-all">
+                                <div class="min-w-0">
+                                    <span class="card-title-almarai-600 text-xs text-indigo-500">المستوى الملكي</span>
+                                    <span id="share-level" class="font-num-almarai text-[9px] bg-black/10 rounded px-1 tabular-nums">0.00%</span>
+                                    <p id="val-level" class="card-sub-almarai-300 text-sm sm:text-base tabular-nums">0</p>
+                                </div>
+                                <button type="button" data-royal-resource="level" onclick="openAssetModal('level')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] sm:text-[11px] shrink-0">رفع / تعديل</button>
+                            </div>
+
+                            <div class="theme-card-bg border border-current/15 rounded-2xl p-3 flex items-center justify-between gap-2 transition-all">
+                                <div class="min-w-0">
+                                    <span class="card-title-almarai-600 text-xs text-amber-500">النقود / الذهب</span>
+                                    <span id="share-coins" class="font-num-almarai text-[9px] bg-black/10 rounded px-1 tabular-nums">0.00%</span>
+                                    <p id="val-coins" class="card-sub-almarai-300 text-sm sm:text-base tabular-nums">0</p>
+                                </div>
+                                <button type="button" data-royal-resource="gold" onclick="openAssetModal('coins')" class="px-3 py-1.5 rounded-xl bg-[#C59B27] hover:bg-[#AE861C] text-white text-[10px] sm:text-[11px] shrink-0">رفع / تعديل</button>
+                            </div>
+
+                            <div class="theme-card-bg border border-current/15 rounded-2xl p-3 flex items-center justify-between gap-2 transition-all">
+                                <div class="min-w-0">
+                                    <span class="card-title-almarai-600 text-xs text-fuchsia-500">الجواهر الملكية</span>
+                                    <span id="share-gems" class="font-num-almarai text-[9px] bg-black/10 rounded px-1 tabular-nums">0.00%</span>
+                                    <p id="val-gems" class="card-sub-almarai-300 text-sm sm:text-base tabular-nums">0</p>
+                                </div>
+                                <button type="button" data-royal-resource="ruby" onclick="openAssetModal('gems')" class="px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-[10px] sm:text-[11px] shrink-0">رفع / تعديل</button>
+                            </div>
+
+                            <div onclick="openLogsModal()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){openLogsModal();}" class="cursor-pointer theme-card-bg border border-current/15 rounded-2xl p-3 flex items-center justify-between gap-2 transition-all">
+                                <div class="min-w-0">
+                                    <span class="card-title-almarai-600 text-xs text-emerald-500">سجلات</span>
+                                    <p class="card-sub-almarai-300 text-xs sm:text-sm"><span id="logs-count" class="tabular-nums">0</span> عمليات موثقة</p>
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); openLogsModal();" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] sm:text-[11px] shrink-0">عرض السجلات</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toggle button under Gems, aligned to the left (RTL end) -->
+                <div class="flex items-center justify-end">
+                    <button
+                        id="vault-toggle-btn"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="vault-cards-collapse"
+                        onclick="toggleVaultCards()"
+                        class="px-4 py-1.5 rounded-xl theme-pill border text-xs inline-flex items-center gap-1.5 active:scale-95 transition-all"
+                    >
+                        <span id="vault-toggle-label">اضغط لفتح أوامر الخزينة</span>
+                        <i id="vault-toggle-icon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-300"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3.5 Interactive Expand/Collapse 1-Card Scrollable Card: How to Earn a Rank in the Throne -->
+        <section id="rank-rules-card" aria-label="كيف تحصل على مرتبة في العرش" onclick="handleRankCardClick(event)" onmouseleave="collapseRankCard()" class="royal-surface rounded-3xl p-3.5 sm:p-5 cursor-pointer select-none">
+            <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-current/15 relative z-30 flex-wrap">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-xl theme-pill border flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-medal"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="card-title-almarai-600 text-sm sm:text-base leading-tight">كيف تحصل على مرتبة في العرش</h2>
+                        <p id="rank-rules-hint" class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-75">تظهر بطاقة واحدة — مرّر لاستعراض الطرق أو اضغط للفتح</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="font-badge-almarai text-[10px] theme-pill border rounded-full px-2.5 py-1">6 طرق</span>
+                    <span id="rank-expand-badge" class="font-badge-almarai text-[10px] px-2.5 py-1 rounded-full bg-black/10">فتح</span>
+                </div>
+            </div>
+
+            <div id="rank-rules-scroll" onscroll="handleRankScroll()" class="rank-rules-scroll relative z-30">
+                <div class="rank-rule-row">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-num-almarai text-[11px] flex items-center justify-center shrink-0 tabular-nums mt-0.5">1</span>
+                        <div class="min-w-0">
+                            <p class="card-title-almarai-600 text-xs sm:text-sm leading-snug">التفاعل في الدردشة العامة يمنحك نقطة واحدة</p>
+                            <p class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-80 leading-relaxed">مشاركتك المستمرة بالرسائل والمناقشات الحية في الشات العام تُحتسب كنشاط مباشر يرفع رصيدك التنافسي خطوة بخطوة.</p>
+                        </div>
+                    </div>
+                    <span class="font-badge-almarai text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 shrink-0">+1 نقطة</span>
+                </div>
+
+                <div class="rank-rule-row">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-num-almarai text-[11px] flex items-center justify-center shrink-0 tabular-nums mt-0.5">2</span>
+                        <div class="min-w-0">
+                            <p class="card-title-almarai-600 text-xs sm:text-sm leading-snug">وضع لايك لأي عضو يمنحك نقطة واحدة</p>
+                            <p class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-80 leading-relaxed">تقديرك لمشاركات الأعضاء عبر الإعجاب يعزز روح المجتمع ويضيف نقطة جديدة إلى سجل تقدمك في سلم العرش.</p>
+                        </div>
+                    </div>
+                    <span class="font-badge-almarai text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 shrink-0">+1 نقطة</span>
+                </div>
+
+                <div class="rank-rule-row">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-num-almarai text-[11px] flex items-center justify-center shrink-0 tabular-nums mt-0.5">3</span>
+                        <div class="min-w-0">
+                            <p class="card-title-almarai-600 text-xs sm:text-sm leading-snug">إرسال 10 عملات ذهبية لأي عضو يمنحك نقطة واحدة</p>
+                            <p class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-80 leading-relaxed">كل دفعة تحويل بقيمة 10 عملات ذهبية إلى عضو آخر تُترجم تلقائياً إلى نقطة دعم واحدة في ترتيبك العام.</p>
+                        </div>
+                    </div>
+                    <span class="font-badge-almarai text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 shrink-0">+1 نقطة</span>
+                </div>
+
+                <div class="rank-rule-row">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-num-almarai text-[11px] flex items-center justify-center shrink-0 tabular-nums mt-0.5">4</span>
+                        <div class="min-w-0">
+                            <p class="card-title-almarai-600 text-xs sm:text-sm leading-snug">إرسال 5 جواهر لأي عضو يمنحك نقطة واحدة</p>
+                            <p class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-80 leading-relaxed">إهداء كل 5 جواهر ملكية لعضو آخر يُعد مساهمة نوعية تمنحك نقطة إضافية تقرّبك من مراكز الصدارة.</p>
+                        </div>
+                    </div>
+                    <span class="font-badge-almarai text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 shrink-0">+1 نقطة</span>
+                </div>
+
+                <div class="rank-rule-row">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-num-almarai text-[11px] flex items-center justify-center shrink-0 tabular-nums mt-0.5">5</span>
+                        <div class="min-w-0">
+                            <p class="card-title-almarai-600 text-xs sm:text-sm leading-snug">التعليق في الأخبار يمنحك نقطة واحدة</p>
+                            <p class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-80 leading-relaxed">إضافة تعليق مفيد أو رأي واضح أسفل المنشورات الإخبارية يوثّق حضورك الفكري ويمنحك نقطة جديدة.</p>
+                        </div>
+                    </div>
+                    <span class="font-badge-almarai text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 shrink-0">+1 نقطة</span>
+                </div>
+
+                <div class="rank-rule-row">
+                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-num-almarai text-[11px] flex items-center justify-center shrink-0 tabular-nums mt-0.5">6</span>
+                        <div class="min-w-0">
+                            <p class="card-title-almarai-600 text-xs sm:text-sm leading-snug">التفاعل في الأخبار يمنحك نقطة واحدة</p>
+                            <p class="card-sub-almarai-300 text-[10px] sm:text-[11px] opacity-80 leading-relaxed">استخدام رموز التفاعل السريع على الأخبار يبقيك على اطلاع دائم ويزيد نقاطك التراكمية دون تعقيد.</p>
+                        </div>
+                    </div>
+                    <span class="font-badge-almarai text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 shrink-0">+1 نقطة</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Achievements -->
+        <section aria-label="إنجازات المتنافسين على العرش" class="royal-surface rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-current/15 relative z-30">
+                <div>
+                    <h2 class="card-title-almarai-600 text-sm sm:text-base">إنجازات المتنافسين على العرش</h2>
+                    <p class="card-sub-almarai-300 text-[10px] sm:text-xs opacity-75">مؤشر التقدم النسبي لأصحاب المراكز الأولى</p>
+                </div>
+                <span class="font-badge-almarai text-[10px] theme-pill border rounded-full px-2.5 py-1">أفضل 3</span>
+            </div>
+            <div id="achievements-container" class="space-y-2.5 relative z-30"></div>
+        </section>
+
+        <!-- 5. Leaderboard -->
+        <section aria-label="سلم ترتيب المنافسة" class="royal-surface rounded-3xl">
+            <div class="p-4 sm:p-5 border-b border-current/15 relative z-30">
+                <h2 class="card-title-almarai-600 text-sm sm:text-base">سلم ترتيب المنافسة</h2>
+                <p class="card-sub-almarai-300 text-[10px] sm:text-xs opacity-75">ترتيب المتنافسين حسب مجموع النقاط التراكمية</p>
+            </div>
+            <div id="leaderboard-list" class="divide-y divide-current/10 px-2 sm:px-4 relative z-30"></div>
+            <div id="load-more-wrapper" class="px-4 sm:px-5 py-3.5 theme-card-bg border-t border-current/15 flex items-center justify-center relative z-30">
+                <button id="load-more-btn" type="button" onclick="loadNextLeaderboardBatch()" class="px-5 py-2.5 rounded-xl theme-pill border text-xs">
+                    <span id="load-more-label">تحميل المزيد (+10)</span>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Asset Update Modal -->
+    <div id="asset-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-[#1E2430]/55 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white text-[#1E2430] rounded-3xl border border-slate-200 p-5 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div id="modal-badge" class="w-10 h-10 rounded-xl flex items-center justify-center border">
+                        <i id="modal-icon" class="fa-solid fa-coins text-base"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-title" class="modal-font-600 text-sm sm:text-base text-[#1E2430]">رفع / تعديل</h3>
+                        <p class="modal-font-300 text-[10px] text-slate-500">تحديث فوري لرصيد الخزينة</p>
+                    </div>
+                </div>
+                <button onclick="closeAssetModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAssetUpdate(event)" class="space-y-3.5">
+                <div class="bg-[#F8F7F4] p-2 rounded-xl border border-slate-200 text-center">
+                    <span class="modal-font-600 text-xs text-[#1E2430]">إضافة لحساب العضو</span>
+                </div>
+                <div>
+                    <label for="input-user" class="block modal-font-600 text-xs text-slate-700 mb-1.5">اسم العضو في الشات</label>
+                    <input id="input-user" type="text" required placeholder="اكتب اسم العضو كما يظهر في الشات" class="modal-font-400 w-full bg-[#F8F7F4] border border-slate-200 rounded-xl py-2.5 px-3.5 text-xs sm:text-sm outline-none">
+                </div>
+                <div>
+                    <label for="input-amount" class="block modal-font-600 text-xs text-slate-700 mb-1.5">أدخل القيمة الإضافية</label>
+                    <input id="input-amount" type="number" min="0" step="1" required placeholder="أدخل القيمة الإضافية..." class="modal-font-400 w-full bg-[#F8F7F4] border border-slate-200 rounded-xl py-2.5 px-3.5 text-xs sm:text-sm tabular-nums outline-none">
+                </div>
+                <p id="modal-error" class="hidden modal-font-600 text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5"></p>
+                <div class="flex items-center gap-2 pt-1">
+                    <button id="modal-submit-btn" type="submit" class="flex-1 modal-font-600 py-2.5 rounded-xl text-xs sm:text-sm text-white">تأكيد وتحديث</button>
+                    <button type="button" onclick="closeAssetModal()" class="modal-font-400 py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top-3 Logs Modal -->
+    <div id="logs-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-[#1E2430]/55 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white text-[#1E2430] rounded-3xl border border-slate-200 p-5 shadow-2xl max-h-[0vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="modal-font-600 text-sm sm:text-base text-[#1E2430]">سجلات المتصدرين الثلاثة</h3>
+                    <p class="modal-font-300 text-[11px] text-slate-500">سجل التغيير والتنفيذ لفرسان الصدارة فقط</p>
+                </div>
+                <button onclick="closeLogsModal()" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+            <div id="top3-logs-list" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+            <div class="pt-3 mt-3 border-t border-slate-100">
+                <button type="button" onclick="closeLogsModal()" class="w-full modal-font-400 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    

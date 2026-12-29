@@ -8,13 +8,13 @@
 *========================================================================**/
 
 /* custom font */
-@import url('./font/Roboto.css');
+/* Roboto @import removed: local Almarai is loaded via css/almarai-local.css */
 
 /* general colors */
 a {color:orange;}
-#intro_top,body {background:#001628; color:#fff;font-family: 'Roboto', sans-serif;}
+#intro_top,body {background:#001628; color:#fff;font-family: 'Almarai', Tahoma, Arial, sans-serif;}
 button { background:transparent; color:#fff; }
-input, textarea, .post_input_container { background:#013259; border:1px solid #005397 !important; color:#fff; font-family: 'Roboto', sans-serif, 'FontAwesome';}
+input, textarea, .post_input_container { background:#013259; border:1px solid #005397 !important; color:#fff; font-family: 'Almarai', Tahoma, Arial, sans-serif, 'FontAwesome';}
 .setdef { color:#fff; }
 
 /* cookie box */

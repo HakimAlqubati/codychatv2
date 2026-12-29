@@ -11,12 +11,14 @@ $requirements = array(
     "GD Extension" => extension_loaded("gd") && function_exists("gd_info"),
     "cURL Extension" => extension_loaded("curl") && function_exists("curl_init"),
     "ZIP Extension" => extension_loaded("zip") && class_exists("ZipArchive"),
+    "MySQLi Extension" => extension_loaded("mysqli"),
     "Mbstring Extension" => extension_loaded("mbstring") && function_exists("mb_strlen"),
     "OpCache Enabled" => true
 );
 
 $paths = array(
     "system/database.php" => BOOM_PATH . "/system/database.php",
+    "system/settings.php" => BOOM_PATH . "/system/settings.php",
     "avatar directory" => BOOM_PATH . "/avatar",
     "cover directory" => BOOM_PATH . "/cover",
     "upload directory" => BOOM_PATH . "/upload"

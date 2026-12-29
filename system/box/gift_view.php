@@ -29,6 +29,9 @@ else {
 if(empty($user)){
 	die();
 }
+if(function_exists('chatShopProfileLocked') && chatShopProfileLocked((int)$user['user_id'])){
+	die();
+}
 if(!userShareGift($user)){
 	die();
 }

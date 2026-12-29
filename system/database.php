@@ -51,7 +51,7 @@ define('BOOM_DNAME', $__envVal('BOOM_DNAME', 'codychat'));
 define('BOOM_PATH', dirname(__DIR__));
 
 // do not modify those variables
-define('BOOM_CRYPT', $__envVal('BOOM_CRYPT', '6abc1c-e8bd7-813Ucb949bfE-8508728aT770RHN'));
+define('BOOM_CRYPT', $__envVal('BOOM_CRYPT', 'f52bd6NU6505fETbcd1612e-R6-6f772-8cf9cH84'));
 define('BOOM_INSTALL', (int) $__envVal('BOOM_INSTALL', 1));
 define('BOOM', 1);
 

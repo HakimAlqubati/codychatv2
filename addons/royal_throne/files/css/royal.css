@@ -1,0 +1,484 @@
+@font-face {
+            font-family: 'Almarai';
+            src: url('../fonts/Almarai-Light.ttf') format('truetype');
+            font-style: normal;
+            font-weight: 300;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Almarai';
+            src: url('../fonts/Almarai-Regular.ttf') format('truetype');
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Almarai';
+            src: url('../fonts/Almarai-SemiBold-600.ttf') format('truetype');
+            font-style: normal;
+            font-weight: 600;
+            font-display: swap;
+        }
+
+        
+        :root {
+            --bg-alabaster: #FFFFFF;
+            --surface-white: #FFFFFF;
+            --ink-royal: #1E2430;
+            --frame-border: rgba(148, 163, 184, 0.45);
+            --frame-bg: #FFFFFF;
+            --vault-bg: linear-gradient(135deg, #0F172A 0%, #334155 100%);
+            --accent-primary: #334155;
+            --accent-badge-bg: #F1F5F9;
+            --accent-badge-border: #CBD5E1;
+            --accent-badge-text: #1E293B;
+            --card-tint: #F8FAFC;
+            --card-border-theme: rgba(203, 213, 225, 0.8);
+            --edge-glow: transparent;
+            --drift-primary: transparent;
+            --drift-secondary: transparent;
+            --castle-fill: #090312;
+            --castle-accent: #C084FC;
+            --flash-color: rgba(243, 232, 255, 0.96);
+            --flash-glow: rgba(168, 85, 247, 0.82);
+            --fx-intensity: 1;
+            --fx-glow-blur: 14px;
+            --fx-opacity-scale: 1;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            font-family: 'Almarai', sans-serif;
+            font-weight: 400;
+            background-color: var(--bg-alabaster);
+            color: var(--ink-royal);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        h1, h2, h3, h4, h5, h6, strong, b { font-weight: 600; }
+
+        /* Instant deterministic theme switching without stale previous-theme flash */
+        html.is-switching *,
+        html.is-switching *::before,
+        html.is-switching *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+
+        /* Typography uses the three locally packaged Almarai weights only. */
+        .header-title-almarai-600 { font-family: 'Almarai', sans-serif; font-weight: 600; }
+        .header-sub-almarai-300 { font-family: 'Almarai', sans-serif; font-weight: 300; }
+        .card-title-almarai-600 { font-family: 'Almarai', sans-serif; font-weight: 600; }
+        .card-sub-almarai-300 { font-family: 'Almarai', sans-serif; font-weight: 300; }
+        .toast-title-almarai-600 { font-family: 'Almarai', sans-serif; font-weight: 600; }
+        .modal-font-600 { font-family: 'Almarai', sans-serif; font-weight: 600; }
+        .modal-font-400 { font-family: 'Almarai', sans-serif; font-weight: 400; }
+        .modal-font-300 { font-family: 'Almarai', sans-serif; font-weight: 300; }
+        #asset-modal, #logs-modal, #theme-drawer { font-family: 'Almarai', sans-serif; font-weight: 400; }
+        #asset-modal label, #asset-modal button, #logs-modal button, #theme-drawer button { font-family: 'Almarai', sans-serif; font-weight: 600; }
+        .font-light-almarai { font-family: 'Almarai', sans-serif; font-weight: 300; }
+        .font-body-almarai { font-family: 'Almarai', sans-serif; font-weight: 400; }
+        .font-heading-almarai, .font-label-almarai, .font-badge-almarai, .font-num-almarai { font-family: 'Almarai', sans-serif; font-weight: 600; }
+        label, button { font-family: 'Almarai', sans-serif; font-weight: 600; }
+
+        .marble-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: calc(var(--fx-opacity-scale) * 1);
+            background-image:
+                radial-gradient(ellipse 75% 50% at 50% -5%, var(--edge-glow) 0%, transparent 72%),
+                radial-gradient(ellipse 45% 40% at 100% 30%, var(--edge-glow) 0%, transparent 68%),
+                radial-gradient(ellipse 45% 40% at 0% 85%, var(--edge-glow) 0%, transparent 68%);
+        }
+
+        .page-fx-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            overflow: hidden;
+            opacity: var(--fx-opacity-scale);
+        }
+
+        .castle-backdrop {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: clamp(175px, 29vh, 305px);
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            filter: drop-shadow(0 -10px calc(26px * var(--fx-intensity)) rgba(2, 6, 23, 0.28));
+        }
+        .castle-backdrop.active { opacity: calc(0.96 * var(--fx-opacity-scale)); }
+
+        .page-flash-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0;
+            mix-blend-mode: screen;
+            background:
+                radial-gradient(circle at 50% 15%, var(--flash-color) 0%, var(--flash-glow) 52%, rgba(88, 28, 135, 0.52) 88%, transparent 100%);
+        }
+        .page-flash-active { animation: horrorStormFlood 3.1s infinite; }
+        .page-pulse-active { animation: kingdomAmbientPulse 5.4s ease-in-out infinite; }
+
+        @keyframes horrorStormFlood {
+            0%, 62%, 100% { opacity: 0; }
+            64% { opacity: calc(0.95 * var(--fx-opacity-scale)); }
+            66% { opacity: calc(0.16 * var(--fx-opacity-scale)); }
+            68.5% { opacity: calc(1 * var(--fx-opacity-scale)); }
+            71% { opacity: calc(0.24 * var(--fx-opacity-scale)); }
+            73.5% { opacity: calc(0.98 * var(--fx-opacity-scale)); }
+            76% { opacity: calc(0.12 * var(--fx-opacity-scale)); }
+            78.5% { opacity: calc(0.84 * var(--fx-opacity-scale)); }
+        }
+        @keyframes kingdomAmbientPulse {
+            0%, 100% { opacity: 0; }
+            50% { opacity: calc(0.26 * var(--fx-opacity-scale)); }
+        }
+
+        .royal-surface, .royal-gold-frame {
+            position: relative;
+            background: var(--surface-white);
+            border: 1.5px solid var(--card-border-theme);
+            box-shadow: 0 14px calc(34px * var(--fx-intensity)) -16px rgba(2, 6, 23, 0.22);
+            overflow: hidden;
+        }
+        .royal-gold-frame {
+            background: var(--frame-bg);
+            border: 2px solid var(--frame-border);
+        }
+        body.is-horror .royal-surface,
+        body.is-horror .royal-gold-frame {
+            box-shadow:
+                0 16px calc(42px * var(--fx-intensity)) -14px rgba(168, 85, 247, calc(0.42 * var(--fx-opacity-scale))),
+                inset 0 0 calc(24px * var(--fx-intensity)) rgba(88, 28, 135, calc(0.24 * var(--fx-opacity-scale)));
+        }
+        body.is-ocean .royal-surface,
+        body.is-ocean .royal-gold-frame {
+            box-shadow:
+                0 16px calc(40px * var(--fx-intensity)) -14px rgba(13, 148, 136, calc(0.34 * var(--fx-opacity-scale))),
+                inset 0 0 calc(22px * var(--fx-intensity)) rgba(20, 184, 166, calc(0.14 * var(--fx-opacity-scale)));
+        }
+
+        .card-castle-layer {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 102px;
+            pointer-events: none;
+            z-index: 12;
+            opacity: calc(0.82 * var(--fx-opacity-scale));
+        }
+        .card-fx-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+            overflow: hidden;
+            opacity: var(--fx-opacity-scale);
+        }
+        .card-flash-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 16;
+            opacity: 0;
+            mix-blend-mode: screen;
+            background: radial-gradient(circle at 50% 25%, var(--flash-color), var(--flash-glow) 65%, transparent 100%);
+        }
+        .card-flash-active { animation: horrorStormFlood 3.1s infinite; }
+        .card-pulse-active { animation: kingdomAmbientPulse 5.4s ease-in-out infinite; }
+        .card-drift-bottom {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 34px;
+            pointer-events: none;
+            z-index: 25;
+            opacity: var(--fx-opacity-scale);
+            filter: drop-shadow(0 -3px calc(6px * var(--fx-intensity)) rgba(15, 23, 42, 0.16));
+        }
+
+        /* Vault collapsible cards transition */
+        .vault-cards-collapse {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+        }
+        .vault-cards-collapse.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .vault-cards-collapse-inner {
+            overflow: hidden;
+        }
+
+        /* Single-Card Scrollable Rank Rules Feed + Auto-Expand on Click */
+        .rank-rules-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.45rem, 1vw, 0.65rem);
+            max-height: clamp(78px, 11.5vh, 94px);
+            overflow-y: auto;
+            padding-left: 0.25rem;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+            transition: max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .rank-rules-scroll.is-expanded {
+            max-height: 1120px;
+            overflow-y: visible;
+        }
+        .rank-rule-row {
+            flex: 0 0 auto;
+            min-height: clamp(68px, 9.5vh, 84px);
+            border-radius: 1rem;
+            padding: clamp(0.55rem, 1.2vw, 0.75rem) clamp(0.7rem, 1.5vw, 0.95rem);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem;
+            border: 1px solid rgba(148, 163, 184, 0.26);
+            background: var(--card-tint);
+        }
+
+        /* Horror FX */
+        @keyframes horrorRainFall {
+            0% { transform: translateY(-35px) translateX(0); opacity: 0; }
+            15% { opacity: 0.92; }
+            90% { opacity: 0.82; }
+            100% { transform: translateY(680px) translateX(-52px); opacity: 0; }
+        }
+        .fx-rain {
+            position: absolute;
+            top: -35px;
+            width: 2.2px;
+            height: 34px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, transparent, rgba(243, 232, 255, 0.96));
+            animation: horrorRainFall linear infinite;
+        }
+        @keyframes windowFlicker {
+            0%, 100% { opacity: 0.25; }
+            22% { opacity: 1; }
+            48% { opacity: 0.15; }
+            72% { opacity: 1; }
+            86% { opacity: 0.45; }
+        }
+        .horror-window { animation: windowFlicker 2.1s ease-in-out infinite; }
+
+        /* Ocean FX: colliding waves ONLY inside is-ocean */
+        @keyframes oceanRainFall {
+            0% { transform: translateY(-30px) translateX(0); opacity: 0; }
+            18% { opacity: 0.78; }
+            100% { transform: translateY(620px) translateX(-16px); opacity: 0; }
+        }
+        .fx-ocean-rain {
+            position: absolute;
+            top: -30px;
+            width: 1.8px;
+            height: 24px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, transparent, rgba(224, 242, 254, 0.92));
+            animation: oceanRainFall linear infinite;
+        }
+        @keyframes oceanWaveCollideLeft {
+            0%, 100% { transform: translateX(-14%) translateY(0) scaleY(1); }
+            50% { transform: translateX(12%) translateY(-8px) scaleY(1.18); }
+        }
+        @keyframes oceanWaveCollideRight {
+            0%, 100% { transform: translateX(14%) translateY(-4px) scaleY(1.08); }
+            50% { transform: translateX(-12%) translateY(5px) scaleY(0.94); }
+        }
+        body.is-ocean .ocean-wave-a {
+            animation: oceanWaveCollideLeft 3.6s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+        body.is-ocean .ocean-wave-b {
+            animation: oceanWaveCollideRight 2.9s ease-in-out infinite;
+            transform-origin: center bottom;
+        }
+
+        @keyframes fishArcJump {
+            0% { transform: translate3d(0, 26px, 0) rotate(28deg) scale(0.86); opacity: 0; }
+            14% { opacity: 0.98; }
+            48% { transform: translate3d(135px, -68px, 0) rotate(-32deg) scale(1.08); opacity: 1; }
+            84% { opacity: 0.95; }
+            100% { transform: translate3d(270px, 34px, 0) rotate(56deg) scale(0.84); opacity: 0; }
+        }
+        .fx-fish-arc {
+            position: absolute;
+            bottom: 18px;
+            animation: fishArcJump cubic-bezier(0.22, 0.85, 0.36, 1) infinite;
+            filter: drop-shadow(0 6px 12px rgba(13, 148, 136, 0.35));
+        }
+
+        /* Other Kingdoms FX */
+        @keyframes cardSnowFall {
+            0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.96; }
+            85% { opacity: 0.86; }
+            100% { transform: translateY(540px) translateX(22px) rotate(260deg); opacity: 0; }
+        }
+        .fx-snow { position: absolute; top: -18px; animation: cardSnowFall linear infinite; }
+
+        @keyframes cardWindSweep {
+            0% { transform: translateX(115%) skewX(-18deg); opacity: 0; }
+            20% { opacity: 0.82; }
+            80% { opacity: 0.72; }
+            100% { transform: translateX(-125%) skewX(-18deg); opacity: 0; }
+        }
+        .fx-wind {
+            position: absolute;
+            height: 2.6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, var(--drift-secondary), rgba(255,255,255,0.95), transparent);
+            animation: cardWindSweep linear infinite;
+        }
+
+        @keyframes cardPulseSpark {
+            0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.28; }
+            50% { transform: translateY(-22px) scale(1.24); opacity: 0.96; }
+        }
+        .fx-spark { position: absolute; border-radius: 999px; animation: cardPulseSpark ease-in-out infinite; }
+
+        @keyframes emberRise {
+            0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+            20% { opacity: 0.96; }
+            80% { opacity: 0.82; }
+            100% { transform: translateY(-280px) translateX(-28px) scale(1.2); opacity: 0; }
+        }
+        .fx-ember { position: absolute; bottom: 0; border-radius: 999px; animation: emberRise linear infinite; }
+
+        @keyframes shootingStar {
+            0% { transform: translate3d(120px, -40px, 0) scale(0.6); opacity: 0; }
+            15% { opacity: 1; }
+            75% { opacity: 0.9; }
+            100% { transform: translate3d(-340px, 190px, 0) scale(1.05); opacity: 0; }
+        }
+        .fx-meteor {
+            position: absolute;
+            width: 68px;
+            height: 2.2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #FFFFFF, var(--drift-secondary), transparent);
+            transform: rotate(28deg);
+            animation: shootingStar linear infinite;
+        }
+
+        .theme-accent-text { color: var(--accent-primary); }
+        .theme-pill {
+            background: var(--accent-badge-bg);
+            border-color: var(--accent-badge-border);
+            color: var(--accent-badge-text);
+        }
+        .theme-card-bg { background: var(--card-tint); }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        .hero-avatar-1 { width: clamp(84px, 20.5vw, 134px); height: clamp(84px, 20.5vw, 134px); }
+        .hero-avatar-side { width: clamp(68px, 17.2vw, 112px); height: clamp(68px, 17.2vw, 112px); }
+
+        /* Supplied, role-specific podium crowns: king / minister / prince. */
+        .podium-crown-icon {
+            width: clamp(40px, 9vw, 50px);
+            height: clamp(40px, 9vw, 50px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            margin: 0 auto -2px;
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+            user-select: none;
+        }
+        .podium-crown-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .16));
+        }
+
+        .ring-gold { background: conic-gradient(from 180deg, #F6E08E, #C59B27, #9E7816, #EBD071, #C59B27, #F6E08E); }
+        .ring-silver { background: conic-gradient(from 180deg, #EEF2F7, #8B95A5, #6B7586, #DCE2EA, #8B95A5, #EEF2F7); }
+        .ring-bronze { background: conic-gradient(from 180deg, #F0C9A4, #B87333, #8A501F, #E4B286, #B87333, #F0C9A4); }
+
+        .pedestal-1 { height: clamp(72px, 14vw, 120px); background: linear-gradient(180deg, #F2D674 0%, #D4AA32 52%, #AD8314 100%); }
+        .pedestal-2 { height: clamp(58px, 11vw, 96px); background: linear-gradient(180deg, #DCE2EA 0%, #A9B3C1 55%, #7F8A9C 100%); }
+        .pedestal-3 { height: clamp(46px, 9.5vw, 78px); background: linear-gradient(180deg, #E3B58A 0%, #C47F40 58%, #955622 100%); }
+
+        .vault-banner { background: var(--vault-bg); }
+
+        @keyframes crownFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-crown { animation: crownFloat 3.2s ease-in-out infinite; }
+
+        .theme-drawer-backdrop { transition: opacity 0.25s ease; }
+        .theme-drawer-panel { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        /* Theme-matched event toast */
+        .event-toast-card {
+            pointer-events: auto;
+            background: var(--frame-bg);
+            color: var(--ink-royal);
+            border: 1.5px solid var(--frame-border);
+            box-shadow: 0 14px 32px -12px rgba(2, 6, 23, 0.35);
+            border-radius: 1rem;
+            padding: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .event-toast-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.75rem;
+            background: var(--accent-badge-bg);
+            border: 1px solid var(--accent-badge-border);
+            color: var(--accent-badge-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        input[type="range"].fx-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #CBD5E1 0%, #C59B27 55%, #7E22CE 100%);
+            outline: none;
+        }
+        input[type="range"].fx-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: #0F172A;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+            cursor: pointer;
+        }
+    

@@ -6,16 +6,14 @@ function userLoginProcess() {
     if (!setPost('username', 'password')) {
         die();
     }
-    $username = escape($_POST['username']);
+    $username = escape(trim($_POST['username']));
     $password = escape($_POST['password']);
     if (loginFail(getIp())) {
         echo boomError('login_fail');
         die();
     }
-    $username = escape($_POST['username']);
-    $password = escape($_POST['password']);
     $check = $mysqli->query("SELECT * FROM boom_users WHERE (user_name = '$username' OR user_email = '$username') LIMIT 1");
-    if ($check->num_rows == 0) {
+    if (!$check || $check->num_rows == 0) {
         recordLoginFail(getIp());
         echo boomError('bad_login');
         die();
@@ -45,10 +43,12 @@ function guestLoginProcess() {
     global $mysqli, $data, $setting;
 
     if (!setPost('username')) {
+        echo boomError('invalid_data');
         die();
     }
 
-    if (loginFail($data['user_ip'])) {
+    $user_ip = getIp();
+    if (loginFail($user_ip)) {
         echo boomError('login_fail');
         die();
     }
@@ -60,22 +60,22 @@ function guestLoginProcess() {
         echo boomError('missing_recaptcha');
         die();
     }
-    if (!okGuest(getIp())) {
+    if (!okGuest($user_ip)) {
         echo boomError('max_reg');
         die();
     }
 
-    $username = escape($_POST['username']);
-    if (!validName($username)) {
+    $rawName = trim($_POST['username']);
+    if ($rawName === '' || !validName(escape($rawName))) {
         echo boomError('invalid_data');
         die();
     }
-    if (!boomUsername($username)) {
-        echo boomError('username_exist');
-        die();
-    }
 
-    $uniqueEmail = 'guest_' . uniqid() . '@local';
+    // Allow duplicate usernames by automatically appending an incrementing number (e.g., أحمد, أحمد 2, أحمد 3)
+    $username = escape(generateUniqueUsername($rawName));
+
+    // Generate guaranteed-unique background email (7 English letters + 3 digits)
+    $uniqueEmail = generateAutoEmail();
 
     if (guestForm()) {
         $gender = setPost('gender') ? escape($_POST['gender'], true) : 1;
@@ -98,35 +98,40 @@ function guestLoginProcess() {
         }
     } else {
         $gender = 1;
-        $birth  = '1998-01-01';
-        $age    = 20;
+        $birth  = null;
+        $age    = 0;
     }
 
     $result = boomInsertUser(array(
         'name'     => $username,
-        'password' => randomPass(),
+        'password' => hashPassword(randomPass()),
         'email'    => $uniqueEmail,
         'language' => getLanguage(),
-        'ip'       => getIp(),
+        'ip'       => $user_ip,
         'rank'     => 0,
         'avatar'   => 'default_guest.png',
         'gender'   => $gender,
         'age'      => $age,
-        'birth'    => $birth
+        'birth'    => $birth,
+        'verify'   => 0,
+        'cookie'   => 0
     ), 1);
 
-    if (!empty($result)) {
+    if (!empty($result) && !empty($result['user_id'])) {
         $user = userDetails($result['user_id']);
-        updateUserSession($user, true);
-        echo batch(
-            batchReload()
-        );
-        die();
+        if (!empty($user)) {
+            updateUserSession($user, true);
+            echo batch(
+                batchReload()
+            );
+            die();
+        }
     }
 
     echo boomError('error');
     die();
 }
+
 if (isset($_POST['acu_login'])) {
     userLoginProcess();
     die();

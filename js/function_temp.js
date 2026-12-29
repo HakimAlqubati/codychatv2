@@ -1,6 +1,15 @@
 chatRank = (rank, cl) => {
 	return `<img title="${systemRankTitle(rank)}" src="${systemRankIcon(rank)}" class="${cl}"/>`;
 }
+chatMemberMeta = t => {
+	const level = Math.max(0, parseInt(t.user_level, 10) || 0);
+	const gender = parseInt(t.user_gender, 10) || 0;
+	const country = typeof t.user_country === 'string' ? t.user_country.toUpperCase() : '';
+	const verified = parseInt(t.user_auth, 10) > 0 ? '<span class="chat-verified-mark" title="عضو موثّق" aria-label="عضو موثّق"><i class="fa fa-check-circle" aria-hidden="true"></i></span>' : '';
+	const genderMark = gender === 1 ? '<i class="fa fa-mars" title="ذكر" aria-hidden="true"></i>' : (gender === 2 ? '<i class="fa fa-venus" title="أنثى" aria-hidden="true"></i>' : '');
+	const countryMark = /^[A-Z]{2}$/.test(country) && country !== 'ZZ' ? `<img class="chat-member-flag" src="system/location/flag/${country}.png" alt="" onerror="this.hidden=true;"/>` : '';
+	return `<div class="chat-member-meta"><span class="chat-member-level">المستوى ${level}</span>${genderMark ? `<span class="chat-member-gender">${genderMark}</span>` : ''}${countryMark}${verified}</div>`;
+};
 myAvatar = t => {
 	if(!t){
 		return 'default_images/avatar/default_avatar.png';
@@ -22,6 +31,30 @@ ghostLog = t => {
 }
 chatLogDate = t => {
 	return t.log_date;
+}
+chatLogName = t => {
+	const name = t.chatshop_name_html || `<span class="username ${t.user_color || ''}">${t.user_name || ''}</span>`;
+	const status = t.chatshop_status_html ? `<div class="chatshop-log-status">${t.chatshop_status_html}</div>` : '';
+	return `${name}${status}`;
+}
+chatLogContent = t => {
+	const meta = t.chatshop_special;
+	if(!meta || typeof meta !== 'object') return t.log_content;
+	const design = /^[a-z0-9-]+$/.test(String(meta.design || '')) ? String(meta.design) : 'default';
+	const classes = ['chatshop-special-bubble', `chatshop-design-${design}`];
+	const flags = meta.addons || {};
+	const bg = String(meta.background || '');
+	const specialStyle = /^linear-gradient\(\d+deg,hsl\(\d+ 74% \d+%\),hsl\(\d+ 78% \d+%\),hsl\(\d+ 76% \d+%\)\)$/.test(bg)
+		? `background:${bg};color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 5px 14px rgba(34,34,70,.13);`
+		: '';
+	if(flags.glow) classes.push('chatshop-special-glow');
+	if(flags.shimmer) classes.push('chatshop-special-shimmer');
+	if(flags.pulse) classes.push('chatshop-special-pulse');
+	if(flags.shake) classes.push('chatshop-special-shake');
+	if(flags.frame) classes.push('chatshop-special-frame');
+	if(flags.bigFont) classes.push('chatshop-special-bigfont');
+	if(flags.appear) classes.push('chatshop-special-appear');
+	return `<span class="${classes.join(' ')}" style="${specialStyle}"><span class="chatshop-special-content">${t.log_content}</span></span>`;
 }
 privateLogDate = t => {
 	return t.log_date;
@@ -83,7 +116,7 @@ const renderQuote = (t, m = false) => {
             <img src="${myAvatar(t.quote.qtumb)}" onerror="avFix(this);"/>
           </div>
           <div class="cqcontent">
-            <div class="cqname"><i class="fa-solid fa-reply"></i> رداً على: ${t.quote.qname}</div>
+            <div class="cqname">${t.quote.qname_html || t.quote.qname}</div>
             <div class="cqmess">${t.quote.qcontent}</div>
           </div>
         </div>
@@ -91,107 +124,86 @@ const renderQuote = (t, m = false) => {
     </div>
   `;
 };
-const crGenderClass = (t) => {
-	const sx = parseInt(t.user_sex, 10) || 0;
-	if (sx === 1) return 'cr_gender_male';
-	if (sx === 2) return 'cr_gender_female';
-	return 'cr_gender_other';
-};
-
-const crLevelClass = (lvl) => {
-	const n = parseInt(lvl, 10) || 1;
-	if (n >= 100) return 'lvl_high';
-	if (n >= 20) return 'lvl_mid';
-	return 'lvl_low';
-};
-
-const crRenderBadges = (t) => {
-	let html = `<span class="cr_pill_badge cr_pill_rank">${systemRankTitle(t.user_rank)}</span>`;
-	const sx = parseInt(t.user_sex, 10) || 0;
-	if (sx === 1) {
-		html += `<span class="cr_pill_badge cr_pill_male"><i class="fa-solid fa-mars"></i> ذكر</span>`;
-	} else if (sx === 2) {
-		html += `<span class="cr_pill_badge cr_pill_female"><i class="fa-solid fa-venus"></i> أنثى</span>`;
-	}
-	if (t.user_country && t.user_country !== 'ZZ' && t.user_country !== '') {
-		html += `<span class="cr_pill_badge cr_pill_flag"><img src="system/location/flag/${t.user_country}.png" alt=""/></span>`;
-	}
-	return html;
-};
-
-const crUnifiedChatCard = (t, isBubble) => {
-	const quoted = renderQuote(t, !isBubble);
-	const gClass = crGenderClass(t);
-	const lvl = parseInt(t.user_level, 10) || 1;
-	const verifiedHtml = (parseInt(t.user_verify, 10) === 1) ? `<i class="fa-solid fa-circle-check cr_verified_ic" title="حساب موثّق"></i>` : '';
-	const contentHtml = isBubble
-		? `<div class="chat_message tpad3"><div class="mbubble bubble ${bubbleColor(t)}">${t.log_content}</div></div>`
-		: `<div class="chat_message tpad3"><div class="chat_tmessage ${textColor(t)}">${t.log_content}</div></div>`;
-
-	return `
-		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}" class="chat_log ch_logs cr_msg_card ${gClass} ${t.log_type} ${ghostLog(t.gpost)}">
-			<div class="avtrig avs_menu chat_avatar cr_msg_av_wrap" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
-				<img class="cavatar avav cr_msg_av ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>
-				<span class="cr_level_pill ${crLevelClass(lvl)}">${lvl}</span>
+bubbleLogTemplate = (t) => {
+	const quoted = renderQuote(t, false);
+	return 	`
+		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}"  class="chat_log ch_logs ch_blogs ${t.log_type} ${ghostLog(t.gpost)}">
+			<div class="avtrig avs_menu chat_avatar" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
+				<img class="cavatar avav ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>${t.chatshop_avatar_frame_html || ''}${t.chatshop_level_badge_html || ''}
 			</div>
-			<div class="cr_msg_main">
-				<div class="cr_msg_top">
-					${chatRank(t.user_rank, 'chat_rank')}
-					${verifiedHtml}
-					<span class="username ${t.user_color}">${t.user_name}</span>
-					<span class="cdate sub_chat" style="font-size:10.5px;margin-right:auto;">${chatLogDate(t)}</span>
+			<div class="my_text">
+				<div class="btable">
+					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}${chatLogName(t)}</div>
+					<div class="cdate sub_chat">${chatLogDate(t)}</div>
+					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
 				</div>
-				<div class="cr_msg_badges">
-					${crRenderBadges(t)}
-				</div>
-				<div class="log_content cr_msg_body">
+				${chatMemberMeta(t)}
+				<div class="log_content">
 					${quoted}
-					${contentHtml}
+					<div class="chat_message tpad5">
+						<div class="mbubble bubble ${bubbleColor(t)}" style="${t.chatshop_text_css || ''}">${chatLogContent(t)}</div>
+					</div>
 				</div>
-			</div>
-			<div class="cr_msg_actions">
-				<button type="button" class="cr_act_btn" onclick="if(typeof initQuote==='function'){initQuote(${t.log_id});}" title="رد"><i class="fa-solid fa-reply"></i></button>
-				<div class="cr_act_btn cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}" title="خيارات"><i class="fa-solid fa-ellipsis-vertical"></i></div>
 			</div>
 		</li>
 	`;
-};
-
-bubbleLogTemplate = (t) => crUnifiedChatCard(t, true);
-textLogTemplate = (t) => crUnifiedChatCard(t, false);
-duoLogTemplate = (t) => crUnifiedChatCard(t, false);
-
-systemLogTemplate = t => {
-	if (t.log_type === 'system__join') {
-		const safeName = String(t.tname || t.user_name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-		const displayName = t.tname || t.user_name || '';
-		const hasTarget = parseInt(t.tid, 10) > 0 && t.trank !== undefined && t.trank !== null;
-		const rawRank = hasTarget ? parseInt(t.trank, 10) : (parseInt(t.user_rank, 10) || 0);
-		const rankLabel = (rawRank !== 69 && typeof systemRankTitle === 'function') ? systemRankTitle(rawRank) : 'عضو';
-		const joinAvatar = myAvatar(t.tavatar || t.user_tumb);
-		return `
-			<li id="log${t.log_id}" class="chat_log sys_log cr_join_card">
-				<div data="${t.tid || t.user_id}" class="get_info cr_join_av">
-					<img class="savatar avav" src="${joinAvatar}"/>
+}
+textLogTemplate = (t) => {
+	const quoted = renderQuote(t, true);
+	return 	`
+		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}" class="chat_log ch_logs ch_tlogs ${t.log_type} ${ghostLog(t.gpost)}">
+			<div class="avtrig avs_menu chat_avatar" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
+				<img class="cavatar avav ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>${t.chatshop_avatar_frame_html || ''}${t.chatshop_level_badge_html || ''}
+			</div>
+			<div class="my_text">
+				<div class="btable">
+					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}${chatLogName(t)}</div>
+					<div class="cdate sub_chat">${chatLogDate(t)}</div>
+					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
 				</div>
-				<div class="cr_join_info">
-					<div class="cr_join_tag">✦ دخول عضو</div>
-					<div class="cr_join_line">
-						<span class="cr_join_name" onclick="crInsertJoinName('${safeName}');">${displayName}</span>
-						<span>إنضم للغرفة</span>
-						${rankLabel ? `<span class="cr_join_rank_pill">— ${rankLabel}</span>` : ''}
+				${chatMemberMeta(t)}
+				<div class="log_content">
+					${quoted}
+					<div class="chat_message tpad3">
+						<div class="chat_tmessage ${textColor(t)}" style="${t.chatshop_text_css || ''}">${chatLogContent(t)}</div>
 					</div>
 				</div>
-			</li>
-		`;
-	}
-	return `
-		<li id="log${t.log_id}" class="chat_log sys_log">
+			</div>
+		</li>
+	`;
+}
+duoLogTemplate = (t) => {
+	const quoted = renderQuote(t, true);
+	return 	`
+		<li id="log${t.log_id}" data="${t.log_id}" data-user="${t.user_id}" class="chat_log ch_logs ch_dlogs ${t.log_type} ${ghostLog(t.gpost)}">
+			<div class="avtrig avs_menu chat_avatar" data-i="l${t.log_id}" data-av="${myAvatar(t.user_tumb)}" data-cover="${t.user_cover}" data-id="${t.user_id}" data-name="${t.user_name}" data-rank="${t.user_rank}" data-level="${t.user_level}" data-bot="${t.user_bot}" data-gender="${t.user_gender}" data-country="${t.user_country}" data-age="${t.user_age}">
+				<img class="cavatar avav ${t.gborder}" src="${myAvatar(t.user_tumb)}"/>${t.chatshop_avatar_frame_html || ''}${t.chatshop_level_badge_html || ''}
+			</div>
+			<div class="my_text">
+				<div class="btable">
+					<div class="cname">${chatRank(t.user_rank, 'chat_rank')}${chatLogName(t)}</div>
+					<div class="cdate sub_chat">${chatLogDate(t)}</div>
+					<div class="cclear logs_menu sub_chat" data-id="${t.log_id}" data-user="${t.user_id}"><i class="fa fa-ellipsis-h"></i></div>
+				</div>
+				${chatMemberMeta(t)}
+				<div class="log_content">
+					${quoted}
+					<div class="chat_message tpad3">
+						<div class="chat_tmessage ${textColor(t)}" style="${t.chatshop_text_css || ''}">${chatLogContent(t)}</div>
+					</div>
+				</div>
+			</div>
+		</li>
+	`;
+}
+systemLogTemplate = t => {
+	return 	`
+		<li id="log${t.log_id}" class="chat_log sys_log ${t.log_type}">
 			<div data="${t.user_id}" class="get_info chat_savatar">
 				<img class="savatar avav" src="${myAvatar(t.user_tumb)}"/>
 			</div>
 			<div class="bcell_mid chat_system hpad5">
-				${renderSystemMessage(t)}
+				${t.log_type === 'system__join' ? '<span class="modern-join-log-icon" aria-hidden="true"><i class="fa fa-sign-in"></i></span>' : ''}${renderSystemMessage(t)}
 			</div>
 		</li>
 	`;
@@ -221,28 +233,32 @@ createSystemChatLog = t => {
 topicTemplate = t => {
 	if('content' in t){
 		return `
-			<li class="other_logs splog topic_log cw_card">
-				<div class="cw_head">
-					<div onclick="hideThisPost(this);" class="cw_close" title="إغلاق">
-						<i class="fa fa-times"></i>
-					</div>
-					<span class="cw_label">تذكّر قوله تعالى</span>
-					<span class="cw_verse">﴿مَا يَلْفِظُ مِنْ قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ﴾</span>
+			<li class="other_logs splog topic_log">
+				<div class="topic_icon">
+					<img class="tpicon" src="${t.icon}"/>
 				</div>
-				<div class="cw_message tptext">${t.content}</div>
-				<div class="cw_actions">
-					<a href="privacy.php" class="cw_action"><i class="fa-solid fa-user-shield cw_privacy"></i> الخصوصية</a>
-					<a href="rules.php" class="cw_action"><i class="fa-solid fa-hands-holding-child cw_csae"></i> حماية الأطفال</a>
-					<div class="cw_action boom_request" data-boom="box/edit_profile"><i class="fa-solid fa-trash-can cw_delete"></i> حذف الحساب</div>
+				<div class="topic_text">
+					<div class="btable">
+						<div class="bcell_mid bold tptitle">
+							${t.title}
+						</div>
+						<div onclick="hideThisPost(this)"; class="tpclear">
+							<i class="fa fa-times"></i>
+						</div>
+					</div>
+					<div class="topic_message text_small tptext">
+						${t.content}
+					</div>
 				</div>
 			</li>
 		`;
 	}
 }
 renderTopic = t => {
-	if(t !== ''){
+	if(t && typeof t === 'object' && 'content' in t){
 		return topicTemplate(t);
 	}
+	return '';
 }
 
 
@@ -337,21 +353,32 @@ renderSideMenu = function(aIcon, aText, aCall, aMenu, aClass){
 }
 
 renderLeftMenu = (aIcon, aText, aCall, optMenu = '') => {
-	let qmenu = `
-		<div class="fmenu_item bhover lmenu_item" onclick="${aCall}">
-			<div class="fmenu_icon">
-				<i class="fa fa-${aIcon} menui"></i>
+	let qmenu = '';
+	if(leftMode == 1) {
+		qmenu = `
+			<div title="${aText}" onclick="${aCall}" class="bhover left_menu_item">
+				<div class="left_menu_icon">
+					<i class="fa fa-${aIcon} leftmenui"></i>
+					${optMenu ? `<div id="${optMenu}" class="head_notify side_notify bnotify"></div>` : ''}
+				</div>
 			</div>
-			<div class="fmenu_text">
-				${aText}
+		`;
+		$('#left_menu_content').append(qmenu);
+	}
+	if(leftMode == 2){
+		qmenu = `
+			<div class="fmenu_item bhover lmenu_item" onclick="${aCall}">
+				<div class="fmenu_icon">
+					<i class="fa fa-${aIcon} menui"></i>
+				</div>
+				<div class="fmenu_text">
+					${aText}
+				</div>
+				${optMenu ? `<div class="fmenu_notify"><div id="'${optMenu}" class="fnotify bnotify"></div></div>` : ''}
 			</div>
-			${optMenu ? `<div class="fmenu_notify"><div id="${optMenu}" class="fnotify bnotify"></div></div>` : ''}
-			<div class="fmenu_arrow">
-				<i class="fa fa-chevron-right"></i>
-			</div>
-		</div>
-	`;
-	$('#left_main_content').append(qmenu);
+		`;
+		$('#left_main_content').append(qmenu);
+	}
 }
 
 var regSpinner = `<i class="fa fa-circle-notch fa-spin fa-fw bspin reg_spinner"></i>`;

@@ -22,6 +22,10 @@ else if($boom['report_type'] == 5){
 	$report_message = $lang['reported_news'];
 	$data = 'data-boom="box/show_news_report" data-id="' . $boom['report_id'] . '"';
 }
+else if($boom['report_type'] == 6){
+	$report_message = ((int)$boom['report_room'] === 2) ? 'بلاغ عن رد في كرسي الاعتراف' : 'بلاغ عن سؤال في كرسي الاعتراف';
+	$data = 'data-boom="box/show_chair_report" data-id="' . (int)$boom['report_id'] . '"';
+}
 ?>
 
 <div <?php echo $data; ?> class="boom_request fmenu_item bhover brad5 notify_item" id="report<?php echo $boom['report_id']; ?>">

@@ -1,8 +1,6 @@
 <?php
 $load_addons = 'finger_print';
 require_once('../../../system/config_addons.php');
-require_once __DIR__ . '/../../../system/addon_menu_labels.php';
-require_once(__DIR__ . '/runtime.php');
 if (!boomAllow(100)) { die(); }
 
 $fpSettings = fpSettings();

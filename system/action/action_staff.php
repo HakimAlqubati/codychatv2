@@ -3,7 +3,7 @@ require(__DIR__ . '/../config_session.php');
 
 function deleteStaffIp() {
     global $mysqli, $data;
-    if (!boomAllow(100)) {
+    if (!canManageIp()) {
         echo boomError('error');
         die();
     }
@@ -20,8 +20,8 @@ function deleteStaffIp() {
 }
 
 function deleteStaffHistory() {
-    global $mysqli, $data;
-    if (!boomAllow(70)) {
+    global $mysqli, $data, $setting;
+    if (!boomAllow($setting['can_vhistory'])) {
         echo boomError('error');
         die();
     }
@@ -36,16 +36,12 @@ function deleteStaffHistory() {
 
 function staffIpInfo() {
     global $mysqli, $data, $lang;
-    if (!boomAllow(70)) {
-        echo boomError('error');
-        die();
-    }
     if (!setPost('target')) {
         die();
     }
     $target = escape($_POST['target'], true);
     $user = userDetails($target);
-    if (empty($user)) {
+    if (empty($user) || !canViewOther($user)) {
         echo boomError('error');
         die();
     }
@@ -93,18 +89,27 @@ function staffIpInfo() {
 
 function saveStaffUserNote() {
     global $mysqli, $data;
-    if (!boomAllow(70)) {
-        echo boomError('error');
-        die();
-    }
     if (!setPost('target', 'note')) {
         die();
     }
     $target = escape($_POST['target'], true);
+    $user = userDetails($target);
+    if (empty($user) || !canNote($user)) {
+        echo boomError('error');
+        die();
+    }
     $note = escape($_POST['note']);
-    $mysqli->query("UPDATE boom_users SET user_note = '$note' WHERE user_id = '$target'");
+    $chk = $mysqli->query("SELECT uid FROM boom_users_data WHERE uid = '$target' LIMIT 1");
+    if ($chk && $chk->num_rows > 0) {
+        $mysqli->query("UPDATE boom_users_data SET user_note = '$note' WHERE uid = '$target'");
+    } else {
+        $mysqli->query("INSERT INTO boom_users_data (uid, user_note) VALUES ('$target', '$note')");
+    }
     redisUpdateUser($target);
-    echo batch(batchSuccess('action_complete'));
+    echo batch(
+        batchHideModal(),
+        batchSuccess('action_complete')
+    );
     die();
 }
 

@@ -1,0 +1,62 @@
+@font-face{font-family:'Almarai MicStudio';src:url('fonts/almarai-light.ttf') format('truetype');font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:'Almarai MicStudio';src:url('fonts/almarai-regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Almarai MicStudio';src:url('fonts/almarai-semibold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+#ccmx-admin{direction:rtl;color:#18142c;font-family:'Almarai MicStudio',Arial,sans-serif;font-weight:400;line-height:1.55;max-width:1200px;margin:16px auto;padding:12px;box-sizing:border-box}
+#ccmx-admin *{box-sizing:border-box}
+#ccmx-admin .ccmx-admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border:1px solid #ddd6fe;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f5f3ff 54%,#eff6ff 100%);box-shadow:0 8px 24px rgba(79,70,229,.08)}
+#ccmx-admin .ccmx-admin-head h2{margin:0 0 5px;font-size:20px;font-weight:600;color:#18142c}
+#ccmx-admin .ccmx-admin-head p{margin:0;font-size:12px;color:#5b5478}
+#ccmx-admin .ccmx-admin-tag{display:inline-flex;padding:7px 11px;border-radius:999px;background:#eef2ff;border:1px solid #c4b5fd;color:#4f46e5;font-size:11px;font-weight:600;white-space:nowrap}
+#ccmx-admin .ccmx-admin-tabs{display:flex;gap:7px;overflow-x:auto;padding:12px 1px;scrollbar-width:thin}
+#ccmx-admin .ccmx-admin-tabs button{flex:0 0 auto;border:1px solid #ddd6fe;background:#fff;color:#5b5478;border-radius:11px;padding:9px 13px;font:600 12px 'Almarai MicStudio',Arial,sans-serif;cursor:pointer;line-height:1.45}
+#ccmx-admin .ccmx-admin-tabs button.active{background:linear-gradient(135deg,#7c3aed,#4f46e5 60%,#2563eb);border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.18)}
+#ccmx-admin .ccmx-tab{display:none;padding:16px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(24,20,44,.045)}
+#ccmx-admin .ccmx-tab.active{display:block}
+#ccmx-admin .ccmx-stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#ccmx-admin .ccmx-stat{min-width:0;padding:14px;border-radius:13px;background:linear-gradient(145deg,#f8faff,#f3f0ff);border:1px solid #e0ddfb;display:flex;flex-direction:column;gap:6px}
+#ccmx-admin .ccmx-stat span{font-size:11px;color:#5b5478;font-weight:600}
+#ccmx-admin .ccmx-stat strong{font-size:24px;line-height:1.1;color:#4f46e5;font-weight:600;font-variant-numeric:tabular-nums}
+#ccmx-admin .ccmx-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ccmx-admin .ccmx-admin-field{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fafbff;font-size:12px;font-weight:600;color:#312e54;line-height:1.55}
+#ccmx-admin .ccmx-admin-field input:not([type=checkbox]),#ccmx-admin .ccmx-admin-field select{width:100%;min-height:38px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:7px 10px;color:#18142c;font:600 13px 'Almarai MicStudio',Arial,sans-serif;outline:none}
+#ccmx-admin .ccmx-admin-field input:focus,#ccmx-admin .ccmx-admin-field select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+#ccmx-admin .ccmx-toggle{flex-direction:row;align-items:center;justify-content:space-between}
+#ccmx-admin .ccmx-toggle input{width:20px;height:20px;accent-color:#6d28d9}
+#ccmx-admin .ccmx-color-field{flex-direction:row;align-items:center;justify-content:space-between}
+#ccmx-admin .ccmx-color-field input{width:55px;height:36px;border:1px solid #ddd6fe;border-radius:8px;padding:2px;background:#fff}
+#ccmx-admin .ccmx-admin-note{margin:14px 0;padding:11px 13px;border:1px solid #c7d2fe;border-right:4px solid #7c3aed;border-radius:10px;background:#f8faff;color:#4b4770;font-size:12px;line-height:1.8}
+#ccmx-admin .ccmx-admin-help{font-size:12px;line-height:1.8;color:#64748b}
+#ccmx-admin .ccmx-admin-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+#ccmx-admin .ccmx-admin-actions button,#ccmx-admin .ccmx-save-room{border:0;border-radius:10px;padding:10px 15px;font:600 12px 'Almarai MicStudio',Arial,sans-serif;cursor:pointer}
+#ccmx-admin .ccmx-primary{background:linear-gradient(135deg,#9333ea,#4f46e5 55%,#2563eb);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.16)}
+#ccmx-admin .ccmx-secondary{background:#eef2ff;color:#4f46e5;border:1px solid #c4b5fd!important}
+#ccmx-admin .ccmx-admin-feedback{min-height:30px;margin:0 0 10px;padding:6px 10px;border:1px solid #e2e8f0;border-radius:9px;background:#f8faff;font-size:12px;line-height:1.5}#ccmx-admin #adminStatus{font-size:12px;font-weight:600;color:#047857}
+#ccmx-admin #adminStatus.bad{color:#b91c1c}
+#ccmx-admin .ccmx-room-list{display:flex;flex-direction:column;gap:8px}
+#ccmx-admin .ccmx-room-row{display:grid;grid-template-columns:minmax(130px,1.3fr) repeat(4,minmax(90px,.7fr)) auto;align-items:center;gap:9px;padding:11px;border:1px solid #e5e7eb;border-radius:12px;background:#fbfcff;font-size:11px}
+#ccmx-admin .ccmx-room-name{display:flex;flex-direction:column;gap:3px;min-width:0}
+#ccmx-admin .ccmx-room-name strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ccmx-admin .ccmx-room-name small{color:#64748b}
+#ccmx-admin .ccmx-room-row label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#ccmx-admin .ccmx-room-row input[type=number]{width:54px;border:1px solid #cbd5e1;border-radius:7px;padding:5px;background:#fff}
+#ccmx-admin .ccmx-room-row input[type=checkbox]{accent-color:#6d28d9}
+#ccmx-admin .ccmx-save-room{background:#eef2ff;color:#4f46e5;padding:8px 11px}
+#ccmx-admin .ccmx-seat-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:520px;overflow:auto;padding:2px}
+#ccmx-admin .ccmx-seat-row{display:grid;grid-template-columns:auto 65px minmax(90px,1fr) 95px 95px;align-items:center;gap:6px;padding:8px;border:1px solid #e5e7eb;border-radius:10px;background:#fbfcff;font-size:10px}
+#ccmx-admin .ccmx-seat-row input[type=checkbox]{accent-color:#6d28d9}
+#ccmx-admin .ccmx-seat-row input:not([type=checkbox]){min-width:0;width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:5px;font:600 10px 'Almarai MicStudio',Arial,sans-serif;background:#fff}
+#ccmx-admin .ccmx-permission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#ccmx-admin .ccmx-permission-grid label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #e5e7eb;border-radius:10px;background:#fbfcff;font-size:11px;font-weight:600;line-height:1.55;min-height:42px}
+#ccmx-admin .ccmx-permission-grid input{accent-color:#6d28d9}
+#ccmx-admin table{border-collapse:collapse;width:100%;font-size:11px}
+#ccmx-admin th,#ccmx-admin td{padding:9px 8px;border-bottom:1px solid #e5e7eb;text-align:right;white-space:nowrap}
+#ccmx-admin th{position:sticky;top:0;background:#f3f0ff;color:#4c1d95}
+#ccmx-admin .ccmx-health-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid #e5e7eb;font-size:12px}
+#ccmx-admin .ccmx-health-row strong{color:#4f46e5;text-align:left}
+@media(max-width:800px){#ccmx-admin .ccmx-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#ccmx-admin .ccmx-room-row{grid-template-columns:repeat(2,minmax(0,1fr))}#ccmx-admin .ccmx-room-name{grid-column:1/-1}#ccmx-admin .ccmx-seat-editor{grid-template-columns:1fr}#ccmx-admin .ccmx-permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#ccmx-admin{padding:7px;margin:8px auto}#ccmx-admin .ccmx-admin-head{align-items:flex-start;flex-direction:column;padding:14px}#ccmx-admin .ccmx-admin-head h2{font-size:17px}#ccmx-admin .ccmx-admin-grid{grid-template-columns:1fr}#ccmx-admin .ccmx-tab{padding:10px}#ccmx-admin .ccmx-seat-row{grid-template-columns:auto 58px minmax(80px,1fr);}#ccmx-admin .ccmx-seat-row .seat-reserve{grid-column:2}#ccmx-admin .ccmx-seat-row span{grid-column:3}#ccmx-admin .ccmx-permission-grid{grid-template-columns:1fr}}
+
+
+#ccmx-admin strong,#ccmx-admin b,#ccmx-admin h1,#ccmx-admin h2,#ccmx-admin h3,#ccmx-admin h4,#ccmx-admin h5,#ccmx-admin h6{font-weight:600;line-height:1.5}
+
+#ccmx-admin .ccmx-admin-subhead{margin:18px 0 8px;font-size:13px;font-weight:600;line-height:1.6;color:#4f46e5}

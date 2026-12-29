@@ -773,7 +773,10 @@ function isOnAir($user){
 	}
 }
 function systemNameFilter($user){
-	return '<span onclick="getProfile(' . $user['user_id'] . ')"; class="sysname bclick">' . $user['user_name'] . '</span>';
+	$name = function_exists('chatShopNameMarkup')
+		? chatShopNameMarkup((int)$user['user_id'], (string)$user['user_name'], 'profile', function_exists('myColorFont') ? myColorFont($user) : '')
+		: htmlspecialchars((string)$user['user_name'], ENT_QUOTES, 'UTF-8');
+	return '<span onclick="getProfile(' . (int)$user['user_id'] . ')" class="sysname bclick">' . $name . '</span>';
 }
 function moveMessage($user){
 	if($user['user_move'] < calSecond(6)){
@@ -1590,7 +1593,7 @@ function boomSaveSettings(){
 		$f = '';
 		while($d = $q->fetch_assoc()){
 			foreach($d as $key => $value){
-				$f .= '$setting[\'' . $key . '\'] = \'' . addslashes($value) . '\';' . "\n";
+				$f .= '$setting[\'' . $key . '\'] = ' . var_export((string) $value, true) . ';' . "\n";
 			}
 		}
 		$g = "<?php\n$f?>";
@@ -1963,6 +1966,7 @@ function createRoomData($room){
 		'room_name'=> $room['room_name'],
 		'room_icon'=> myRoomIcon($room['room_icon']),
 		'room_topic'=> getTopic($room),
+		'room_description'=> (string) ($room['description'] ?? ''),
 		'room_action'=> (int) $room['rcaction'],
 		'room_role'=> (int) $data['user_role'],
 		'room_logs'=> getChatHistory($room['room_id']),
@@ -2021,11 +2025,13 @@ function createLog($log, $quote = []){
 			'qid'=> (int) $quote['post_id'],
 			'quser'=> (int) $quote['user_id'],
 			'qname'=> $quote['user_name'],
+			'qname_html'=> function_exists('chatShopNameMarkup') ? chatShopNameMarkup((int)$quote['user_id'], (string)$quote['user_name'], 'profile') : htmlspecialchars((string)$quote['user_name'], ENT_QUOTES, 'UTF-8'),
 			'qtumb'=> $quote['user_tumb'],
 			'qcontent'=> processQuoteMessage($quote['post_message']),
 		];
 	}
-	return [
+	$chatshop = function_exists('chatShopLogDecor') ? chatShopLogDecor($log) : [];
+	return array_merge([
 		'user_id'=> (int) $log['user_id'],
 		'user_name'=> $log['user_name'] ?? '',
 		'user_rank'=> (int) ($log['user_rank'] ?? 0),
@@ -2035,8 +2041,7 @@ function createLog($log, $quote = []){
 		'user_color'=> myColorFont($log),
 		'user_tcolor'=> myBubbleColor($log),
 		'user_bot'=> (int) $log['user_bot'],
-		'user_sex'=> (int) ($log['user_sex'] ?? 0),
-		'user_verify'=> (int) ($log['user_verify'] ?? 0),
+		'user_auth'=> (int) ($log['user_auth'] ?? 0),
 		'user_gender'=> uGender($log),
 		'gborder'=> genderBorder($log),
 		'user_country'=> uCountry($log),
@@ -2054,10 +2059,8 @@ function createLog($log, $quote = []){
 		'gpost'=> (int) $log['pghost'],
 		'tid'=> (int) $log['tid'],
 		'tname'=> $log['tname'],
-		'tavatar'=> $log['tavatar'] ?? '',
-		'trank'=> (int) ($log['trank'] ?? 0),
 		'custom'=> $log['custom'],
-	];
+	], $chatshop);
 }
 function exportLogs($logs){
 	$result = [];
@@ -2072,11 +2075,9 @@ function getChatLog($id){
 	$get_log = $mysqli->query("
 		SELECT boom_chat.*,
 		boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-		boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
-		target_u.user_tumb AS tavatar, target_u.user_rank AS trank
+		boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_auth, boom_users.ashare, boom_users.sshare, boom_users.lshare
 		FROM boom_chat
 		LEFT JOIN boom_users ON boom_users.user_id = boom_chat.user_id
-		LEFT JOIN boom_users AS target_u ON target_u.user_id = boom_chat.tid AND boom_chat.tid > 0
 		WHERE boom_chat.post_id = '$id'
 	");
 	if($get_log->num_rows == 1){
@@ -2086,6 +2087,7 @@ function getChatLog($id){
 }
 function getChatLogs($room, $last){
 	global $mysqli, $data;
+	if (function_exists('fpJailChatVisible') && !fpJailChatVisible()) { return []; }
 	$history = 24;
 	$add = '';
 	if(!isGhosted($data) && !canViewGhost()){
@@ -2094,11 +2096,9 @@ function getChatLogs($room, $last){
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
-	target_u.user_tumb AS tavatar, target_u.user_rank AS trank
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_auth, boom_users.ashare, boom_users.sshare, boom_users.lshare
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '$room' AND post_id > '$last' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
-	LEFT JOIN boom_users AS target_u ON target_u.user_id = log.tid AND log.tid > 0
 	ORDER BY `post_id` ASC
 	");
 	$logs = $log->fetch_all(MYSQLI_ASSOC);
@@ -2106,6 +2106,7 @@ function getChatLogs($room, $last){
 }
 function getChatHistory($room){
 	global $mysqli, $data;
+	if (function_exists('fpJailChatVisible') && !fpJailChatVisible()) { return []; }
 	$history = 20;
 	$add = '';
 	if(!isGhosted($data) && !canViewGhost()){
@@ -2114,11 +2115,9 @@ function getChatHistory($room){
 	$log = $mysqli->query("
 	SELECT log.*,
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
-	target_u.user_tumb AS tavatar, target_u.user_rank AS trank
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_auth, boom_users.ashare, boom_users.sshare, boom_users.lshare
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '$room' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
-	LEFT JOIN boom_users AS target_u ON target_u.user_id = log.tid AND log.tid > 0
 	ORDER BY `post_id` ASC
 	");
 	$logs = $log->fetch_all(MYSQLI_ASSOC);
@@ -2134,11 +2133,9 @@ function getMoreChatHistory($last){
 	$log = $mysqli->query("
 	SELECT log.*, 
 	boom_users.user_name, boom_users.user_color, boom_users.user_font, boom_users.user_rank, boom_users.user_level, boom_users.bccolor, boom_users.bcbold, boom_users.bcfont, boom_users.user_sex, boom_users.user_age, boom_users.user_tumb,
-	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_verify, boom_users.ashare, boom_users.sshare, boom_users.lshare,
-	target_u.user_tumb AS tavatar, target_u.user_rank AS trank
+	boom_users.user_cover, boom_users.country, boom_users.user_bot, boom_users.user_auth, boom_users.ashare, boom_users.sshare, boom_users.lshare
 	FROM ( SELECT * FROM `boom_chat` WHERE `post_roomid` = '{$data['user_roomid']}' AND post_id < '$last' AND user_id != '{$setting['system_id']}' $add ORDER BY `post_id` DESC LIMIT $history) AS log
 	LEFT JOIN boom_users ON log.user_id = boom_users.user_id
-	LEFT JOIN boom_users AS target_u ON target_u.user_id = log.tid AND log.tid > 0
 	ORDER BY `post_id` ASC
 	");
 	$logs = $log->fetch_all(MYSQLI_ASSOC);
@@ -2245,7 +2242,7 @@ function countryFlag($country){
 }
 function checkRateLimit(){
 	global $setting;
-	if(isset($setting['use_rate']) && $setting['use_rate'] == 1){
+	if($setting['use_rate'] == 1){
 		if(isset($_SESSION[BOOM_PREFIX . 'fignore']) && $_SESSION[BOOM_PREFIX . 'fignore'] > time()){
 			return true;
 		}
@@ -2261,4 +2258,11 @@ function checkRateLimit(){
 		$_SESSION[BOOM_PREFIX . 'fcount']++;
 	}
 }
+
+// ChatShop bridge: declarations are loaded centrally; runtime calls remain guarded by addon installation.
+$chatShopBridge = __DIR__ . '/../addons/chatshop/system/bridge.php';
+if (defined('BOOM') && is_file($chatShopBridge)) {
+	require_once $chatShopBridge;
+}
+unset($chatShopBridge);
 ?>

@@ -8,13 +8,13 @@
 *========================================================================**/
 
 /* custom font */
-@import url('./font/Roboto.css');
+/* Roboto @import removed: local Almarai is loaded via css/almarai-local.css */
 
 /* general colors */
 a {color:#e39e20;}
-body{font-family:'Roboto',sans-serif;background:#111;color:#fff}
+body{font-family:'Almarai',Tahoma,Arial,sans-serif;background:#111;color:#fff}
 button { background:transparent; color:#fff; }
-input,textarea,.post_input_container{font-family:'Roboto',sans-serif,'FontAwesome';background:#1e1e1e;color:#fff;border:1px solid #333 !important}
+input,textarea,.post_input_container{font-family:'Almarai',Tahoma,Arial,sans-serif,'FontAwesome';background:#1e1e1e;color:#fff;border:1px solid #333 !important}
 .setdef { color:#fff; }
 
 /* item with background no effect */
@@ -86,7 +86,7 @@ input,textarea,.post_input_container{font-family:'Roboto',sans-serif,'FontAwesom
 .float_top,.float_ctop { border-bottom:1px solid #444; }
 
 /* headers colors and top box colors */
-.bhead{background:#292929;color:#fff box-shadow:0 2px 5px rgb(0,0,0,0.8);}
+.bhead{background:#292929;color:#fff;box-shadow:0 2px 5px rgb(0,0,0,0.8);}
 .bsidebar{background: #222; color:#fff}
 .modal_top,.pro_top{background:#171717;color:#fff}
 .bfoot{background:#292929;color:#fff}

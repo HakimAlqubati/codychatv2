@@ -4,42 +4,53 @@ require(__DIR__ . '/../config_session.php');
 function adminCancelCall(){
 	global $mysqli, $data;
 	if (!setPost('id')){
-		return;
+		return boomError('error');
 	}
 	if (!isStaff($data)){
-		return boomCode(0);
+		return boomError('error');
 	}
 	$id = escape($_POST['id'], true);
 	endAllCall(1);
-	return boomSuccess('action_complete');
+	return batch(
+		batchContent('admin_calls', listAdminCall()),
+		batchContent('admin_group_calls', listAdminGroupCall()),
+		batchSuccess('action_complete')
+	);
 }
 
 function reloadCall(){
 	global $mysqli, $data;
 	if (!isStaff($data)){
-		return;
+		return boomError('error');
 	}
 	$list = listAdminCall();
-	return boomCode(1, $list);
+	return batch(
+		batchContent('admin_calls', $list)
+	);
 }
 
 function reloadGroupCall(){
 	global $mysqli, $data;
 	if (!isStaff($data)){
-		return;
+		return boomError('error');
 	}
 	$list = listAdminGroupCall();
-	return boomCode(1, $list);
+	return batch(
+		batchContent('admin_group_calls', $list)
+	);
 }
 
 if (isset($_POST['acs_drop_call'])){
 	echo adminCancelCall();
+	die();
 }
 else if (isset($_POST['acs_reload_call'])){
 	echo reloadCall();
+	die();
 }
 else if (isset($_POST['acs_reload_gcall'])){
 	echo reloadGroupCall();
+	die();
 }
 die();
 ?>

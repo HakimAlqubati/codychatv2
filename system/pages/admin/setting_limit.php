@@ -153,46 +153,24 @@ start();
 								<?php echo listRank($setting['allow_name_font']); ?>
 							</select>
 						</div>
-						<?php if(useBubble()){ ?>
 						<div class="setting_element">
-							<p class="label"><?php echo $lang['allow_colors']; ?></p>
+							<p class="label"><?php echo useBubble() ? $lang['allow_colors'] : $lang['allow_tcolors']; ?></p>
 							<select class="form_data" name="allow_color">
 								<?php echo listRank($setting['allow_colors']); ?>
 							</select>
 						</div>
 						<div class="setting_element">
-							<p class="label"><?php echo $lang['allow_grad']; ?></p>
+							<p class="label"><?php echo useBubble() ? $lang['allow_grad'] : $lang['allow_tgrad']; ?></p>
 							<select class="form_data" name="allow_grad">
 								<?php echo listRank($setting['allow_grad']); ?>
 							</select>
 						</div>
 						<div class="setting_element">
-							<p class="label"><?php echo $lang['allow_neon']; ?></p>
+							<p class="label"><?php echo useBubble() ? $lang['allow_neon'] : $lang['allow_tneon']; ?></p>
 							<select class="form_data" name="allow_neon">
 								<?php echo listRank($setting['allow_neon']); ?>
 							</select>
 						</div>
-						<?php } ?>
-						<?php if(!useBubble()){ ?>
-						<div class="setting_element">
-							<p class="label"><?php echo $lang['allow_tcolors']; ?></p>
-							<select class="form_data" name="allow_color">
-								<?php echo listRank($setting['allow_colors']); ?>
-							</select>
-						</div>
-						<div class="setting_element">
-							<p class="label"><?php echo $lang['allow_tgrad']; ?></p>
-							<select class="form_data" name="allow_grad">
-								<?php echo listRank($setting['allow_grad']); ?>
-							</select>
-						</div>
-						<div class="setting_element">
-							<p class="label"><?php echo $lang['allow_tneon']; ?></p>
-							<select class="form_data" name="allow_neon">
-								<?php echo listRank($setting['allow_neon']); ?>
-							</select>
-						</div>
-						<?php } ?>
 						<div class="setting_element">
 							<p class="label"><?php echo $lang['allow_font']; ?></p>
 							<select class="form_data" name="allow_font">

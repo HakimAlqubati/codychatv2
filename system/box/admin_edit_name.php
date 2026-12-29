@@ -18,7 +18,7 @@ start();
 	</div>
 </div>
 <div class="modal_control">
-	<button onclick="adminSaveName(<?php echo $user['user_id']; ?>);" class="reg_button theme_btn boom_form_request" data-form="staff_name_form"><i class="fa fa-save"></i> <?php echo $lang['save']; ?></button>
+	<button class="reg_button theme_btn boom_form_request" data-form="staff_name_form"><i class="fa fa-save"></i> <?php echo $lang['save']; ?></button>
 </div>
 <?php
 echo boomOverModal(clean());

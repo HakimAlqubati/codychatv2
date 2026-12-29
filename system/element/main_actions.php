@@ -82,6 +82,24 @@
 	<div class="sub_list_content"><?php echo $lang['ban']; ?></div>
 </div>
 <?php } ?>
+<?php
+// Fingerprint Security: show these actions in the native member-action list,
+// immediately after Ban and before Delete Account. Permission is rechecked by the endpoint.
+if (function_exists('fpAddonIsActive') && fpAddonIsActive() && function_exists('fpCanManageTarget')) {
+    if (fpCanManageTarget($boom, 'cemetery_ban')) { ?>
+<div class="sub_list_item bbackhover action_item fp_fingerprint_action" data-target-id="<?php echo (int)$boom['user_id']; ?>" onclick="fpOpenSanctionModal(this, 'cemetery')">
+    <div class="sub_list_icon"><i class="fa fa-ban error"></i></div>
+    <div class="sub_list_content">إرسال إلى المقبرة</div>
+</div>
+<?php }
+    if (fpCanManageTarget($boom, 'jail')) { ?>
+<div class="sub_list_item bbackhover action_item fp_fingerprint_action" data-target-id="<?php echo (int)$boom['user_id']; ?>" onclick="fpOpenSanctionModal(this, 'jail')">
+    <div class="sub_list_icon"><i class="fa fa-lock warning"></i></div>
+    <div class="sub_list_content">إرسال إلى السجن</div>
+</div>
+<?php }
+}
+?>
 <?php if(canDeleteUser($boom)){ ?>
 <div class="sub_list_item bbackhover action_item boom_request" data-boom="box/delete_account" data-target="<?php echo $boom['user_id']; ?>">
 	<div class="sub_list_icon"><i class="fa fa-trash-can error"></i></div>

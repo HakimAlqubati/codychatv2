@@ -1467,19 +1467,3 @@ canvas#view { width: 100%; height: 100%; display:block; }
 .rpad0 { padding-right:0px; }.rpad3 { padding-right:3px; }.rpad5 { padding-right:5px; }.rpad10 { padding-right:10px; }.rpad15 { padding-right:15px; }.rpad20 { padding-right:20px; }.rpad25 { padding-right:25px; }.rpad30 { padding-right:30px; }
 .vpad0 { padding-top:0px; padding-bottom:0px; }.vpad3 { padding-top:3px; padding-bottom:3px; }.vpad5 { padding-top:5px; padding-bottom:5px; }.vpad10 { padding-top:10px; padding-bottom:10px; }.vpad15 { padding-top:15px; padding-bottom:15px; }.vpad20 { padding-top:20px; padding-bottom:20px; }.vpad25 { padding-top:25px; padding-bottom:25px; }.vpad30{ padding-top:30px; padding-bottom:30px; }
 .hpad0 { padding-left:0px; padding-right:0px; }.hpad3 { padding-left:3px; padding-right:3px; }.hpad5 { padding-left:5px; padding-right:5px; }.hpad10 { padding-left:10px; padding-right:10px; }.hpad15 { padding-left:15px; padding-right:15px; }.hpad20 { padding-left:20px; padding-right:20px; }.hpad25 { padding-left:25px; padding-right:25px; }.hpad30 { padding-left:30px; padding-right:30px; }
-
-/* Single add-on page surface: stays between the fixed chat header and footer. */
-.addon_page_host{display:block;position:fixed;z-index:190;top:50px;bottom:50px;left:0;right:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease,visibility .22s ease;background:rgba(0,0,0,.18)}
-.addon_page_host.is_open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-.addon_page_shell{height:100%;width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.18)}
-.addon_page_header{height:48px;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:relative;z-index:2}
-.addon_page_heading{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.addon_page_close{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:18px;cursor:pointer}
-.addon_page_close:hover{background:rgba(127,127,127,.16)}
-.addon_page_content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}
-.addon_page_loading{padding:24px;text-align:center;opacity:.75}
-@media(max-width:600px){.addon_page_host{top:50px;bottom:50px}.addon_page_shell{border-radius:0}.addon_page_content{padding:8px}}
-
-/* Verified badge is aligned inline between the rank icon and public-chat username. */
-.chat_log .cname .member-verification-badge{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;line-height:1.2;margin:0 3px;}
-.chat_log .cname .member-verification-badge img{display:inline-block;vertical-align:middle;flex:0 0 auto;}

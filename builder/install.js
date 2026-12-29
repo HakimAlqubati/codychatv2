@@ -20,7 +20,7 @@ function selectIt() {
 
 function validateSection(id) {
   var ok = true;
-  $('#' + id + ' .required').not('#install_db_password').each(function() {
+  $('#' + id + ' .required').each(function() {
     if (!$(this).val().trim()) {
       ok = false;
       $(this).css('border-color', 'red');
@@ -97,7 +97,6 @@ function startInstall() {
       getComponent();
     } else {
       $('#install_content').html(resp);
-      callSaved('Fix the errors above before continuing', 3);
     }
   });
 }

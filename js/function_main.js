@@ -208,9 +208,51 @@ logExist = t => {
 	}
 }
 
+updateRoomAnnouncementsVisibility = () => {
+	const wrapper = $('#modernChatAnnouncements');
+	if(!wrapper.length){
+		return;
+	}
+	const hasPinned = $('#modernPinnedTopic').length > 0 && !$('#modernPinnedTopic').prop('hidden');
+	const hasTicker = $('#modernRoomTicker').length > 0 && !$('#modernRoomTicker').prop('hidden');
+	wrapper.prop('hidden', !(hasPinned || hasTicker));
+};
+
+updatePinnedRoomTopic = data => {
+	const content = data && typeof data.content === 'string' ? data.content : '';
+	const pinned = $('#modernPinnedTopic');
+	if(!pinned.length){
+		return;
+	}
+	if(content.trim() === ''){
+		pinned.prop('hidden', true);
+		$('#modernTopicMessage').empty();
+	}
+	else {
+		$('#modernTopicMessage').html(content);
+		pinned.prop('hidden', false);
+	}
+	updateRoomAnnouncementsVisibility();
+};
+
+updateRoomTicker = description => {
+	const ticker = $('#modernRoomTicker');
+	if(!ticker.length){
+		return;
+	}
+	const value = typeof description === 'string' ? description.trim() : '';
+	$('#modernTickerText').text(value);
+	ticker.prop('hidden', value === '');
+	updateRoomAnnouncementsVisibility();
+};
+
 appendTopic = data => {
-	$("#show_chat ul").append(renderTopic(data));
-	scrollIt(0);
+	updatePinnedRoomTopic(data);
+	const topicLog = renderTopic(data);
+	if(topicLog){
+		$("#show_chat ul").append(topicLog);
+		scrollIt(0);
+	}
 }
 
 chatSound = m => {
@@ -571,6 +613,8 @@ openPrivate = function (who, whoName, whoAvatar) {
         resetPrivate();
     }
     $('#private_name').text(whoName);
+    if (typeof window.chatShopPrivateNameRefresh === 'function') window.chatShopPrivateNameRefresh(who);
+    if (typeof window.chatShopPrivateGateRefresh === 'function') window.chatShopPrivateGateRefresh(who);
     forceHidePanel();
     adjustPrivate();
     loadPrivate(who);
@@ -719,6 +763,7 @@ resetRoom = function(data, load = 1){
 	roomRank = data.room_role;
 	$("#show_chat ul").html(loadChatHistory(data.room_logs));
 	appendTopic(data.room_topic);
+	updateRoomTicker(data.room_description);
 	checkRm(data.room_rm);
 	moreMain = 1;
 	waitJoin = 0;
@@ -1321,8 +1366,6 @@ searchUser = function(){
 			query: $('#usearch_input').val(),
 			type: $('#usearch_type').val(),
 			order: $('#usearch_order').val(),
-			online: $('#usearch_online').is(':checked') ? 1 : 0,
-			country: $('#usearch_country').val() || '',
 			}, function(response) {
 				$('#usearch_result').fadeIn();
 				$("#usearch_result").html(response);
@@ -1701,7 +1744,7 @@ $(document).ready(function(){
 		hidePostEmoticon()
 	});
 	
-	$(document).on('change', '#usearch_type, #usearch_order, #usearch_online, #usearch_country', function() {
+	$(document).on('change', '#usearch_type, #usearch_order', function() {
 		var evSearchVal = $(this).val();
 		searchUser();
 	});

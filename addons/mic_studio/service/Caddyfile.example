@@ -1,0 +1,11 @@
+{
+    # The dedicated LiveKit voice hostname uses UDP/443 for TURN/UDP.
+    # Disable Caddy HTTP/3 here to avoid both services binding UDP/443.
+    servers {
+        protocols h1 h2
+    }
+}
+
+voice.example.com {
+    reverse_proxy 127.0.0.1:7880
+}

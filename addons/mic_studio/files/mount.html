@@ -1,0 +1,217 @@
+<div id="ccmx-root" dir="rtl" data-api="addons/mic_studio/system/api.php" data-token="__TOKEN__" data-room="__ROOM__" data-user="__USER__" data-profile-hook="getProfile">
+  <main class="widget-stage">
+    <button id="collapsedPill" class="collapsed-pill hidden" type="button" aria-label="فتح المايكات">
+      <span class="pill-mic-ring" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11h-1.7c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72z"/></svg>
+      </span>
+      <span id="collapsedTitle" class="text-[#18142c] text-[14.5px] font-semibold leading-none">المايكات</span>
+      <span id="pillCount" class="pill-badge-pulse">0</span>
+    </button>
+
+    <section id="micPanel" class="mic-card hidden" aria-label="نافذة المايكات">
+      <div id="panelHeader" class="flex items-center justify-between mb-2.5 px-0.5 gap-1">
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button id="btnToggleMode" class="circle-flat-btn arrow-rotate-btn" type="button" title="تبديل المحور (أعلى → يمين → أسفل → يسار)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          </button>
+          <button id="btnSettings" class="circle-flat-btn" type="button" title="إعدادات المايكات">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          </button>
+        </div>
+
+        <div id="listenersPill" class="listeners-pill" role="button" tabindex="0" title="عرض المستمعين">
+          <div id="listenersAvatars" class="avatar-stack"></div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+          <span id="listenersCount" class="text-[#18142c] text-[12px] font-semibold leading-none pulse-count">0</span>
+        </div>
+
+        <div id="miniInlineGroup" class="mini-inline-group hidden">
+          <button id="miniListenerChip" class="mini-chip" type="button" title="عرض المستمعين">
+            <img id="miniListenerAvatar" src="" alt="" />
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+            <span id="miniListenerCount" class="text-[#18142c] text-[11px] font-semibold leading-none pulse-count">0</span>
+          </button>
+          <button id="miniSpeakerChip" class="mini-chip" type="button" title="عرض المتصلين">
+            <img id="miniSpeakerAvatar" src="" alt="" />
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#6d28d9"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11h-1.7c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72z"/></svg>
+            <span id="miniSpeakerCount" class="text-[#18142c] text-[11px] font-semibold leading-none pulse-count">0</span>
+          </button>
+          <div id="miniAudioControls" class="flex items-center gap-1 flex-shrink-0"></div>
+        </div>
+
+        <div id="headerLeftControls" class="flex items-center gap-1 flex-shrink-0"></div>
+      </div>
+
+      <div id="listenerBanner" class="listener-banner hidden" role="status">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="listener-live-dot"></span>
+          <span class="text-[12px] font-semibold text-[#18142c] truncate">
+            انت مستمع حالياً<span class="animated-dots"><span>.</span><span>.</span><span>.</span></span>
+          </span>
+        </div>
+        <button id="btnBannerReturnMic" type="button" class="text-[11px] font-semibold text-white bg-gradient-to-l from-[#2563eb] via-[#4f46e5] to-[#9333ea] px-3 py-1 rounded-full border-none cursor-pointer flex-shrink-0">
+          صعود للمايك
+        </button>
+      </div>
+
+      <div id="stageMorphWrap" class="stage-morph-wrap">
+        <div id="basicStage" class="mic-track-wrapper">
+          <div id="micSlotsRow" class="mic-slots-row"></div>
+        </div>
+
+        <div id="proStage" class="pro-stage hidden">
+          <div class="pro-section-label">
+            <span class="flex items-center gap-1.5">
+              <span>مقاعد المتصلين</span>
+              <span class="mode-chip-badge">الاحترافي</span>
+            </span>
+            <span id="proActiveCount">0 / 20</span>
+          </div>
+          <div id="proSeatsGrid" class="pro-seats-grid" aria-label="بطاقات المقاعد الـ 20"></div>
+          <div class="pro-audience-deck">
+            <div id="proAudienceTrigger" class="pro-audience-trigger" role="button" tabindex="0" title="عرض قائمة المستمعين">
+              <div id="proListenersAvatars" class="avatar-stack"></div>
+              <div class="leading-tight min-w-0">
+                <div id="proAudienceTitle" class="text-[11px] font-semibold text-[#e0e7ff] truncate">المستمعون</div>
+                <div class="text-[10px] font-semibold text-[#c7d2fe]">
+                  <span id="proListenersNum" class="pulse-count">0</span> مستمع موجود
+                </div>
+              </div>
+            </div>
+            <button id="proAudienceActionBtn" type="button" class="pro-pill-action">وضع المستمع</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="micPauseBanner" class="mic-pause-banner hidden" role="status" aria-live="polite">
+      <span class="mic-pause-icon" aria-hidden="true">!</span>
+      <span class="mic-pause-meta"><span id="micPauseMessage" class="mic-pause-message"></span><span id="micPauseDate" class="mic-pause-date"></span></span>
+      <strong id="micPauseCountdown" class="mic-pause-countdown"></strong>
+    </div>
+
+    <div id="ccmxMusicBar" class="ccmx-music-bar hidden" role="group" aria-label="التحكم بالموسيقى">
+      <span class="ccmx-music-icon" aria-hidden="true">♫</span>
+      <span class="ccmx-music-meta"><span id="ccmxMusicName" class="ccmx-music-title">الموسيقى</span><span id="ccmxMusicAdmin" class="ccmx-music-admin"></span></span>
+      <button id="ccmxMusicSettings" class="ccmx-music-button" type="button" title="إعدادات الصوت" aria-label="إعدادات الصوت">⚙</button>
+      <input id="ccmxMusicVolume" class="ccmx-music-volume" type="range" min="0" max="100" value="40" title="مستوى الموسيقى" aria-label="مستوى الموسيقى">
+      <button id="ccmxMusicStop" class="ccmx-music-button danger hidden" type="button" title="إيقاف الموسيقى" aria-label="إيقاف الموسيقى">■</button>
+    </div>
+
+    <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
+  </main>
+
+  <audio id="bgAudioPlayer" loop></audio>
+  <input id="songFileInput" type="file" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4,audio/aac,audio/webm" class="hidden" />
+  <div id="ccmxRemoteAudio" class="hidden" aria-hidden="true"></div>
+  <div id="sheetBackdrop" class="sheet-backdrop" aria-hidden="true"></div>
+
+  <!-- Settings Bottom Sheet -->
+  <div id="settingsSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-[16.5px] font-semibold text-[#18142c] m-0">إعدادات المايكات</h2>
+      <button id="closeSettingsBtn" type="button" class="circle-flat-btn" aria-label="إغلاق">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center gap-2.5">
+          <span class="settings-icon-circle"><svg width="17" height="17" viewBox="0 0 24 24" fill="#6d28d9"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11h-1.7c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72z"/></svg></span>
+          <span class="text-[14px] font-semibold">صوت المتكلمين</span>
+        </div>
+        <span id="speakerPercent" class="text-[12.5px] font-semibold text-[#4f46e5] bg-[#eef2ff] border border-[#c4b5fd] px-2.5 py-0.5 rounded-full">96%</span>
+      </div>
+      <div class="crystal-slider-wrap">
+        <div class="crystal-slider-track"><div id="speakerFill" class="crystal-slider-fill" style="width:96%"></div></div>
+        <input id="speakerRange" type="range" min="0" max="100" value="96" class="crystal-range" />
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center gap-2.5">
+          <span class="settings-icon-circle"><svg width="17" height="17" viewBox="0 0 24 24" fill="#2563eb"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span>
+          <span class="text-[14px] font-semibold">صوت الأغنية</span>
+        </div>
+        <span id="musicPercent" class="text-[12.5px] font-semibold text-[#4f46e5] bg-[#eef2ff] border border-[#c4b5fd] px-2.5 py-0.5 rounded-full">40%</span>
+      </div>
+      <div class="crystal-slider-wrap">
+        <div class="crystal-slider-track"><div id="musicFill" class="crystal-slider-fill" style="width:40%"></div></div>
+        <input id="musicRange" type="range" min="0" max="100" value="40" class="crystal-range" />
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <button id="btnUploadSong" type="button" class="upload-song-btn hidden">
+        <span>رفع أغنية من الهاتف</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="#4f46e5"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      </button>
+      <div id="songPlayerCard" class="hidden mt-2 flex items-center justify-between gap-2 bg-[#eef2ff] border border-[#c4b5fd] rounded-xl px-3 py-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btnPlayPauseSong" type="button" class="hidden w-7 h-7 rounded-full bg-gradient-to-tr from-[#2563eb] to-[#7c3aed] text-white border-none flex items-center justify-center cursor-pointer flex-shrink-0">
+            <svg id="playPauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+          <span id="songFileName" class="text-[12px] font-semibold truncate">اسم الأغنية</span>
+        </div>
+        <button id="btnRemoveSong" type="button" class="hidden text-[11px] font-semibold text-[#5b5478] bg-white px-2 py-0.5 rounded-lg border border-[#e2e8f0] cursor-pointer">إزالة</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-0.5">
+      <button id="btnResetAudio" type="button" class="settings-action-row">
+        <span class="settings-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6d28d9"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></span>
+        <span id="audioToggleLabel">كتم الصوت</span>
+      </button>
+      <button id="btnToggleCompact" type="button" class="settings-action-row">
+        <span class="settings-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.3"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span>
+        <span id="compactLabel">شكل مصغّر بحجم المايكات</span>
+      </button>
+      <button id="btnLeaveMicSettings" type="button" class="settings-action-row hidden">
+        <span class="settings-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>
+        <span>النزول من المايك</span>
+      </button>
+      <button id="btnExitMicsSettings" type="button" class="settings-action-row hidden">
+        <span class="settings-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        <span>الخروج من المايكات</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Listeners Popup Bottom Sheet -->
+  <div id="listenersSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="flex items-center justify-between mb-3.5">
+      <div class="flex items-center gap-2">
+        <h2 id="listenersSheetTitle" class="text-[16px] font-semibold text-[#18142c] m-0">المستمعون</h2>
+        <span id="listenersSheetCount" class="text-[11.5px] font-semibold text-[#4f46e5] bg-[#eef2ff] border border-[#c4b5fd] px-2.5 py-0.5 rounded-full">0</span>
+      </div>
+      <button id="closeListenersBtn" type="button" class="circle-flat-btn" aria-label="إغلاق">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="listenersListContainer" class="listeners-list-scroll"></div>
+  </div>
+
+  <!-- Speakers Popup Bottom Sheet -->
+  <div id="speakersSheet" class="bottom-sheet" aria-hidden="true">
+    <div class="flex items-center justify-between mb-3.5">
+      <div class="flex items-center gap-2">
+        <h2 id="speakersSheetTitle" class="text-[16px] font-semibold text-[#18142c] m-0">المتصلون</h2>
+        <span id="speakersSheetCount" class="text-[11.5px] font-semibold text-[#4f46e5] bg-[#eef2ff] border border-[#c4b5fd] px-2.5 py-0.5 rounded-full">0</span>
+      </div>
+      <button id="closeSpeakersBtn" type="button" class="circle-flat-btn" aria-label="إغلاق">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="speakersListContainer" class="listeners-list-scroll"></div>
+  </div>
+
+  <!-- User Action Bottom Sheet -->
+  <div id="userSheet" class="bottom-sheet" aria-hidden="true">
+    <div id="userSheetContent"></div>
+  </div>
+  <audio id="ccmxMusicSource" preload="none" crossorigin="same-origin"></audio>
+
+
+</div>

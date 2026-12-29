@@ -14,9 +14,9 @@ start();
 		<?php echo $lang['guest_login']; ?>
 	</div>
 	<div class="modal_content">
-		<div id="guest_login_form" data-boom="action/login" name="acu_guest_login" data-form-captcha="true" data-form-birth="true" data-form-check="guest_username">
+		<div id="guest_login_form" data-boom="action/login" name="acu_guest_login" data-form-captcha="true" <?php if(guestForm()){ echo 'data-form-birth="true"'; } ?> data-form-check="guest_username">
 			<div>
-				<input id="guest_username" class="user_username full_input form_data"  name="username" type="text" maxlength="<?php echo $setting['max_username']; ?>" name="username" autocomplete="off" placeholder="<?php echo $lang['username']; ?>">
+				<input id="guest_username" class="user_username full_input form_data"  name="username" type="text" maxlength="<?php echo $setting['max_username']; ?>" autocomplete="off" placeholder="<?php echo $lang['username']; ?>">
 			</div>
 			<?php if(guestForm()){ ?>
 			<div class="vpad15">

@@ -13,5 +13,5 @@ start();
 	</div>
 </div>
 <?php
-echo boomLeftPanel(clean(), 'أعلى الذهب');
+echo boomLeftPanel(clean(), $lang['gold_leaderboard']);
 ?>

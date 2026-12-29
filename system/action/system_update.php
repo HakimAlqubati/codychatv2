@@ -1,7 +1,7 @@
 <?php
-require(__DIR__ . '/../config.php');
+require(__DIR__ . '/../config_session.php');
 
-function getUpdateList()
+function getAvailableUpdateVersions()
 {
     $updates = [];
     $path = BOOM_PATH . '/updates';
@@ -37,7 +37,7 @@ function installSystemUpdate()
 
     $version = escape($_POST['version_install']);
 
-    if (!in_array($version, getUpdateList(), true)) {
+    if (!in_array($version, getAvailableUpdateVersions(), true)) {
         return boomError('error');
     }
 
@@ -66,7 +66,7 @@ function installSystemUpdate()
     }
     $mysqli->query("UPDATE boom_setting SET version = '" . $mysqli->real_escape_string($version) . "' WHERE id = '1'");
 
-    reloadSettings();
+    boomSaveSettings();
 
     return boomSuccess('action_complete');
 }

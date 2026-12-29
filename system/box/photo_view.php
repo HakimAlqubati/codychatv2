@@ -14,6 +14,9 @@ $user = userDetails($target);
 if(empty($user)){
 	die();
 }
+if(function_exists('chatShopProfileLocked') && chatShopProfileLocked((int)$user['user_id'])){
+	die();
+}
 if(!canPhoto($user)){
 	die();
 }

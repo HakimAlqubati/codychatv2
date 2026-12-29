@@ -1,0 +1,70 @@
+/* CodyChat - local Almarai typeface. All interface and message text uses this local family. */
+@font-face {
+  font-family: "Almarai";
+  src: url("../fonts/Almarai-Light.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Almarai";
+  src: url("../fonts/Almarai-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Almarai";
+  src: url("../fonts/Almarai-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Almarai";
+  src: url("../fonts/Almarai-ExtraBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --chat-font-family: "Almarai", Tahoma, Arial, sans-serif;
+  --ui-purple: #6d32c9;
+  --ui-purple-dark: #5b2fa8;
+  --ui-bg: #f4f4f9;
+  --ui-surface: #ffffff;
+  --ui-surface-soft: #f8f7fc;
+  --ui-ink: #1e2430;
+  --ui-muted: #64748b;
+  --ui-border: #e7e8f1;
+  --ui-shadow: 0 10px 28px rgba(31, 24, 55, .09);
+  --ui-radius: 18px;
+}
+html,
+body,
+body button,
+body input,
+body select,
+body textarea,
+body option,
+body optgroup {
+  font-family: var(--chat-font-family) !important;
+}
+/* Override legacy theme and per-member decorative font classes for all text. */
+body :not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class*="fa-"]) {
+  font-family: var(--chat-font-family) !important;
+}
+/* Keep Font Awesome 6 Free and Brands glyphs properly separated. */
+body .fa,
+body .fas,
+body .far,
+body .fa-solid,
+body .fa-regular,
+body [class*="fa-"]:not(.fab):not(.fa-brands) {
+  font-family: "Font Awesome 6 Free" !important;
+}
+body .fab,
+body .fa-brands {
+  font-family: "Font Awesome 6 Brands" !important;
+}

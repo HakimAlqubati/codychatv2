@@ -54,6 +54,7 @@ function saveGiftDetails() {
     if ($gift_data && $gift_data->num_rows > 0) {
         $gift = $gift_data->fetch_assoc();
         echo batch(
+            batchHideModal(),
             batchSuccess('action_complete'),
             batchReplace('agift' . $id, boomTemplate('element/admin_gift', $gift))
         );
@@ -88,12 +89,12 @@ function deleteUserGift() {
         die();
     }
     $id = escape($_POST['id'], true);
-    $check = $mysqli->query("SELECT * FROM boom_gift_log WHERE id = '$id' AND user_id = '{$data['user_id']}'");
-    if ($check->num_rows == 0) {
+    $check = $mysqli->query("SELECT * FROM boom_users_gift WHERE id = '$id' AND target = '{$data['user_id']}'");
+    if (!$check || $check->num_rows == 0) {
         echo boomError('error');
         die();
     }
-    $mysqli->query("DELETE FROM boom_gift_log WHERE id = '$id'");
+    $mysqli->query("DELETE FROM boom_users_gift WHERE id = '$id' AND target = '{$data['user_id']}'");
     echo batch(batchSuccess('action_complete'));
     die();
 }

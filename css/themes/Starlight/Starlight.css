@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap');
+/* External font import removed: CodyChat uses its bundled local Almarai font. */
 
 
 /* general colors */ 
@@ -17,7 +17,7 @@ body{
 	color:#e0e0ff;
 	position:relative;
 	z-index:1;
-	font-family: 'Roboto Condensed', sans-serif;
+	font-family: 'Almarai', Tahoma, Arial, sans-serif;
 	background-image:url('https://www.transparenttextures.com/patterns/stardust.png');
 	background-repeat:repeat;
 }

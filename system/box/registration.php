@@ -11,7 +11,7 @@ start();
 		<?php echo $lang['register']; ?>
 	</div>
 	<div class="modal_content">
-		<div id="registration_form" data-boom="action/registration" name="acu_register" data-form-check="reg_username, reg_password, reg_email" data-form-captcha="true" data-form-birth="true">
+		<div id="registration_form" data-boom="action/registration" name="acu_register" data-form-check="reg_username, reg_password" data-form-captcha="true">
 			<div class="bpad15">
 				<input spellcheck="false" id="reg_username" class="full_input form_data" name="username" type="text" maxlength="<?php echo $setting['max_username']; ?>" autocomplete="username" placeholder="<?php echo $lang['username']; ?>">
 			</div>
@@ -19,32 +19,17 @@ start();
 				<input spellcheck="false" id="reg_password" class="full_input form_data" name="password" maxlength="30" type="password" autocomplete="new-password" placeholder="<?php echo $lang['password']; ?>">
 			</div>
 			<div class="bpad15">
-				<input spellcheck="false" id="reg_email" class="full_input form_data" name="email" maxlength="80" type="text" autocomplete="email" placeholder="<?php echo $lang['email']; ?>">
-			</div>
-			<div class="bpad15">
 				<select id="login_select_gender" class="form_data" name="gender">
 					<?php echo listGender(1); ?>
 				</select>
 			</div>
-			<div class="register_date">
-				<p class="label hpad5"><?php echo $lang['birth_date']; ?></p>
-				<div class="date_form">
-					<div class="date_col date_day">
-						<select id="date_day">
-							<?php echo listDays(); ?>
-						</select>
-					</div>
-					<div class="date_col date_month">
-						<select id="date_month">
-							<?php echo listMonths(); ?>
-						</select>
-					</div>
-					<div class="date_col date_year">
-						<select id="date_year">
-							<?php echo listYears(); ?>
-						</select>
-					</div>
-				</div>
+			<div class="bpad15">
+				<select id="reg_select_age" class="form_data" name="age">
+					<option value="0" selected><?php echo $lang['age']; ?> (اختياري)</option>
+					<?php for($a = 15; $a <= 80; $a++){ ?>
+					<option value="<?php echo $a; ?>"><?php echo $a; ?> سنة</option>
+					<?php } ?>
+				</select>
 			</div>
 			<div class="clear"></div>
 			<?php if(boomRecaptcha()){ ?>

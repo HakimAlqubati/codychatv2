@@ -16,7 +16,30 @@ function handleDeleteReport() {
             $mysqli->query("DELETE FROM boom_chat WHERE post_id = '{$rep['report_post']}'");
             if (!delExpired($rep['rltime'])) {
                 $mysqli->query("UPDATE boom_rooms SET rldelete = CONCAT(rldelete, ',{$rep['report_post']}'), rltime = '" . time() . "' WHERE room_id = '{$rep['room_id']}'");
-            } else {
+            } elseif ($type == 6) {
+        if (!defined('BOOM_ADDONS')) define('BOOM_ADDONS', 'confession_chair');
+        $ccHelper = BOOM_PATH . '/addons/confession_chair/system/addons_function.php';
+        if (!is_file($ccHelper)) { echo boomError('error'); die(); }
+        require_once $ccHelper;
+        $ccSettings = ccChairSettings();
+        global $data;
+        if (empty($ccSettings['admin_delete_show']) || !ccChairCanAdmin($data, $ccSettings, 'admin_delete_ranks')) { echo boomError('error'); die(); }
+        $get = $mysqli->query("SELECT report_post, report_room FROM boom_report WHERE report_id = '$id' AND report_type = 6 LIMIT 1");
+        if ($get && $get->num_rows > 0) {
+            $rep = $get->fetch_assoc();
+            $post = (int)$rep['report_post'];
+            $kind = (int)$rep['report_room'];
+            $now = time();
+            if ($kind == 1) {
+                $mysqli->query("UPDATE confession_chair_questions SET question_status = 'deleted', updated_at = '$now' WHERE question_id = '$post'");
+                $mysqli->query("UPDATE confession_chair_replies SET reply_status = 'deleted', updated_at = '$now' WHERE question_id = '$post'");
+            } elseif ($kind == 2) {
+                $mysqli->query("UPDATE confession_chair_replies SET reply_status = 'deleted', updated_at = '$now' WHERE reply_id = '$post'");
+            }
+        }
+        $mysqli->query("DELETE FROM boom_report WHERE report_id = '$id' AND report_type = 6");
+        updateStaffNotify();
+    } else {
                 $mysqli->query("UPDATE boom_rooms SET rldelete = '{$rep['report_post']}', rltime = '" . time() . "' WHERE room_id = '{$rep['room_id']}'");
             }
             redisUpdateRoom($rep['room_id']);

@@ -6,6 +6,14 @@ if(!isset($_GET['k'], $_GET['t'], $_GET['v'])){
 else if(!validRecovery($_GET['k'], $_GET['t'], $_GET['v'])){
 	$valid = 0;
 }
+else {
+	$chk_k = escape($_GET['k']);
+	$chk_t = escape($_GET['t'], true);
+	$chk_rec = $mysqli->query("SELECT id FROM boom_temp WHERE temp_key = '$chk_k' AND temp_date = '$chk_t' LIMIT 1");
+	if(!$chk_rec || $chk_rec->num_rows < 1){
+		$valid = 0;
+	}
+}
 if($valid == 1){
 	$reck = htmlspecialchars($_GET['k']);
 	$recv = htmlspecialchars($_GET['v']);
@@ -66,6 +74,8 @@ sendRecoveryReset = function(){
 				}, function(response) {
 					if(response.code == 1){
 						resetRecoveryUrl();
+					} else {
+						callError(response.error || system.error);
 					}
 					waitRecovery = 0;
 					return false;

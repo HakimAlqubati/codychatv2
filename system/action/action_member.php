@@ -70,13 +70,13 @@ function addIgnore() {
     $targetUser = userDetails($target);
 
     if (empty($targetUser) || !canIgnore($targetUser)) {
-        echo batch(boomError('cannot_action'));
+        echo boomError('cannot_action');
         return;
     }
 
     $check = $mysqli->query("SELECT ignore_id FROM boom_ignore WHERE ignorer = '{$data['user_id']}' AND ignored = '{$target}'");
     if ($check && $check->num_rows > 0) {
-        echo batch(boomError('already_action'));
+        echo boomError('already_action');
         return;
     }
 
@@ -114,12 +114,12 @@ function verifyCode() {
     $code = escape($_POST['code']);
 
     if ($data['user_verify'] == 1) {
-        echo batch(boomError('already_action'));
+        echo boomError('already_action');
         return;
     }
 
     if ($data['valid_key'] != $code) {
-        echo batch(boomError('invalid_code'));
+        echo boomError('invalid_code');
         return;
     }
 
@@ -133,7 +133,7 @@ function resendVerify() {
     global $data;
 
     if ($data['user_verify'] == 1) {
-        echo batch(boomError('already_action'));
+        echo boomError('already_action');
         return;
     }
 
@@ -141,7 +141,7 @@ function resendVerify() {
     if ($result == 1) {
         echo batch(batchSuccess('action_complete'));
     } else {
-        echo batch(boomError('error'));
+        echo boomError('error');
     }
 }
 
@@ -264,23 +264,23 @@ function shareGold() {
     $amount = intval($_POST['amount']);
 
     if ($amount <= 0) {
-        echo batch(boomError('invalid_amount'));
+        echo boomError('invalid_amount');
         return;
     }
 
     if ($target == $data['user_id']) {
-        echo batch(boomError('cannot_action'));
+        echo boomError('cannot_action');
         return;
     }
 
     $targetUser = userDetails($target);
     if (empty($targetUser)) {
-        echo batch(boomError('no_user'));
+        echo boomError('no_user');
         return;
     }
 
     if ($data['user_gold'] < $amount) {
-        echo batch(boomError('low_balance'));
+        echo boomError('low_balance');
         return;
     }
 
@@ -315,23 +315,23 @@ function shareRuby() {
     $amount = intval($_POST['amount']);
 
     if ($amount <= 0) {
-        echo batch(boomError('invalid_amount'));
+        echo boomError('invalid_amount');
         return;
     }
 
     if ($target == $data['user_id']) {
-        echo batch(boomError('cannot_action'));
+        echo boomError('cannot_action');
         return;
     }
 
     $targetUser = userDetails($target);
     if (empty($targetUser)) {
-        echo batch(boomError('no_user'));
+        echo boomError('no_user');
         return;
     }
 
     if ($data['user_ruby'] < $amount) {
-        echo batch(boomError('low_balance'));
+        echo boomError('low_balance');
         return;
     }
 
@@ -374,13 +374,13 @@ function likeProfile() {
     $target = escape($_POST['target'], true);
 
     if ($target == $data['user_id']) {
-        echo batch(boomError('cannot_action'));
+        echo boomError('cannot_action');
         return;
     }
 
     $targetUser = userDetails($target);
     if (empty($targetUser)) {
-        echo batch(boomError('no_user'));
+        echo boomError('no_user');
         return;
     }
 

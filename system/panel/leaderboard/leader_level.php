@@ -13,5 +13,5 @@ start();
 	</div>
 	</div>
 <?php
-echo boomLeftPanel(clean(), 'أعلى المستويات');
+echo boomLeftPanel(clean(), $lang['level_leaderboard']);
 ?>
