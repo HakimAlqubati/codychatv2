@@ -44,6 +44,15 @@ setUserRoom();
 		</div>
 		<div id="notify_private" class="head_notify bnotify"></div>
 	</div>
+	<?php if((int)$data['user_rank'] <= 68){ ?>
+	<div class="head_option modern-header-contact" onclick="openLinkPage('contact_us.php');" title="تواصل" aria-label="تواصل">
+		<div class="btable notif_zone">
+			<div class="bcell_mid">
+				<i class="fa fa-headset"></i>
+			</div>
+		</div>
+	</div>
+	<?php } ?>
 	<?php if(boomAllow(1)){ ?>
 	<div class="head_option modern-header-requests boom_load_request" data-boom="float/friend_request" data-check-menu="friends_menu">
 		<div class="btable notif_zone">
@@ -65,8 +74,8 @@ setUserRoom();
 		</div>
 		<div id="notify_notify" class="head_notify bnotify"></div>
 	</div>
-	<?php if(canManageReport()){ ?>
-	<div class="head_option modern-header-report boom_load_request" data-boom="float/report_notify" data-check-menu="report_menu">
+	<?php if(canManageReport() && (int)$data['user_rank'] >= 70){ ?>
+	<div class="head_option modern-header-report boom_load_request" data-boom="float/report_notify" data-check-menu="report_menu" title="البلاغ" aria-label="البلاغ">
 		<div class="btable notif_zone">
 			<div class="bcell_mid">
 				<i class="fa fa-flag"></i>

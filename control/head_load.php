@@ -49,6 +49,7 @@ if(boomLogged() && !boomAllow($page['page_rank'])){
 <?php if(boomLogged() && useApp()){ ?>
 <link rel="manifest" href="js/pwa/manifest.json<?php echo $bbfv; ?>">
 <script data-cfasync="false" src="js/pwa/pw.js<?php echo $bbfv; ?>"></script>
+<link rel="apple-touch-icon" href="default_images/pwa/apple-touch-icon.png<?php echo $bbfv; ?>">
 <link rel="apple-touch-icon" href="default_images/pwa/icon_96.png<?php echo $bbfv; ?>">
 <link rel="apple-touch-icon" href="default_images/pwa/icon_128.png<?php echo $bbfv; ?>">
 <link rel="apple-touch-icon" href="default_images/pwa/icon_192.png<?php echo $bbfv; ?>">
@@ -57,7 +58,7 @@ if(boomLogged() && !boomAllow($page['page_rank'])){
 <meta name="mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar" content="black-translucent">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#5312b5">
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if ('serviceWorker' in navigator) {
